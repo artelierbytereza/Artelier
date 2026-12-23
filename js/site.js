@@ -1,11 +1,13 @@
 import { store } from './store.js';
 import { config } from './config.js';
 import { access } from './github.js';
-import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark } from './util.js';
+import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex } from './util.js';
 
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
 const label = (w) => (w.status === 'sale' ? priceFrom(w) || 'K prodeji' : w.status === 'sold' ? 'Prodáno' : '');
+const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
+const t = (k) => esc((store.content.site[k] || '').trim() || NAV[k]);
 const money = (p) => (/^\d[\d\s]*$/.test(String(p).trim()) ? Number(String(p).replace(/\s/g, '')).toLocaleString('cs-CZ') + ' Kč' : String(p));
 function priceFrom(w) {
   const p = (w.prices || []).filter((x) => x.price);
@@ -17,14 +19,14 @@ function header(current) {
   const s = store.content.site, sale = visible().some((w) => w.status === 'sale');
   const link = (h, t) => `<a href="#${h}"${current === h ? ' aria-current="page"' : ''}>${t}</a>`;
   return `<header class="top"><a class="brand" href="#galerie">${esc(s.name)}</a>
-  <nav aria-label="Hlavní">${link('galerie', 'Galerie')}${sale ? link('k-prodeji', 'K prodeji') : ''}${link('o-mne', 'O mně')}</nav></header>`;
+  <nav aria-label="Hlavní">${link('galerie', t('navGallery'))}${sale ? link('k-prodeji', t('navSale')) : ''}${link('o-mne', t('navAbout'))}</nav></header>`;
 }
 function footer() {
   const s = store.content.site, ig = instagramName(s.instagram);
   return `<footer><div><a class="brand" href="#galerie">${esc(s.name)}</a><p class="links">
   ${ig ? `<a href="https://www.instagram.com/${ig}/" rel="me noopener">Instagram</a>` : ''}
   ${isEmail(s.email) ? `<a href="mailto:${esc(s.email.trim())}">${esc(s.email.trim())}</a>` : ''}
-  <a href="#galerie">Galerie</a><a href="#o-mne">O mně</a><a href="#sprava" rel="nofollow">Správa webu</a></p>
+  <a href="#galerie">${t('navGallery')}</a><a href="#o-mne">${t('navAbout')}</a><a href="#sprava" rel="nofollow">Správa webu</a></p>
   <p class="small">© ${new Date().getFullYear()} ${esc(s.name)}</p></div></footer>`;
 }
 // Skupiny po pěti: jeden velký oblázek a čtyři malé. Zbytek se rozdělí do řady.
@@ -51,8 +53,8 @@ function home() {
   const s = store.content.site, works = visible(), [first, ...rest] = works, intro = paragraphs(s.about);
   if (!first) return `${header('galerie')}<main class="page"><h1>${esc(s.name)}</h1><p class="lead">${esc(s.tagline)}</p><p>První obrazy se tu brzy objeví.</p></main>${footer()}`;
   const forSale = works.some((w) => w.status === 'sale');
-  return `${header('galerie')}<main><section class="hero"><div class="intro"><h1>${esc(s.name)}</h1><p class="lead">${esc(s.tagline)}</p>
-  <p class="actions">${forSale ? '<a class="btn" href="#k-prodeji">Vybrat obraz domů</a>' : ''}<a class="btn quiet" href="#o-mne">Kdo to maluje</a></p></div>
+  return `${header('galerie')}<main><section class="hero" style="${isHex(s.heroBg) ? `--hero:${s.heroBg};` : ''}${isHex(s.heroBlob) ? `--blob:${s.heroBlob}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1>${esc(s.name)}</h1><p class="lead">${esc(s.tagline)}</p>
+  <p class="actions">${forSale ? `<a class="btn" href="#k-prodeji">${t('btnSale')}</a>` : ''}<a class="btn quiet" href="#o-mne">${t('btnAbout')}</a></p></div>
   <a class="lead-work" href="#obraz-${esc(first.id)}">${picture(first, true, true)}<span class="tag"><strong>${esc(titleOf(first))}</strong>${label(first) ? `<span>${esc(label(first))}</span>` : ''}</span></a></section>
   ${rest.length ? `<section class="page"><h2>Co jsem namalovala</h2>${grid(rest)}${sampleNote()}</section>` : ''}
   ${forSale ? steps(s) : ''}
@@ -60,13 +62,13 @@ function home() {
 }
 function sale() {
   const list = visible().filter((w) => w.status === 'sale');
-  return `${header('k-prodeji')}<main class="page"><h1>K prodeji</h1><p class="lead">Vyber si obraz a napiš mi. Na zbytku se domluvíme.</p>
+  return `${header('k-prodeji')}<main class="page"><h1>${t('navSale')}</h1><p class="lead">Vyber si obraz a napiš mi. Na zbytku se domluvíme.</p>
   ${list.length ? grid(list) : '<p>Teď tu nic k prodeji není. Mrkni do <a href="#galerie">galerie</a>.</p>'}${sampleNote()}</main>${footer()}`;
 }
 function about() {
   const s = store.content.site, ig = instagramName(s.instagram), mail = isEmail(s.email) ? esc(s.email.trim()) : '';
   return `${header('o-mne')}<main><div class="page about${s.portrait ? ' has-photo' : ''}">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}"></span>` : ''}
-  <div><h1>O mně</h1>${paragraphs(s.about).map((p) => `<p class="lead">${esc(p)}</p>`).join('')}
+  <div><h1>${t('navAbout')}</h1>${paragraphs(s.about).map((p) => `<p class="lead">${esc(p)}</p>`).join('')}
   ${ig || mail ? `<p class="actions">${ig ? `<a class="btn" href="https://ig.me/m/${ig}" rel="noopener">Napsat na Instagramu</a>` : ''}${mail ? `<a class="btn ${ig ? 'quiet' : ''}" href="mailto:${mail}">${mail}</a>` : ''}</p>` : ''}</div></div>${steps(s)}</main>${footer()}`;
 }
 function detail(id) {

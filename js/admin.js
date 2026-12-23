@@ -116,10 +116,17 @@ function edit(w) {
 const fontField = (id, label, value, skip = []) => `<div class="field"><label for="f-${id}">${label}</label><select id="f-${id}" data-font="${id}">${Object.entries(FONTS)
   .filter(([k]) => !skip.includes(k)).map(([k, [name]]) => `<option value="${k}" ${k === value ? 'selected' : ''}>${name}</option>`).join('')}</select></div>`;
 
+const colorField = (id, label, value, fallback) => `<div class="field walls"><label class="pick"><input type="color" data-color="${id}" value="${isHex(value) ? value : fallback}">${label}</label></div>`;
+
 function texts() {
   const s = store.content.site;
   shell(`<div class="form narrow"><h1>Texty a vzhled</h1>
-  ${field('name', 'Jméno nebo název webu', s.name)}${field('tagline', 'Věta pod jménem', s.tagline)}${field('about', 'O mně', s.about, { area: 6, hint: 'Nový řádek začne nový odstavec.' })}
+  <h2>Úvodní strana (levá část)</h2>${field('name', 'Velký nadpis (název webu)', s.name)}${field('tagline', 'Věta pod nadpisem', s.tagline)}
+  ${field('btnSale', 'Text prvního tlačítka', s.btnSale, { ph: 'Vybrat obraz domů', hint: 'Ukáže se, jen když je něco k prodeji.' })}${field('btnAbout', 'Text druhého tlačítka', s.btnAbout, { ph: 'Kdo to maluje' })}
+  ${colorField('heroBg', 'Barva pozadí', s.heroBg, '#ffd95e')}${colorField('heroBlob', 'Barva oblého tvaru', s.heroBlob, '#f9b4c6')}
+  ${s.heroBg || s.heroBlob ? '<button type="button" class="plain" data-act="hero-reset">Vrátit původní barvy</button>' : ''}
+  <h2>Menu nahoře</h2>${field('navGallery', 'První položka', s.navGallery, { ph: 'Galerie' })}${field('navSale', 'Druhá položka', s.navSale, { ph: 'K prodeji' })}${field('navAbout', 'Třetí položka', s.navAbout, { ph: 'O mně' })}
+  <h2>O tobě a kontakt</h2>${field('about', 'O mně', s.about, { area: 6, hint: 'Nový řádek začne nový odstavec.' })}
   <div class="field"><span>Fotka</span>${s.portrait ? `<img class="mini" src="${esc(store.img(s.portrait))}" alt="Současná fotka">` : ''}<div class="actions"><label class="btn quiet add">${s.portrait ? 'Vyměnit fotku' : 'Přidat fotku'}<input type="file" accept="image/*" data-portrait></label>${s.portrait ? '<button class="plain" data-act="portrait-del">Odebrat fotku</button>' : ''}</div></div>
   ${field('instagram', 'Instagram', s.instagram, { ph: 'uzivatelske_jmeno', hint: 'Zájemcům o obraz se otevře chat s tímto účtem.' })}${field('email', 'E-mail', s.email, { type: 'email', hint: 'Bude na webu veřejně vidět.' })}
   ${field('howToBuy', 'Jak si obraz koupit', s.howToBuy, { area: 5, hint: 'Každý řádek je jeden krok.' })}
@@ -192,6 +199,7 @@ const actions = {
     if (!sure(b, 'Opravdu smazat?')) return;
     const w = current(); store.content.works = store.content.works.filter((x) => x !== w); changed(); save(); location.hash = 'sprava';
   },
+  'hero-reset'() { delete store.content.site.heroBg; delete store.content.site.heroBlob; changed({ redraw: true }); },
   'portrait-del'() { store.content.site.portrait = ''; changed({ redraw: true }); },
 };
 // Nevratné kroky potřebují druhé klepnutí.
@@ -220,6 +228,8 @@ document.addEventListener('input', (e) => {
     root.querySelectorAll('[data-act=wall]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
     changed();
   }
+  const { color } = e.target.dataset;
+  if (color) { store.content.site[color] = e.target.value; changed(); }
   if (sw !== undefined) { current().palette[+sw] = e.target.value; changed(); }
   if (font) { store.content.site[font] = e.target.value; applyFonts(store.content.site); changed(); }
 });
@@ -231,6 +241,7 @@ document.addEventListener('change', async (e) => {
     if (t.value === 'sale' && !w.prices?.length) w.prices = [{ label: 'Tisk A4', price: '' }];
     changed({ redraw: true }); root.querySelector('[name=status]:checked')?.focus();
   } else if ('bg' in t.dataset) { changed({ redraw: true });
+  } else if ('color' in t.dataset) { changed({ redraw: true });
   } else if ('hidden' in t.dataset) { current().hidden = t.checked; changed(); }
   else if (t.type === 'file' && t.files.length) await upload(t);
 });

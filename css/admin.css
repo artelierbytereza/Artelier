@@ -25,4 +25,4 @@
 
 .walls input[type=color]{width:52px;height:48px;padding:3px;border:1px solid #8d8896;border-radius:12px;background:#fff;min-height:0;cursor:pointer}
 .walls div{flex-wrap:wrap}
-.admin fieldset label.pick{display:flex;align-items:center;gap:12px;border:0;margin-top:12px}
+.field.walls label.pick,.admin fieldset label.pick{display:flex;align-items:center;gap:12px;border:0;margin-top:12px}
