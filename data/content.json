@@ -39,8 +39,8 @@
     },
     {
       "id": "jezero",
-      "title": "Jezero po západu",
-      "description": "Poslední světlo na hladině. Fialová je v ní víc, než si člověk pamatuje.",
+      "title": "Červar po západu",
+      "description": "Poslední světlo na hladině na pláži v Chorvatsku.",
       "year": "2026",
       "status": "sale",
       "prices": [
@@ -53,18 +53,17 @@
           "price": "690"
         }
       ],
-      "image": "images/ukazka-jezero.jpg",
-      "thumb": "images/ukazka-jezero-m.jpg",
-      "w": 1200,
-      "h": 1500,
+      "image": "images/2h17nl9qdad2.jpg",
+      "thumb": "images/2h17nl9qdad2-m.jpg",
+      "w": 2000,
+      "h": 1389,
       "palette": [
-        "#4f528e",
-        "#cf9292",
-        "#17254f",
-        "#faefc4",
-        "#7268a6"
-      ],
-      "sample": true
+        "#cd8b6e",
+        "#7b675e",
+        "#fb954e",
+        "#bba09e",
+        "#f9a472"
+      ]
     },
     {
       "id": "citrony",
