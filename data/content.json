@@ -1,12 +1,18 @@
 {
   "site": {
     "name": "Arteliér",
-    "tagline": "Barevné obrázky z iPadu, které by radši visely u tebe doma.",
-    "about": "Maluju na iPadu, hlavně kytky, krajiny a okna, za kterými se ještě svítí.\nKaždý obraz vzniká tah po tahu, stejně jako na plátně. Jen si u toho neušpiním stůl.",
+    "tagline": "Barevné obrázky, které by radši visely u tebe doma.",
+    "about": "Maluju grafické malby, hlavně květiny, krajinu a věci které mě inspirují.\nKaždý obraz vzniká tah po tahu, stejně jako na plátně. Jen si u toho neušpiním stůl.",
     "portrait": "",
-    "instagram": "",
-    "email": "",
-    "howToBuy": "Vyber si obraz a velikost a klepni na Mám zájem.\nPošli mi připravenou zprávu.\nDomluvíme se na platbě převodem a na předání nebo poště."
+    "instagram": "artelier.by.tereza",
+    "email": "terezaktlk@gmail.com",
+    "howToBuy": "Vyber si obraz a velikost a klikni na \"Mám zájem\".\nPošli mi připravenou zprávu.\nDomluvíme se na platbě a dopravě.",
+    "heroBg": "#ecff9a",
+    "btnSale": "Zobrazit galerii",
+    "btnAbout": "O mně",
+    "galleryTitle": "Printy",
+    "fontTitle": "playfair",
+    "fontText": "lora"
   },
   "works": [
     {
