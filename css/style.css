@@ -3,6 +3,14 @@
 @font-face{font-family:Gabarito;src:url(../fonts/gabarito-latin-wght-normal.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
 @font-face{font-family:Figtree;src:url(../fonts/figtree-latin-ext-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 @font-face{font-family:Figtree;src:url(../fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:Lora;src:url(../fonts/lora-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Lora;src:url(../fonts/lora-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:"Playfair Display";src:url(../fonts/playfair-display-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Playfair Display";src:url(../fonts/playfair-display-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:Caveat;src:url(../fonts/caveat-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Caveat;src:url(../fonts/caveat-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
 :root{color-scheme:light;--bg:#fff7ea;--ink:#231a20;--soft:#655a5e;--line:#e6dac8;--tint:#fbe9cf;--sun:#ffd95e;--pink:#f9b4c6;--sky:#a8d3ee;--red:#d43d2c;--plum:#6d1f3c;--danger:#b3261e;--display:Gabarito,"Avenir Next",sans-serif;--body:Figtree,system-ui,sans-serif;--gutter:clamp(16px,4vw,48px)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -90,3 +98,10 @@ textarea{resize:vertical;line-height:1.5}
 @media(hover:hover){.work:hover .blob{transform:scale(1.04)}}
 .work:focus-visible .blob{transform:scale(1.04)}
 @media(prefers-reduced-motion:reduce){.work:hover .blob{transform:none}}
+
+/* Tmavé vlastní pozadí u obrazu: světlé písmo */
+.wall.dark{color:#fff;--ink:#fff}
+.wall.dark .btn,.wall.dark .top nav a[aria-current]{background:#fff;color:#231a20}
+.wall.dark .top nav a:hover:not([aria-current]){background:rgb(255 255 255/.15)}
+.wall.dark fieldset label{border-color:rgb(255 255 255/.45)}
+.wall.dark .note{color:#fff}

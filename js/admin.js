@@ -3,7 +3,7 @@ import { store } from './store.js';
 import { config } from './config.js';
 import { access, ApiError, fetchContent, guessRepo, publish } from './github.js';
 import { prepareImage } from './images.js';
-import { esc, instagramName, isEmail, newId, titleOf, wall } from './util.js';
+import { esc, instagramName, isEmail, newId, titleOf, wall, applyFonts, backdrop, isHex, FONTS } from './util.js';
 
 const STATUS = { show: 'Jen na ukázku', sale: 'K prodeji', sold: 'Prodáno' };
 let root, route, synced = false, timer, message = '', messageBad = false;
@@ -32,6 +32,7 @@ addEventListener('pagehide', () => { if (timer) save(); });
 
 export async function admin(el, r) {
   root = el; route = r;
+  applyFonts(store.content.site);
   document.title = 'Správa webu';
   const cred = access.get();
   if (!config.demo && !cred) return login();
@@ -67,7 +68,7 @@ function login(error = '') {
 
 function shell(inner) {
   const tab = (h, t) => `<a href="#${h}"${route === h ? ' aria-current="page"' : ''}>${t}</a>`;
-  root.innerHTML = `<header class="top"><strong class="brand">Správa webu</strong><nav aria-label="Správa">${tab('sprava', 'Obrazy')}${tab('sprava-texty', 'Texty a kontakt')}<a href="#galerie">Zobrazit web</a></nav></header>
+  root.innerHTML = `<header class="top"><strong class="brand">Správa webu</strong><nav aria-label="Správa">${tab('sprava', 'Obrazy')}${tab('sprava-texty', 'Texty a vzhled')}<a href="#galerie">Zobrazit web</a></nav></header>
   ${config.demo ? '<p class="demo">Tohle je ukázka. Vyzkoušejte si cokoli, změny uvidíte jen vy v tomto prohlížeči. <button class="plain" data-act="reset">Vrátit do původního stavu</button></p>' : ''}
   <main class="admin">${inner}</main>
   <div class="bar ${store.isDraft ? 'dirty' : ''}"><p role="status" data-msg class="${messageBad ? 'bad' : ''}">${esc(message)}</p><span class="when-dirty">Máte nezveřejněné změny.</span>
@@ -75,6 +76,7 @@ function shell(inner) {
 }
 
 function draw() {
+  applyFonts(store.content.site);
   const id = route.startsWith('sprava-obraz-') && route.slice(13);
   const work = id && store.content.works.find((w) => w.id === id);
   if (work) edit(work); else if (route === 'sprava-texty') texts(); else list();
@@ -84,13 +86,14 @@ function list() {
   const works = store.content.works, s = store.content.site;
   const samples = works.some((w) => w.sample);
   const todo = [!instagramName(s.instagram) && !isEmail(s.email) && 'kontakt', !s.about && 'pár vět o sobě'].filter(Boolean);
-  shell(`<div class="head"><h1>Obrazy</h1><label class="btn add">Přidat obrazy<input type="file" accept="image/*" multiple data-add></label></div>
+  shell(`<h1>Obrazy</h1>
   ${todo.length ? `<p class="hint">Ještě chybí ${todo.join(' a ')}. <a href="#sprava-texty">Doplnit</a></p>` : ''}
   <p class="hint">První obraz je na webu největší. Pořadí změníte šipkami.${samples ? ' <button class="plain" data-act="samples">Smazat všechny ukázkové obrazy</button>' : ''}</p>
   <ul class="rows">${works.map((w, i) => `<li data-id="${esc(w.id)}"><a class="thumb" href="#sprava-obraz-${esc(w.id)}" tabindex="-1" aria-hidden="true"><img src="${esc(store.img(w.thumb || w.image))}" alt="" loading="lazy"></a>
   <a class="name" href="#sprava-obraz-${esc(w.id)}"><strong>${esc(titleOf(w))}</strong><span>${STATUS[w.status] || STATUS.show}${w.hidden ? ', skrytý' : ''}${w.sample ? ', ukázka' : ''}</span></a>
   <span class="move"><button data-act="up" ${i ? '' : 'disabled'} aria-label="Posunout výš: ${esc(titleOf(w))}">↑</button><button data-act="down" ${i < works.length - 1 ? '' : 'disabled'} aria-label="Posunout níž: ${esc(titleOf(w))}">↓</button></span></li>`).join('')}</ul>
-  ${works.length ? '' : '<p>Zatím tu nic není. Přidejte první obraz tlačítkem nahoře.</p>'}`);
+  ${works.length ? '' : '<p>Zatím tu nic není. Přidejte první obraz tlačítkem níže.</p>'}
+  <div class="head"><label class="btn add">Přidat obrazy<input type="file" accept="image/*" multiple data-add></label></div>`);
 }
 
 const field = (id, label, value, { area, hint, type = 'text', ph = '' } = {}) => `<div class="field"><label for="f-${id}">${label}</label>${area
@@ -98,23 +101,29 @@ const field = (id, label, value, { area, hint, type = 'text', ph = '' } = {}) =>
   : `<input id="f-${id}" data-f="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(ph)}" ${type === 'text' ? '' : 'autocapitalize="none"'}>`}${hint ? `<small>${hint}</small>` : ''}</div>`;
 
 function edit(w) {
-  shell(`<p><a href="#sprava">← Všechny obrazy</a></p><div class="edit"><div class="side" style="background:${wall(w.palette?.[0])}"><img src="${esc(store.img(w.image))}" alt="${esc(titleOf(w))}" width="${+w.w || 4}" height="${+w.h || 5}"></div>
+  shell(`<p><a href="#sprava">← Všechny obrazy</a></p><div class="edit"><div class="side" style="background:${backdrop(w)}"><img src="${esc(store.img(w.image))}" alt="${esc(titleOf(w))}" width="${+w.w || 4}" height="${+w.h || 5}"></div>
   <div class="form"><h1>Upravit obraz</h1>
   ${field('title', 'Název', w.title, { ph: 'Bez názvu' })}${field('description', 'Popis', w.description, { area: 4, hint: 'Co na obraze je, jak vznikl. Může zůstat prázdný.' })}${field('year', 'Rok', w.year)}
-  ${w.palette?.length ? `<fieldset class="walls"><legend>Barva pozadí na webu</legend><div>${w.palette.map((c, i) => `<button type="button" data-act="wall" data-i="${i}" aria-pressed="${!i}" aria-label="Barva ${i + 1}" style="background:${wall(c)}"></button>`).join('')}</div></fieldset>` : ''}
+  <fieldset class="walls"><legend>Barva pozadí na webu</legend><div>${(w.palette || []).map((c, i) => `<button type="button" data-act="wall" data-i="${i}" aria-pressed="${w.bg === wall(c)}" aria-label="Navržená barva ${i + 1}" style="background:${wall(c)}"></button>`).join('')}</div>
+  <label class="pick"><input type="color" data-bg value="${backdrop(w)}">Vlastní barva (jakákoli)</label>${w.bg ? '<button type="button" class="plain" data-act="wall-auto">Vrátit automatickou</button>' : ''}</fieldset>
+  ${w.palette?.length ? `<fieldset class="walls"><legend>Paleta zobrazená u obrazu</legend><div>${w.palette.map((c, i) => `<input type="color" data-sw="${i}" value="${isHex(c) ? c : '#999999'}" aria-label="Barva palety ${i + 1}">`).join('')}</div></fieldset>` : ''}
   <fieldset><legend>Stav</legend>${Object.entries(STATUS).map(([k, t]) => `<label><input type="radio" name="status" value="${k}" ${(w.status || 'show') === k ? 'checked' : ''}>${t}</label>`).join('')}</fieldset>
   ${w.status === 'sale' ? `<section class="prices"><h2>Velikosti a ceny</h2>${(w.prices || []).map((p, i) => `<div class="price"><input aria-label="Velikost ${i + 1}" data-p="label" data-i="${i}" value="${esc(p.label)}" placeholder="Tisk A4"><input aria-label="Cena ${i + 1} v Kč" data-p="price" data-i="${i}" value="${esc(p.price)}" placeholder="Cena v Kč" inputmode="numeric"><button class="plain" data-act="price-del" data-i="${i}" aria-label="Odebrat velikost ${i + 1}">Odebrat</button></div>`).join('')}<button class="btn quiet" data-act="price-add">Přidat velikost</button></section>` : ''}
   <label class="check"><input type="checkbox" data-hidden ${w.hidden ? 'checked' : ''}>Skrýt na webu</label>
   <div class="actions"><a class="btn" href="#sprava">Hotovo</a><label class="btn quiet add">Vyměnit obrázek<input type="file" accept="image/*" data-replace></label><button class="plain danger" data-act="delete">Smazat obraz</button></div></div></div>`);
 }
 
+const fontField = (id, label, value, skip = []) => `<div class="field"><label for="f-${id}">${label}</label><select id="f-${id}" data-font="${id}">${Object.entries(FONTS)
+  .filter(([k]) => !skip.includes(k)).map(([k, [name]]) => `<option value="${k}" ${k === value ? 'selected' : ''}>${name}</option>`).join('')}</select></div>`;
+
 function texts() {
   const s = store.content.site;
-  shell(`<div class="form narrow"><h1>Texty a kontakt</h1>
+  shell(`<div class="form narrow"><h1>Texty a vzhled</h1>
   ${field('name', 'Jméno nebo název webu', s.name)}${field('tagline', 'Věta pod jménem', s.tagline)}${field('about', 'O mně', s.about, { area: 6, hint: 'Nový řádek začne nový odstavec.' })}
   <div class="field"><span>Fotka</span>${s.portrait ? `<img class="mini" src="${esc(store.img(s.portrait))}" alt="Současná fotka">` : ''}<div class="actions"><label class="btn quiet add">${s.portrait ? 'Vyměnit fotku' : 'Přidat fotku'}<input type="file" accept="image/*" data-portrait></label>${s.portrait ? '<button class="plain" data-act="portrait-del">Odebrat fotku</button>' : ''}</div></div>
   ${field('instagram', 'Instagram', s.instagram, { ph: 'uzivatelske_jmeno', hint: 'Zájemcům o obraz se otevře chat s tímto účtem.' })}${field('email', 'E-mail', s.email, { type: 'email', hint: 'Bude na webu veřejně vidět.' })}
-  ${field('howToBuy', 'Jak si obraz koupit', s.howToBuy, { area: 5, hint: 'Každý řádek je jeden krok.' })}</div>`);
+  ${field('howToBuy', 'Jak si obraz koupit', s.howToBuy, { area: 5, hint: 'Každý řádek je jeden krok.' })}
+  <h2>Písmo</h2>${fontField('fontTitle', 'Nadpisy', s.fontTitle || 'gabarito')}${fontField('fontText', 'Ostatní text', s.fontText || 'figtree', ['caveat'])}</div>`);
 }
 
 const current = () => store.content.works.find((w) => route === 'sprava-obraz-' + w.id);
@@ -175,7 +184,8 @@ const actions = {
   },
   up: (b) => actions.move(b, -1),
   down: (b) => actions.move(b, 1),
-  wall(b) { const p = current().palette; p.unshift(...p.splice(+b.dataset.i, 1)); changed({ redraw: true }); root.querySelector('.walls button')?.focus(); },
+  wall(b) { const w = current(); w.bg = wall(w.palette[+b.dataset.i]); changed({ redraw: true }); root.querySelector(`[data-act=wall][data-i="${b.dataset.i}"]`)?.focus(); },
+  'wall-auto'() { delete current().bg; changed({ redraw: true }); root.querySelector('[data-bg]')?.focus(); },
   'price-add'() { const w = current(); (w.prices ||= []).push({ label: '', price: '' }); changed({ redraw: true }); [...root.querySelectorAll('[data-p=label]')].pop()?.focus(); },
   'price-del'(b) { current().prices.splice(+b.dataset.i, 1); changed({ redraw: true }); },
   delete(b) {
@@ -203,6 +213,15 @@ document.addEventListener('input', (e) => {
   const { f, p, i } = e.target.dataset;
   if (f) { (current() || store.content.site)[f] = e.target.value; changed(); }
   if (p) { current().prices[+i][p] = e.target.value; changed(); }
+  const { sw, font } = e.target.dataset;
+  if ('bg' in e.target.dataset) {
+    current().bg = e.target.value;
+    root.querySelector('.side').style.background = e.target.value;
+    root.querySelectorAll('[data-act=wall]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    changed();
+  }
+  if (sw !== undefined) { current().palette[+sw] = e.target.value; changed(); }
+  if (font) { store.content.site[font] = e.target.value; applyFonts(store.content.site); changed(); }
 });
 document.addEventListener('change', async (e) => {
   if (!inAdmin()) return;
@@ -211,6 +230,7 @@ document.addEventListener('change', async (e) => {
     const w = current(); w.status = t.value;
     if (t.value === 'sale' && !w.prices?.length) w.prices = [{ label: 'Tisk A4', price: '' }];
     changed({ redraw: true }); root.querySelector('[name=status]:checked')?.focus();
+  } else if ('bg' in t.dataset) { changed({ redraw: true });
   } else if ('hidden' in t.dataset) { current().hidden = t.checked; changed(); }
   else if (t.type === 'file' && t.files.length) await upload(t);
 });

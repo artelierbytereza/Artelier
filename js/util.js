@@ -26,3 +26,27 @@ export function wall(hex) {
   return '#' + [4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z, -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z, -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z]
     .map((v) => Math.round(Math.min(1, Math.max(0, gam(Math.max(0, v)))) * 255).toString(16).padStart(2, '0')).join('');
 }
+
+/* Vlastní barva pozadí má přednost, jinak se odvodí z obrazu. */
+export const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v || '');
+export const backdrop = (w) => (isHex(w.bg) ? w.bg : wall(w.palette?.[0]));
+export function isDark(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255));
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 1.05 / (L + 0.05) > (L + 0.05) / 0.062; // bílé písmo je čitelnější než tmavé
+}
+
+export const FONTS = {
+  gabarito: ['Gabarito (původní nadpisy)', 'Gabarito,"Avenir Next",sans-serif'],
+  figtree: ['Figtree (původní text)', 'Figtree,system-ui,sans-serif'],
+  nunito: ['Nunito (oblé)', 'Nunito,system-ui,sans-serif'],
+  lora: ['Lora (knižní)', 'Lora,Georgia,serif'],
+  playfair: ['Playfair Display (elegantní)', '"Playfair Display",Georgia,serif'],
+  caveat: ['Caveat (ručně psané)', 'Caveat,cursive'],
+};
+export function applyFonts(site) {
+  const root = document.documentElement.style;
+  for (const [prop, key] of [['--display', site.fontTitle], ['--body', site.fontText]]) {
+    if (FONTS[key]) root.setProperty(prop, FONTS[key][1]); else root.removeProperty(prop);
+  }
+}

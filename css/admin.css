@@ -22,3 +22,7 @@
 .login{max-width:460px;margin:0 auto;padding:48px var(--gutter);display:grid;gap:20px}.login form{display:grid;gap:18px}
 @media(min-width:900px){.edit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side{align-self:start}}
 @media(max-width:480px){.price{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.price .plain{grid-column:1/-1;justify-self:start}}
+
+.walls input[type=color]{width:52px;height:48px;padding:3px;border:1px solid #8d8896;border-radius:12px;background:#fff;min-height:0;cursor:pointer}
+.walls div{flex-wrap:wrap}
+.admin fieldset label.pick{display:flex;align-items:center;gap:12px;border:0;margin-top:12px}

@@ -1,7 +1,7 @@
 import { store } from './store.js';
 import { config } from './config.js';
 import { access } from './github.js';
-import { esc, instagramName, isEmail, paragraphs, titleOf, wall } from './util.js';
+import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark } from './util.js';
 
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
@@ -74,7 +74,7 @@ function detail(id) {
   if (!w) return `${header()}<main class="page"><h1>Obraz tu už není</h1><p><a href="#galerie">Zpět do galerie</a></p></main>${footer()}`;
   const go = (j, t) => (list[j] ? `<a href="#obraz-${esc(list[j].id)}" data-go="${t}">${t === 'prev' ? '← Předchozí' : 'Další →'}</a>` : '<span></span>');
   const prices = (w.prices || []).filter((p) => p.label || p.price);
-  return `<div class="wall full" style="--wall:${wall(w.palette?.[0])}">${header()}<main class="detail">
+  return `<div class="wall full${isDark(backdrop(w)) ? ' dark' : ''}" style="--wall:${backdrop(w)}">${header()}<main class="detail">
   <figure>${picture(w, true, true)}</figure>
   <div class="info"><h1>${esc(titleOf(w))}</h1>${w.year ? `<p class="year">${esc(w.year)}</p>` : ''}
   ${paragraphs(w.description).map((p) => `<p>${esc(p)}</p>`).join('')}
@@ -112,6 +112,7 @@ function inquiry(w) {
 
 let last;
 export async function render() {
+  applyFonts(store.content.site);
   const route = location.hash.slice(1) || 'galerie';
   if (route.startsWith('sprava')) {
     const { admin } = await import('./admin.js');
