@@ -252,3 +252,9 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .cat-tools label{position:relative}
 .cat-tools input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 @media(min-width:860px){.show{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.show-panel{padding:48px clamp(24px,4vw,64px);min-height:min(600px,calc(100vh - 120px))}.cats{gap:24px;padding:28px clamp(16px,3vw,48px)}.cat-photo{width:min(100%,calc((100vh - 260px) * .8),440px);min-width:200px}}
+/* Galerie na úvodní straně v menším provedení; názvy se ukážou po najetí myší */
+.allworks .grid{--gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.allworks .work .cap{opacity:0;transition:opacity .2s;font-size:12px}
+.allworks .work:hover .cap,.allworks .work:focus-visible .cap{opacity:1}
+@media(min-width:700px){.allworks .grid{--gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){.allworks .grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
