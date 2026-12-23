@@ -84,3 +84,9 @@ textarea{resize:vertical;line-height:1.5}
 .steps{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.hello:has(.blob),.has-photo{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:64px}}
 @media(min-width:900px){.detail{grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:64px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.work:hover img{transform:none}}
+/* Čtvercové obrázky v galerii, při najetí myší se lehce zvětší */
+.work .blob,.work:hover .blob{aspect-ratio:1!important;border-radius:8px;transition:transform .25s}
+.work:hover img{transform:none}
+@media(hover:hover){.work:hover .blob{transform:scale(1.04)}}
+.work:focus-visible .blob{transform:scale(1.04)}
+@media(prefers-reduced-motion:reduce){.work:hover .blob{transform:none}}
