@@ -23,14 +23,14 @@ function header(current) {
   const s = store.content.site;
   const link = (h, k) => `<a href="#${h}"${current === h ? ' aria-current="page"' : ''} data-edit="${k}">${t(k)}</a>`;
   return `<header class="top"><a class="brand" href="#galerie" data-edit="name">${word(s.name)}</a>
-  <nav aria-label="Hlavní">${link('moje-tvorba', 'navGallery')}${link('k-prodeji', 'navSale')}${link('kontakt', 'navContact')}${link('o-mne', 'navAbout')}</nav></header>`;
+  <nav aria-label="Hlavní">${link('vsechno', 'navGallery')}${link('k-prodeji', 'navSale')}${link('kontakt', 'navContact')}${link('o-mne', 'navAbout')}</nav></header>`;
 }
 function footer() {
   const s = store.content.site, ig = instagramName(s.instagram);
   return `<footer><div><a class="brand" href="#galerie">${word(s.name)}</a><p class="links">
   ${ig ? `<a href="https://www.instagram.com/${ig}/" rel="me noopener">Instagram</a>` : ''}
   ${isEmail(s.email) ? `<a href="mailto:${esc(s.email.trim())}">${esc(s.email.trim())}</a>` : ''}
-  <a href="#moje-tvorba">${t('navGallery')}</a><a href="#k-prodeji">${t('navSale')}</a><a href="#kontakt">${t('navContact')}</a><a href="#o-mne">${t('navAbout')}</a><a href="#sprava" rel="nofollow">Správa webu</a></p>
+  <a href="#vsechno">${t('navGallery')}</a><a href="#k-prodeji">${t('navSale')}</a><a href="#kontakt">${t('navContact')}</a><a href="#o-mne">${t('navAbout')}</a><a href="#sprava" rel="nofollow">Správa webu</a></p>
   <p class="small">© ${new Date().getFullYear()} ${word(s.name)}</p></div></footer>`;
 }
 // Stejně velké čtverce se stejnými mezerami, popisek leží v obraze.
@@ -58,7 +58,7 @@ function category(k, forSale) {
   const s = store.content.site, all = visible(), list = all.filter((w) => kindOf(w) === k && (!forSale || w.status === 'sale'));
   const title = (s.cats?.[k]?.title || '').trim() || k, base = forSale ? 'prodej' : 'tvorba';
   const tabs = [...new Set([...BASE_KINDS, ...kindsOf(all)])].map((x) => `<a href="${kindHref(x, base)}"${x === k ? ' aria-current="page"' : ''}>${esc((s.cats?.[x]?.title || '').trim() || x)}</a>`).join('');
-  return `${header(forSale ? 'k-prodeji' : 'moje-tvorba')}<main class="page sale"><p><a href="#${forSale ? 'k-prodeji' : 'moje-tvorba'}">← Zpět na výběr</a></p><h1>${esc(title)}${forSale ? ' k prodeji' : ''}</h1><nav class="filters" aria-label="Složky">${tabs}</nav>
+  return `${header(forSale ? 'k-prodeji' : 'vsechno')}<main class="page sale"><p><a href="#${forSale ? 'k-prodeji' : 'moje-tvorba'}">← Zpět na výběr</a></p><h1>${esc(title)}${forSale ? ' k prodeji' : ''}</h1><nav class="filters" aria-label="Složky">${tabs}</nav>
   ${list.length ? grid(list) : '<p class="lead">Už brzy. Zatím tu nic není.</p>'}${sampleNote()}</main>${footer()}`;
 }
 // Kontakt: návštěvník vidí jen vyplněné údaje, v úpravách jsou vidět i prázdná místa.
@@ -85,6 +85,12 @@ function home() {
   ${forSale ? steps(s) : ''}
   ${contact(s)}
   ${intro.length ? `<section class="page hello">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}" loading="lazy"></span>` : ''}<div><h2 data-edit="helloTitle">${t('helloTitle')}</h2><p class="lead" data-edit="about">${esc(intro[0])}</p><p><a class="btn quiet" href="#o-mne" data-edit="helloBtn">${t('helloBtn')}</a></p></div></section>` : ''}</main>${footer()}`;
+}
+// Galerie: všechny obrázky pohromadě, jen se v nich roluje.
+function gallery() {
+  const list = visible();
+  return `${header('vsechno')}<main class="page sale"><h1 data-edit="navGallery">${t('navGallery')}</h1>
+  ${list.length ? grid(list) : '<p class="lead">První obrazy se tu brzy objeví.</p>'}${sampleNote()}</main>${footer()}`;
 }
 function sale() {
   const list = visible().filter((w) => w.status === 'sale');
@@ -162,7 +168,7 @@ export async function render() {
   } else {
     document.body.className = '';
     const work = route.startsWith('obraz-') && visible().find((w) => w.id === route.slice(6));
-    app.innerHTML = route.startsWith('obraz-') ? detail(route.slice(6)) : route.startsWith('tvorba-') ? category(decodeURIComponent(route.slice(7))) : route.startsWith('prodej-') ? category(decodeURIComponent(route.slice(7)), true) : route === 'k-prodeji' ? sale() : route === 'o-mne' ? about() : home();
+    app.innerHTML = route.startsWith('obraz-') ? detail(route.slice(6)) : route.startsWith('tvorba-') ? category(decodeURIComponent(route.slice(7))) : route.startsWith('prodej-') ? category(decodeURIComponent(route.slice(7)), true) : route === 'vsechno' ? gallery() : route === 'k-prodeji' ? sale() : route === 'o-mne' ? about() : home();
     document.title = work ? `${titleOf(work)} – ${store.content.site.name}` : store.content.site.name;
     const form = document.getElementById('zajem');
     if (form) form.onsubmit = (e) => { e.preventDefault(); inquiry(work); };
