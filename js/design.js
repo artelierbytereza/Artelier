@@ -33,8 +33,26 @@ const TEXT = {
 const LONG = ['howToBuy', 'about', 'w:description'];
 const PENCIL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
+// Kam se ukládá barva nápisu. Logo má vlastní klíče, podle toho, kde stojí.
+function colorSlot(el) {
+  const key = el.dataset.edit, site = store.content.site;
+  if (key === 'name') return [site, el.matches('.brand') ? 'logoTop' : 'logoHero'];
+  if (!key.startsWith('w:')) return [(site.colors ||= {}), key];
+  const w = work();
+  return w ? [(w.colors ||= {}), key.slice(2)] : null;
+}
+function paintText() {
+  for (const el of document.querySelectorAll('[data-edit]')) {
+    if (el.dataset.edit === 'name') continue;
+    const slot = colorSlot(el), value = slot?.[0][slot[1]];
+    // Vybraná položka menu má tmavý podklad, tam necháváme bílé písmo.
+    el.style.color = isHex(value) && !el.matches('nav a[aria-current]') ? value : '';
+  }
+}
+
 export function paint() {
   const site = store.content.site;
+  paintText();
   for (const [key, , where] of PARTS) {
     const value = isHex(site[key]) ? site[key] : '';
     for (const el of document.querySelectorAll(where)) {
@@ -93,7 +111,10 @@ function decorate(rerender) {
     b.onclick = (e) => {
       e.preventDefault();
       const target = own ? work() : card ? ((site.cats ||= {})[name] ||= {}) : site, field = own ? key.slice(2) : card ? part : key;
-      editText(label, target[field] || (own || LONG.includes(key) ? '' : el.textContent.trim()), LONG.includes(key), async (value) => {
+      const [bag, slot] = colorSlot(el);
+      editText(label, target[field] || (own || LONG.includes(key) ? '' : el.textContent.trim()), LONG.includes(key), el, bag[slot], async (value, color) => {
+        if (color) bag[slot] = color;
+        else if (color === null) delete bag[slot];
         if (value) target[field] = value;
         else if (key !== 'name') target[field] = '';
         save(); await flush(); await rerender();
@@ -248,14 +269,22 @@ function dialog(html) {
   return d;
 }
 
-function editText(title, value, long, done) {
+function editText(title, value, long, el, color, done) {
   const d = dialog(`<form method="dialog"><label for="edit-text"></label>${long ? '<textarea id="edit-text" rows="7"></textarea>' : '<input id="edit-text" type="text">'}
+    <div class="text-color"><label><input type="color">Barva písma</label><button type="button" class="plain" data-original>Původní barva</button></div>
     <div class="actions"><button class="btn">Uložit</button><button type="button" class="btn quiet" data-cancel>Zrušit</button></div></form>`);
   d.querySelector('label').textContent = title;
   const input = d.querySelector('#edit-text');
   input.value = value;
   input.focus();
-  d.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = input.value.trim(); d.close(); done(v); };
+  // Nová barva je vidět hned; uloží se až tlačítkem Uložit.
+  const picker = d.querySelector('input[type=color]'), before = el.style.color;
+  let chosen, saved = false;
+  picker.value = isHex(color) ? color : shown(el);
+  picker.oninput = () => { chosen = picker.value; el.style.color = chosen; };
+  d.querySelector('[data-original]').onclick = () => { chosen = null; el.style.color = ''; picker.value = shown(el); };
+  d.addEventListener('close', () => { if (!saved) el.style.color = before; });
+  d.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = input.value.trim(); saved = true; d.close(); done(v, chosen); };
 }
 
 function fonts(rerender) {

@@ -211,3 +211,6 @@ h1 .logo{display:block;width:min(80%,340px);height:auto;margin:0 0 .12em}
 nav.filters a{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border:1.5px solid var(--ink);border-radius:99px;font-weight:600;text-decoration:none}
 nav.filters a[aria-current]{background:var(--ink);color:#fff}
 .dark nav.filters a[aria-current]{background:#fff;color:#231a20}
+.text-color{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+dialog.edit-box .text-color label{display:flex;align-items:center;gap:10px;cursor:pointer}
+dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:pointer}
