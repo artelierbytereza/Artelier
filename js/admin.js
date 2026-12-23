@@ -3,7 +3,7 @@ import { store } from './store.js';
 import { config } from './config.js';
 import { access, ApiError, fetchContent, guessRepo, publish } from './github.js';
 import { prepareImage } from './images.js';
-import { esc, instagramName, isEmail, newId, titleOf, wall, applyFonts, backdrop, isHex, FONTS, kindOf, kindsOf, variantsOf } from './util.js';
+import { esc, instagramName, isEmail, newId, titleOf, wall, applyFonts, backdrop, isHex, FONTS, kindOf, kindsOf, variantsOf, isNative, sizeOf, defaultPrices } from './util.js';
 
 const STATUS = { show: 'Jen na ukázku', sale: 'K prodeji', sold: 'Prodáno' };
 let root, route, synced = false, timer, message = '', messageBad = false;
@@ -100,6 +100,16 @@ const field = (id, label, value, { area, hint, type = 'text', ph = '' } = {}) =>
   ? `<textarea id="f-${id}" data-f="${id}" rows="${area}">${esc(value)}</textarea>`
   : `<input id="f-${id}" data-f="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(ph)}" ${type === 'text' ? '' : 'autocapitalize="none"'}>`}${hint ? `<small>${hint}</small>` : ''}</div>`;
 
+// U věcí s provedením (kalendáře) má každá velikost zvlášť cenu pro každé provedení.
+function priceSection(w) {
+  const vs = variantsOf(w);
+  const remove = (i) => `<button type="button" class="plain" data-act="price-del" data-i="${i}" aria-label="Odebrat velikost ${i + 1}">Odebrat</button>`;
+  const row = (p, i) => (vs.length
+    ? `<div class="combo"><input aria-label="Velikost ${i + 1}" data-p="label" data-i="${i}" value="${esc(p.label)}" placeholder="Kalendář A4">${vs.map((v, k) => `<label>${esc(v.label || 'Provedení ' + (k + 1))}<input data-pv="${k}" data-i="${i}" value="${esc(p.v?.[k] ?? p.price ?? '')}" placeholder="Cena v Kč" inputmode="numeric"></label>`).join('')}${remove(i)}</div>`
+    : `<div class="price"><input aria-label="Velikost ${i + 1}" data-p="label" data-i="${i}" value="${esc(p.label)}" placeholder="Tisk A4"><input aria-label="Cena ${i + 1} v Kč" data-p="price" data-i="${i}" value="${esc(p.price)}" placeholder="Cena v Kč" inputmode="numeric">${remove(i)}</div>`);
+  return `<section class="prices"><h2>Velikosti a ceny</h2>${vs.length ? '<p>U každé velikosti vyplňte cenu pro každé provedení.</p>' : ''}${(w.prices || []).map(row).join('')}<button type="button" class="btn quiet" data-act="price-add">Přidat velikost</button></section>`;
+}
+
 function edit(w) {
   shell(`<p><a href="#sprava">← Všechny obrazy</a></p><div class="edit"><div class="side" style="background:${backdrop(w)}"><img src="${esc(store.img(w.image))}" alt="${esc(titleOf(w))}" width="${+w.w || 4}" height="${+w.h || 5}"></div>
   <div class="form"><h1>Upravit obraz</h1>
@@ -110,8 +120,10 @@ function edit(w) {
   <label class="pick"><input type="color" data-bg value="${backdrop(w)}">Vlastní barva (jakákoli)</label>${w.bg ? '<button type="button" class="plain" data-act="wall-auto">Vrátit automatickou</button>' : ''}</fieldset>
   ${w.palette?.length ? `<fieldset class="walls"><legend>Paleta zobrazená u obrazu</legend><div>${w.palette.map((c, i) => `<input type="color" data-sw="${i}" value="${isHex(c) ? c : '#999999'}" aria-label="Barva palety ${i + 1}">`).join('')}</div></fieldset>` : ''}
   <fieldset><legend>Stav</legend>${Object.entries(STATUS).map(([k, t]) => `<label><input type="radio" name="status" value="${k}" ${(w.status || 'show') === k ? 'checked' : ''}>${t}</label>`).join('')}</fieldset>
-  ${w.status === 'sale' ? `<section class="prices"><h2>Velikosti a ceny</h2>${(w.prices || []).map((p, i) => `<div class="price"><input aria-label="Velikost ${i + 1}" data-p="label" data-i="${i}" value="${esc(p.label)}" placeholder="Tisk A4"><input aria-label="Cena ${i + 1} v Kč" data-p="price" data-i="${i}" value="${esc(p.price)}" placeholder="Cena v Kč" inputmode="numeric"><button class="plain" data-act="price-del" data-i="${i}" aria-label="Odebrat velikost ${i + 1}">Odebrat</button></div>`).join('')}<button class="btn quiet" data-act="price-add">Přidat velikost</button></section>` : ''}
+  ${w.status === 'sale' ? priceSection(w) : ''}
   ${w.status === 'sale' && (kindOf(w) === 'Kalendáře' || w.variants?.length) ? `<section class="prices"><h2>Provedení</h2><p>Zákazník si vybere jedno. Fotka ukazuje, jak vypadá.</p>${variantsOf(w).map((v, i) => `<div class="variant">${v.image ? `<img class="mini" src="${esc(store.img(v.image))}" alt="">` : ''}<input aria-label="Název provedení ${i + 1}" data-v="${i}" value="${esc(v.label)}" placeholder="Kroužková vazba"><label class="btn quiet add">${v.image ? 'Vyměnit fotku' : 'Přidat fotku'}<input type="file" accept="image/*" data-variant="${i}"></label><button type="button" class="plain" data-act="variant-del" data-i="${i}">Odebrat</button></div>`).join('')}<button type="button" class="btn quiet" data-act="variant-add">Přidat provedení</button></section>` : ''}
+  <div class="field"><label for="f-size">Velikost fotky na stránce obrazu: <output>${sizeOf(w)} %</output></label><input id="f-size" type="range" min="40" max="100" step="5" value="${sizeOf(w)}" data-size></div>
+  <label class="check"><input type="checkbox" data-native ${isNative(w) ? 'checked' : ''}>V přehledu ukázat v původním formátu (bez ořezu)</label>
   <label class="check"><input type="checkbox" data-hidden ${w.hidden ? 'checked' : ''}>Skrýt na webu</label>
   <div class="actions"><a class="btn" href="#sprava">Hotovo</a><label class="btn quiet add">Vyměnit obrázek<input type="file" accept="image/*" data-replace></label><button class="plain danger" data-act="delete">Smazat obraz</button></div></div></div>`);
 }
@@ -199,7 +211,7 @@ const actions = {
   wall(b) { const w = current(); w.bg = wall(w.palette[+b.dataset.i]); changed({ redraw: true }); root.querySelector(`[data-act=wall][data-i="${b.dataset.i}"]`)?.focus(); },
   'wall-auto'() { delete current().bg; changed({ redraw: true }); root.querySelector('[data-bg]')?.focus(); },
   'variant-add'() { ownVariants(current()).push({ label: '', image: '' }); changed({ redraw: true }); [...root.querySelectorAll('[data-v]')].pop()?.focus(); },
-  'variant-del'(b) { ownVariants(current()).splice(+b.dataset.i, 1); changed({ redraw: true }); },
+  'variant-del'(b) { current().prices?.forEach((p) => p.v?.splice(+b.dataset.i, 1)); ownVariants(current()).splice(+b.dataset.i, 1); changed({ redraw: true }); },
   'price-add'() { const w = current(); (w.prices ||= []).push({ label: '', price: '' }); changed({ redraw: true }); [...root.querySelectorAll('[data-p=label]')].pop()?.focus(); },
   'price-del'(b) { current().prices.splice(+b.dataset.i, 1); changed({ redraw: true }); },
   delete(b) {
@@ -229,6 +241,8 @@ document.addEventListener('input', (e) => {
   const { f, p, i } = e.target.dataset;
   if (f) { (current() || store.content.site)[f] = e.target.value; changed(); }
   if (p) { current().prices[+i][p] = e.target.value; changed(); }
+  if (e.target.dataset.pv !== undefined) { const price = current().prices[+i]; (price.v ||= [])[+e.target.dataset.pv] = e.target.value; changed(); }
+  if ('size' in e.target.dataset) { current().size = +e.target.value; e.target.labels[0].querySelector('output').textContent = `${e.target.value} %`; changed(); }
   if (e.target.dataset.v !== undefined) { ownVariants(current())[+e.target.dataset.v].label = e.target.value; changed(); }
   const { sw, font } = e.target.dataset;
   if ('bg' in e.target.dataset) {
@@ -247,10 +261,12 @@ document.addEventListener('change', async (e) => {
   const t = e.target;
   if (t.name === 'status') {
     const w = current(); w.status = t.value;
-    if (t.value === 'sale' && !w.prices?.length) w.prices = [{ label: kindOf(w) === 'Kalendáře' ? 'Kalendář A4' : 'Tisk A4', price: '' }];
+    if (t.value === 'sale' && !w.prices?.length) w.prices = defaultPrices(kindOf(w));
     changed({ redraw: true }); root.querySelector('[name=status]:checked')?.focus();
   } else if ('bg' in t.dataset) { changed({ redraw: true });
   } else if ('color' in t.dataset) { changed({ redraw: true });
+  } else if ('native' in t.dataset) { current().native = t.checked; changed();
+  } else if ('v' in t.dataset) { changed({ redraw: true });
   } else if ('hidden' in t.dataset) { current().hidden = t.checked; changed(); }
   else if (t.type === 'file' && t.files.length) await upload(t);
 });
@@ -267,7 +283,7 @@ async function upload(t) {
         continue;
       }
       const img = await storeImage(file);
-      if (kind.add === 'Kalendáře') added.push({ id: newId(), title: nameFrom(file) || 'Kalendář', description: '', year: String(new Date().getFullYear()), category: kind.add, status: 'sale', prices: [{ label: 'Kalendář A4', price: '' }], ...img });
+      if (kind.add === 'Kalendáře') added.push({ id: newId(), title: nameFrom(file) || 'Kalendář', description: '', year: String(new Date().getFullYear()), category: kind.add, status: 'sale', prices: defaultPrices(kind.add), ...img });
       else if ('add' in kind) added.push({ id: newId(), title: nameFrom(file), description: '', year: String(new Date().getFullYear()), status: 'show', prices: [], ...img });
       else if ('replace' in kind) { Object.assign(target, img); delete target.sample; }
       else store.content.site.portrait = img.image;

@@ -29,3 +29,7 @@
 .variant{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .variant input[data-v]{flex:1;min-width:180px}
 .head{flex-wrap:wrap;gap:12px}
+.combo{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.combo label{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center;gap:8px}
+.combo>button{justify-self:start}
+.combo input,.field input[type=range]{min-width:0;width:100%}

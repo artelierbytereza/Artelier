@@ -3,7 +3,7 @@ import { config } from './config.js';
 import { access } from './github.js';
 import { designer, paint, allowed, startEditing } from './design.js';
 import './wheel.js';
-import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, variantsOf } from './util.js';
+import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, variantsOf, variantPrice, isNative, sizeOf } from './util.js';
 
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
@@ -13,10 +13,25 @@ const t = (k) => esc((store.content.site[k] || '').trim() || NAV[k]);
 // Název „Arteliér“ se kreslí jako logo (css/logo.svg). Jiný název se píše běžným písmem.
 const word = (name) => (/^\s*arteli[eé]r\s*$/i.test(name || '') ? `<span class="logo" role="img" aria-label="${esc(name.trim())}"></span>` : esc(name));
 const money = (p) => (/^\d[\d\s]*$/.test(String(p).trim()) ? Number(String(p).replace(/\s/g, '')).toLocaleString('cs-CZ') + ' Kč' : String(p));
+const amount = (v) => parseFloat(String(v).replace(/\s/g, ''));
 function priceFrom(w) {
-  const p = (w.prices || []).filter((x) => x.price);
-  return p.length ? (p.length > 1 ? 'od ' : '') + money(p.reduce((a, b) => (parseFloat(String(b.price).replace(/\s/g, '')) < parseFloat(String(a.price).replace(/\s/g, '')) ? b : a)).price) : '';
+  const vs = variantsOf(w);
+  const all = (w.prices || []).flatMap((p) => (vs.length ? vs.map((_, k) => variantPrice(p, k)) : [p.price])).filter(Boolean);
+  if (!all.length) return '';
+  const low = all.reduce((a, b) => (amount(b) < amount(a) ? b : a));
+  return (all.some((x) => x !== low) ? 'od ' : '') + money(low);
 }
+// Cena se u věcí s provedením ukáže, až když je vybraná velikost i provedení.
+function total(w, form) {
+  const out = form.querySelector('[data-total]');
+  if (!out) return;
+  const data = new FormData(form), sizes = priced(w);
+  const size = data.get('size'), variant = data.get('variant');
+  if ((sizes.length && size === null) || variant === null) { out.textContent = 'Vyber formát a provedení, pak se ukáže cena.'; return; }
+  const price = variantPrice(sizes[+size], +variant);
+  out.textContent = `Cena: ${price ? money(price) : 'dohodou'}`;
+}
+const priced = (w) => (w.prices || []).filter((p) => p.label || p.price || p.v?.some(Boolean));
 const picture = (w, big, eager) => `<img src="${esc(store.img(big ? w.image : w.thumb || w.image))}" width="${+w.w || 4}" height="${+w.h || 5}" alt="${esc(titleOf(w))}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 
 function header(current) {
@@ -35,7 +50,7 @@ function footer() {
 }
 // Stejně velké čtverce se stejnými mezerami, popisek leží v obraze.
 function grid(works) {
-  const card = (w) => `<a class="work" href="#obraz-${esc(w.id)}"><span class="blob">${picture(w)}</span>${w.status === 'sold' ? '<em class="badge">Prodáno</em>' : ''}<span class="cap"><strong>${esc(titleOf(w))}</strong>${w.status === 'sale' ? `<span>${esc(label(w))}</span>` : ''}</span></a>`;
+  const card = (w) => `<a class="work${isNative(w) ? ' native' : ''}"${isNative(w) ? ` style="aspect-ratio:${+w.w || 4}/${+w.h || 5}"` : ''} href="#obraz-${esc(w.id)}"><span class="blob">${picture(w)}</span>${w.status === 'sold' ? '<em class="badge">Prodáno</em>' : ''}<span class="cap"><strong>${esc(titleOf(w))}</strong>${w.status === 'sale' ? `<span>${esc(label(w))}</span>` : ''}</span></a>`;
   return `<div class="grid">${works.map(card).join('')}</div>`;
 }
 const sampleNote = () => (store.content.works.some((w) => w.sample && !w.hidden) ? '<p class="note">Obrazy, texty a ceny jsou zatím ukázkové.</p>' : '');
@@ -107,24 +122,25 @@ function detail(id) {
   const list = visible(), i = list.findIndex((w) => w.id === id), w = list[i];
   if (!w) return `${header()}<main class="page"><h1>Obraz tu už není</h1><p><a href="#galerie">Zpět do galerie</a></p></main>${footer()}`;
   const go = (j, t) => (list[j] ? `<a href="#obraz-${esc(list[j].id)}" data-go="${t}">${t === 'prev' ? '← Předchozí' : 'Další →'}</a>` : '<span></span>');
-  const prices = (w.prices || []).filter((p) => p.label || p.price);
+  const prices = priced(w), choose = variantsOf(w).length > 0;
   return `<div class="wall full${isDark(backdrop(w)) ? ' dark' : ''}" style="--wall:${backdrop(w)}">${header()}<main class="detail">
-  <figure>${picture(w, true, true)}</figure>
+  <figure style="--k:${sizeOf(w) / 100}">${picture(w, true, true)}</figure>
   <div class="info"><h1 data-edit="w:title">${esc(titleOf(w))}</h1><p class="year" data-edit="w:year">${esc(w.year)}</p>
   <div data-edit="w:description">${paragraphs(w.description).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
   ${w.palette?.length ? `<div class="swatches" role="img" aria-label="Paleta barev obrazu">${w.palette.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</div>` : ''}
   ${w.status === 'sold' ? '<p class="sold">Prodáno</p>' : ''}
-  ${w.status === 'sale' ? `<form id="zajem">${prices.length ? `<fieldset><legend>Vyber velikost</legend>${prices.map((p, k) => `<label><input type="radio" name="size" value="${k}" ${k ? '' : 'checked'}><span>${esc(p.label || 'Obraz')}</span><b>${p.price ? esc(money(p.price)) : 'cena dohodou'}</b></label>`).join('')}</fieldset>` : ''}
-  ${variantsOf(w).length ? `<fieldset class="variants"><legend>Vyber provedení</legend>${variantsOf(w).map((v, k) => `<label><input type="radio" name="variant" value="${k}" ${k ? '' : 'checked'}>${v.image ? `<img src="${esc(store.img(v.image))}" alt="" data-full="${esc(store.img(v.image))}">` : ''}<span>${esc(v.label || 'Provedení ' + (k + 1))}</span></label>`).join('')}</fieldset>` : ''}
+  ${w.status === 'sale' ? `<form id="zajem">${prices.length ? `<fieldset><legend>Vyber velikost</legend>${prices.map((p, k) => `<label><input type="radio" name="size" value="${k}" ${choose ? 'required' : k ? '' : 'checked'}><span>${esc(p.label || 'Obraz')}</span>${choose ? '' : `<b>${p.price ? esc(money(p.price)) : 'cena dohodou'}</b>`}</label>`).join('')}</fieldset>` : ''}
+  ${variantsOf(w).length ? `<fieldset class="variants"><legend>Vyber provedení</legend>${variantsOf(w).map((v, k) => `<label><input type="radio" name="variant" value="${k}" required>${v.image ? `<img src="${esc(store.img(v.image))}" alt="" data-full="${esc(store.img(v.image))}">` : ''}<span>${esc(v.label || 'Provedení ' + (k + 1))}</span></label>`).join('')}</fieldset>` : ''}
+  ${choose ? '<p class="total" role="status" data-total>Vyber formát a provedení, pak se ukáže cena.</p>' : ''}
   <button class="btn">Mám zájem</button></form>` : ''}
   <nav class="pager" aria-label="Další obrazy">${go(i - 1, 'prev')}${go(i + 1, 'next')}</nav>${w.sample ? '<p class="note">Ukázkový obraz a ceny.</p>' : ''}</div></main></div>
   ${footer()}<dialog id="zprava" aria-labelledby="zprava-t"></dialog>`;
 }
 function inquiry(w) {
   const s = store.content.site, ig = instagramName(s.instagram), mail = isEmail(s.email) ? s.email.trim() : '';
-  const prices = (w.prices || []).filter((p) => p.label || p.price), p = prices[+(new FormData(document.getElementById('zajem')).get('size') ?? 0)];
-  const v = variantsOf(w)[+(new FormData(document.getElementById('zajem')).get('variant') ?? 0)];
-  const chosen = [p?.label, v?.label, p?.price && money(p.price)].filter(Boolean).join(', ');
+  const data = new FormData(document.getElementById('zajem')), p = priced(w)[+(data.get('size') ?? 0)];
+  const k = +(data.get('variant') ?? 0), v = variantsOf(w)[k], price = v ? variantPrice(p, k) : p?.price;
+  const chosen = [p?.label, v?.label, price && money(price)].filter(Boolean).join(', ');
   const text = `Ahoj, mám zájem o „${titleOf(w)}“${chosen ? ` (${chosen})` : ''}. Je ještě k mání?`;
   const d = document.getElementById('zprava');
   d.innerHTML = `<h2 id="zprava-t">Napiš mi</h2><p>${ig ? 'Zkopíruj si zprávu a vlož ji do chatu na Instagramu.' : 'Zprávu si před odesláním klidně uprav.'}</p>
@@ -177,6 +193,7 @@ export async function render() {
     if (form) form.onsubmit = (e) => { e.preventDefault(); inquiry(work); };
     // Po výběru provedení se jeho fotka ukáže velká.
     if (form) form.onchange = (e) => {
+      total(work, form);
       if (e.target.name !== 'variant') return;
       const big = document.querySelector('.detail figure img');
       big.dataset.own ??= big.getAttribute('src');

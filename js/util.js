@@ -61,3 +61,10 @@ export const kindsOf = (works) => [...new Set(works.map(kindOf))];
 /* Provedení kalendáře. Dokud si ho majitelka neupraví, nabízejí se tyhle dvě vazby s ukázkovou fotkou. */
 const BINDINGS = [{ label: 'Kroužková vazba', image: 'css/vazba-krouzky.jpg' }, { label: 'Kancelářské spony a provázek', image: 'css/vazba-spony.jpg' }];
 export const variantsOf = (w) => w.variants ?? (kindOf(w) === 'Kalendáře' ? BINDINGS : []);
+
+/* Cena podle velikosti a provedení. Stará společná cena platí, dokud není vyplněná zvlášť. */
+export const variantPrice = (p, k) => String(p?.v?.[k] ?? '').trim() || String(p?.price ?? '').trim();
+/* Kalendáře se v přehledu ukazují celé, obrazy jako čtverec, pokud si majitelka nezvolí jinak. */
+export const isNative = (w) => w.native ?? kindOf(w) === 'Kalendáře';
+export const sizeOf = (w) => Math.min(100, Math.max(40, +w.size || 100));
+export const defaultPrices = (kind) => (kind === 'Kalendáře' ? ['Kalendář A4', 'Kalendář A3'] : ['Tisk A4']).map((label) => ({ label, price: '' }));

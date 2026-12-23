@@ -4,7 +4,7 @@ import { config } from './config.js';
 import { access, fetchContent, publish } from './github.js';
 import { openWheel } from './wheel.js';
 import { prepareImage } from './images.js';
-import { FONTS, applyFonts, backdrop, isDark, isHex, newId } from './util.js';
+import { FONTS, applyFonts, backdrop, isDark, isHex, newId, isNative, sizeOf, defaultPrices } from './util.js';
 
 // [klíč v obsahu, název, kde na stránce, výchozí barva]
 const PARTS = [
@@ -160,6 +160,14 @@ function decorate(rerender) {
     onReset: async () => { delete w.bg; save(); await flush(); await rerender(); },
   });
   document.querySelector('.info').prepend(box);
+  // Velikost a tvar fotky.
+  const figure = document.querySelector('.detail figure');
+  const photoBox = make(`<div class="photo-tools"><label>Velikost fotky<input type="range" min="40" max="100" step="5" value="${sizeOf(w)}"></label><label><input type="checkbox" ${isNative(w) ? 'checked' : ''}>V přehledu v původním formátu</label></div>`);
+  const [range, native] = photoBox.querySelectorAll('input');
+  range.oninput = () => { w.size = +range.value; figure.style.setProperty('--k', w.size / 100); save(); };
+  range.onchange = async () => { await flush(); drawBar(rerender); };
+  native.onchange = async () => { w.native = native.checked; save(); await flush(); drawBar(rerender); };
+  document.querySelector('.info').insertBefore(photoBox, box.nextSibling);
   const swatches = document.querySelector('.swatches');
   if (swatches) {
     const pencil = make(`<button type="button" class="pencil" data-key="palette" aria-label="Upravit barvy obrazu" title="Upravit barvy obrazu">${PENCIL}</button>`);
@@ -192,7 +200,7 @@ function addSlot(kind, rerender) {
         await store.addFile(`${base}.jpg`, img.full);
         await store.addFile(`${base}-m.jpg`, img.thumb);
         added.push({ id: newId(), title: calendar ? 'Kalendář' : '', description: '', year: String(new Date().getFullYear()), category: kind, status: 'sale',
-          prices: [{ label: calendar ? 'Kalendář A4' : 'Tisk A4', price: '' }], image: `${base}.jpg`, thumb: `${base}-m.jpg`, w: img.w, h: img.h, palette: img.palette });
+          prices: defaultPrices(kind), image: `${base}.jpg`, thumb: `${base}-m.jpg`, w: img.w, h: img.h, palette: img.palette });
       } catch (err) { failed.push(err.message); }
     }
     if (added.length) { store.content.works.push(...added); save(); await flush(); }
