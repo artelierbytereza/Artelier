@@ -231,9 +231,10 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 /* Printy a Kalendáře: barevný panel vlevo, vpravo dvě fotky v nepravidelných tvarech */
 .page:has(>.show){max-width:none}
 .show{display:grid;margin-inline:calc(-1 * var(--gutter));width:calc(100% + 2 * var(--gutter))}
-.show-panel{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;justify-items:start;gap:14px;padding:36px var(--gutter) 56px;}
-.show-panel.filled{background:var(--fill);color:#231a20;--ink:#231a20}.show-panel.filled.dark{color:#fff;--ink:#fff}
-.page:has(>.show):not(.filled){background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
+.show-panel{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;justify-items:start;gap:14px;padding:36px var(--gutter) 56px;background:#ffc56e;color:#231a20;--ink:#231a20}
+.show-panel.filled{background:var(--fill)}.show-panel.dark{color:#fff;--ink:#fff}
+.show-panel::after{content:"";position:absolute;z-index:-1;right:-70px;bottom:-110px;width:260px;height:210px;background:#ffe373;border-radius:56% 44% 38% 62%/62% 58% 42% 38%}
+.show-panel.filled::after{background:rgb(255 255 255/.28)}
 .show-panel h1,.show-panel h2,.show-panel p{margin:0}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px;align-content:center;list-style:none;margin:0;padding:28px var(--gutter)}
 .cat{position:relative;display:grid;gap:12px;align-content:start;justify-items:center;text-align:center;transition:transform .25s}
