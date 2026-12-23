@@ -115,23 +115,22 @@
     },
     {
       "id": "maky",
-      "title": "Makové pole",
-      "description": "Červen, vítr a stovky malých červených teček.",
+      "title": "Ranní rosa na hladině",
+      "description": "První odlesky slunce zachycené na hladině moře.",
       "year": "2026",
       "status": "show",
       "prices": [],
-      "image": "images/ukazka-maky.jpg",
-      "thumb": "images/ukazka-maky-m.jpg",
-      "w": 1600,
-      "h": 1150,
+      "image": "images/keif5frpf2ds.jpg",
+      "thumb": "images/keif5frpf2ds-m.jpg",
+      "w": 2000,
+      "h": 1389,
       "palette": [
-        "#94a84f",
-        "#cd4f32",
-        "#96c6db",
-        "#4f7236",
-        "#f1f4f1"
-      ],
-      "sample": true
+        "#ccb290",
+        "#546a6e",
+        "#f5edd1",
+        "#8f948a",
+        "#b1a690"
+      ]
     },
     {
       "id": "more",
