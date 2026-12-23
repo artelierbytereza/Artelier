@@ -3,7 +3,7 @@
     "name": "Arteliér",
     "tagline": "Barevné obrázky, které by radši visely u tebe doma.",
     "about": "Maluju grafické malby, hlavně květiny, krajinu a věci které mě inspirují.\nKaždý obraz vzniká tah po tahu, stejně jako na plátně. Jen si u toho neušpiním stůl.",
-    "portrait": "",
+    "portrait": "photos/zgdwmwcercah.jpg",
     "instagram": "artelier.by.tereza",
     "email": "terezaktlk@gmail.com",
     "howToBuy": "Vyber si obraz a velikost a klikni na \"Mám zájem\".\nPošli mi připravenou zprávu.\nDomluvíme se na platbě a dopravě.",
@@ -26,7 +26,10 @@
     },
     "logoTop": "#d44f86",
     "logoHero": "#d44f86",
-    "heroBlob": "#d44f86"
+    "heroBlob": "#d44f86",
+    "phone": "+420 606 077 016",
+    "bgFooter": "#c0deee",
+    "helloBtn": "Víc o mně"
   },
   "works": [
     {
@@ -217,6 +220,31 @@
         "#bac3cd"
       ],
       "bg": "#c4cfda"
+    },
+    {
+      "id": "r58hsn",
+      "title": "Kalendář 2027",
+      "description": "",
+      "year": "2026",
+      "category": "Kalendáře",
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Kalendář A4",
+          "price": ""
+        }
+      ],
+      "image": "images/ku4bqsoeq4u5.jpg",
+      "thumb": "images/ku4bqsoeq4u5-m.jpg",
+      "w": 1344,
+      "h": 756,
+      "palette": [
+        "#ececea",
+        "#95afac",
+        "#567b80",
+        "#b8c9cb",
+        "#cdb6a5"
+      ]
     }
   ]
 }
