@@ -67,8 +67,8 @@
     },
     {
       "id": "citrony",
-      "title": "Citrony na modrém ubrusu",
-      "description": "Cvičení na dvě barvy, které se perou o pozornost.",
+      "title": "Stín vrby ",
+      "description": "Slunce prochází hustou zelení a proměňuje stěnu v proměnlivý otisk přírody v daném okamžiku.",
       "year": "2026",
       "status": "sale",
       "prices": [
@@ -81,18 +81,18 @@
           "price": "590"
         }
       ],
-      "image": "images/ukazka-citrony.jpg",
-      "thumb": "images/ukazka-citrony-m.jpg",
-      "w": 1300,
-      "h": 1300,
+      "image": "images/twyuy7lmjyeu.jpg",
+      "thumb": "images/twyuy7lmjyeu-m.jpg",
+      "w": 2000,
+      "h": 1390,
       "palette": [
-        "#f4c92b",
-        "#e7b6a5",
-        "#2757ab",
-        "#ae984e",
-        "#3b794c"
+        "#c5bba5",
+        "#6d6d31",
+        "#303409",
+        "#c3b435",
+        "#948e6d"
       ],
-      "sample": true
+      "bg": "#d7cdb6"
     },
     {
       "id": "mesto",
