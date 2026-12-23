@@ -85,7 +85,7 @@ function draw() {
 function list() {
   const works = store.content.works, s = store.content.site;
   const samples = works.some((w) => w.sample);
-  const todo = [!instagramName(s.instagram) && !isEmail(s.email) && 'kontakt', !s.about && 'pár vět o sobě'].filter(Boolean);
+  const todo = [!instagramName(s.instagram) && !isEmail(s.email) && !s.phone && 'kontakt', !s.about && 'pár vět o sobě'].filter(Boolean);
   shell(`<h1>Obrazy</h1>
   ${todo.length ? `<p class="hint">Ještě chybí ${todo.join(' a ')}. <a href="#sprava-texty">Doplnit</a></p>` : ''}
   <p class="hint">První obraz je na webu největší. Pořadí změníte šipkami.${samples ? ' <button class="plain" data-act="samples">Smazat všechny ukázkové obrazy</button>' : ''}</p>
@@ -130,7 +130,7 @@ function texts() {
   <h2>Menu nahoře</h2>${field('navGallery', 'První položka', s.navGallery, { ph: 'Galerie' })}${field('navSale', 'Druhá položka', s.navSale, { ph: 'K prodeji' })}${field('navAbout', 'Třetí položka', s.navAbout, { ph: 'O mně' })}
   <h2>O tobě a kontakt</h2>${field('about', 'O mně', s.about, { area: 6, hint: 'Nový řádek začne nový odstavec.' })}
   <div class="field"><span>Fotka</span>${s.portrait ? `<img class="mini" src="${esc(store.img(s.portrait))}" alt="Současná fotka">` : ''}<div class="actions"><label class="btn quiet add">${s.portrait ? 'Vyměnit fotku' : 'Přidat fotku'}<input type="file" accept="image/*" data-portrait></label>${s.portrait ? '<button class="plain" data-act="portrait-del">Odebrat fotku</button>' : ''}</div></div>
-  ${field('instagram', 'Instagram', s.instagram, { ph: 'uzivatelske_jmeno', hint: 'Zájemcům o obraz se otevře chat s tímto účtem.' })}${field('email', 'E-mail', s.email, { type: 'email', hint: 'Bude na webu veřejně vidět.' })}
+  ${field('phone', 'Telefon', s.phone, { type: 'tel', hint: 'Bude na webu veřejně vidět.' })}${field('instagram', 'Instagram', s.instagram, { ph: 'uzivatelske_jmeno', hint: 'Zájemcům o obraz se otevře chat s tímto účtem.' })}${field('email', 'E-mail', s.email, { type: 'email', hint: 'Bude na webu veřejně vidět.' })}
   ${field('howToBuy', 'Jak si obraz koupit', s.howToBuy, { area: 5, hint: 'Každý řádek je jeden krok.' })}
   <h2>Písmo</h2>${fontField('fontTitle', 'Nadpisy', s.fontTitle || 'gabarito')}${fontField('fontText', 'Ostatní text', s.fontText || 'figtree', ['caveat'])}</div>`);
 }

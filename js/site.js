@@ -8,7 +8,7 @@ import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, bac
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
 const label = (w) => (w.status === 'sale' ? priceFrom(w) || 'K prodeji' : w.status === 'sold' ? 'Prodáno' : '');
-const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', galleryTitle: 'Moje tvorba', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si obraz a napiš mi. Na zbytku se domluvíme.', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
+const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', galleryTitle: 'Moje tvorba', navContact: 'Kontakt', contactTitle: 'Kontakt', contactText: 'Napiš nebo zavolej, ráda odpovím.', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si, co chceš: printy, nebo kalendáře.', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
 const t = (k) => esc((store.content.site[k] || '').trim() || NAV[k]);
 // Název „Arteliér“ se kreslí jako logo (css/logo.svg). Jiný název se píše běžným písmem.
 const word = (name) => (/^\s*arteli[eé]r\s*$/i.test(name || '') ? `<span class="logo" role="img" aria-label="${esc(name.trim())}"></span>` : esc(name));
@@ -20,17 +20,17 @@ function priceFrom(w) {
 const picture = (w, big, eager) => `<img src="${esc(store.img(big ? w.image : w.thumb || w.image))}" width="${+w.w || 4}" height="${+w.h || 5}" alt="${esc(titleOf(w))}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 
 function header(current) {
-  const s = store.content.site, sale = visible().some((w) => w.status === 'sale');
+  const s = store.content.site;
   const link = (h, k) => `<a href="#${h}"${current === h ? ' aria-current="page"' : ''} data-edit="${k}">${t(k)}</a>`;
   return `<header class="top"><a class="brand" href="#galerie" data-edit="name">${word(s.name)}</a>
-  <nav aria-label="Hlavní">${link('galerie', 'navGallery')}${sale ? link('k-prodeji', 'navSale') : ''}${link('o-mne', 'navAbout')}</nav></header>`;
+  <nav aria-label="Hlavní">${link('moje-tvorba', 'navGallery')}${link('k-prodeji', 'navSale')}${link('kontakt', 'navContact')}${link('o-mne', 'navAbout')}</nav></header>`;
 }
 function footer() {
   const s = store.content.site, ig = instagramName(s.instagram);
   return `<footer><div><a class="brand" href="#galerie">${word(s.name)}</a><p class="links">
   ${ig ? `<a href="https://www.instagram.com/${ig}/" rel="me noopener">Instagram</a>` : ''}
   ${isEmail(s.email) ? `<a href="mailto:${esc(s.email.trim())}">${esc(s.email.trim())}</a>` : ''}
-  <a href="#galerie">${t('navGallery')}</a><a href="#o-mne">${t('navAbout')}</a><a href="#sprava" rel="nofollow">Správa webu</a></p>
+  <a href="#moje-tvorba">${t('navGallery')}</a><a href="#k-prodeji">${t('navSale')}</a><a href="#kontakt">${t('navContact')}</a><a href="#o-mne">${t('navAbout')}</a><a href="#sprava" rel="nofollow">Správa webu</a></p>
   <p class="small">© ${new Date().getFullYear()} ${word(s.name)}</p></div></footer>`;
 }
 // Stejně velké čtverce se stejnými mezerami, popisek leží v obraze.
@@ -40,38 +40,39 @@ function grid(works) {
 }
 const sampleNote = () => (store.content.works.some((w) => w.sample && !w.hidden) ? '<p class="note">Obrazy, texty a ceny jsou zatím ukázkové.</p>' : '');
 
-let kind = ''; // vybraný filtr, prázdný = vše
-// Tlačítka se ukážou, jen když je z čeho vybírat.
-function filters(works) {
-  const kinds = kindsOf(works);
-  if (!kinds.includes(kind)) kind = '';
-  if (kinds.length < 2) return '';
-  return `<div class="filters" role="group" aria-label="Co chceš vidět">${['', ...kinds].map((k) => `<button type="button" data-kind="${esc(k)}" aria-pressed="${k === kind}">${esc(k || 'Vše')}</button>`).join('')}</div>`;
-}
-const pick = (works) => (kind ? works.filter((w) => kindOf(w) === kind) : works);
-const kindHref = (k) => `#tvorba-${encodeURIComponent(k)}`;
+const kindHref = (k, base = 'tvorba') => `#${base}-${encodeURIComponent(k)}`;
 // Velké karty s fotkou: z nich se vybírá, co si prohlížet.
-function cards(works) {
+function cards(works, base) {
   const cats = store.content.site.cats || {};
   const card = (k) => {
     const c = cats[k] || {}, first = works.find((w) => kindOf(w) === k), src = c.image || first?.image;
     const title = (c.title || '').trim() || k, text = (c.text || '').trim() || CAT_TEXT[k] || '';
     return `<li class="cat" data-cat="${esc(k)}">${src ? `<img src="${esc(store.img(src))}" alt="" loading="lazy">` : ''}
     <div class="cat-text"><h3 data-edit="cat|title|${esc(k)}">${esc(title)}</h3><p data-edit="cat|text|${esc(k)}">${esc(text)}</p></div>
-    <span class="go" aria-hidden="true">→</span><a class="cover" href="${kindHref(k)}" aria-label="${esc(title)}"></a></li>`;
+    <span class="go" aria-hidden="true">→</span><a class="cover" href="${kindHref(k, base)}" aria-label="${esc(title)}"></a></li>`;
   };
   return `<ul class="cats">${[...new Set([...BASE_KINDS, ...kindsOf(works)])].map(card).join('')}</ul>`;
 }
-function category(k) {
-  const s = store.content.site, all = visible(), list = all.filter((w) => kindOf(w) === k);
-  const title = (s.cats?.[k]?.title || '').trim() || k;
-  const tabs = [...new Set([...BASE_KINDS, ...kindsOf(all)])].map((x) => `<a href="${kindHref(x)}"${x === k ? ' aria-current="page"' : ''}>${esc((s.cats?.[x]?.title || '').trim() || x)}</a>`).join('');
-  return `${header('galerie')}<main class="page sale"><p><a href="#galerie">← Zpět na úvod</a></p><h1>${esc(title)}</h1><nav class="filters" aria-label="Moje tvorba">${tabs}</nav>
+// Jedna složka (Printy, Kalendáře…): buď všechno, nebo jen to, co je k prodeji.
+function category(k, forSale) {
+  const s = store.content.site, all = visible(), list = all.filter((w) => kindOf(w) === k && (!forSale || w.status === 'sale'));
+  const title = (s.cats?.[k]?.title || '').trim() || k, base = forSale ? 'prodej' : 'tvorba';
+  const tabs = [...new Set([...BASE_KINDS, ...kindsOf(all)])].map((x) => `<a href="${kindHref(x, base)}"${x === k ? ' aria-current="page"' : ''}>${esc((s.cats?.[x]?.title || '').trim() || x)}</a>`).join('');
+  return `${header(forSale ? 'k-prodeji' : 'moje-tvorba')}<main class="page sale"><p><a href="#${forSale ? 'k-prodeji' : 'moje-tvorba'}">← Zpět na výběr</a></p><h1>${esc(title)}${forSale ? ' k prodeji' : ''}</h1><nav class="filters" aria-label="Složky">${tabs}</nav>
   ${list.length ? grid(list) : '<p class="lead">Už brzy. Zatím tu nic není.</p>'}${sampleNote()}</main>${footer()}`;
+}
+// Kontakt: návštěvník vidí jen vyplněné údaje, v úpravách jsou vidět i prázdná místa.
+function contact(s) {
+  const ig = instagramName(s.instagram), mail = isEmail(s.email) ? esc(s.email.trim()) : '', tel = (s.phone || '').trim();
+  const row = (key, label, value, html) => `<p class="contact-row${value ? '' : ' only-edit'}" data-edit="${key}"><span>${label}</span>${value ? html : 'zatím nevyplněno'}</p>`;
+  return `<section class="page contact"><h2 data-edit="contactTitle">${t('contactTitle')}</h2><p class="lead" data-edit="contactText">${t('contactText')}</p>
+  ${row('phone', 'Telefon', tel, `<a href="tel:${esc(tel.replace(/[^+\d]/g, ''))}">${esc(tel)}</a>`)}
+  ${row('email', 'E-mail', mail, `<a href="mailto:${mail}">${mail}</a>`)}
+  ${row('instagram', 'Instagram', ig, `<a href="https://www.instagram.com/${ig}/" rel="me noopener">@${ig}</a>`)}</section>`;
 }
 function steps(s) {
   const list = paragraphs(s.howToBuy);
-  return list.length ? `<section class="band how"><div><h2 data-edit="howTitle">${esc((s.howTitle || '').trim() || (kindsOf(visible()).length > 1 ? 'Jak nakoupit' : 'Jak si obraz koupit'))}</h2><ol class="steps" data-edit="howToBuy">${list.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div></section>` : '';
+  return list.length ? `<section class="band how"><div><h2 data-edit="howTitle">${esc((s.howTitle || '').trim() || (kindsOf(visible()).length > 1 ? 'Jak nakoupit' : 'Jak si obraz koupit'))}</h2><ol class="steps" data-edit="howToBuy">${list.map((p) => `<li>${esc(p)}</li>`).join('')}</ol><p><a class="btn" href="#k-prodeji">${t('navSale')}</a></p></div></section>` : '';
 }
 function home() {
   const s = store.content.site, works = visible(), [first] = works, intro = paragraphs(s.about);
@@ -82,12 +83,13 @@ function home() {
   <a class="lead-work" href="#obraz-${esc(first.id)}">${picture(first, true, true)}<span class="tag"><strong>${esc(titleOf(first))}</strong>${label(first) ? `<span>${esc(label(first))}</span>` : ''}</span></a></section>
   <section class="page gallery"><h2 data-edit="galleryTitle">${t('galleryTitle')}</h2>${cards(works)}${sampleNote()}</section>
   ${forSale ? steps(s) : ''}
+  ${contact(s)}
   ${intro.length ? `<section class="page hello">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}" loading="lazy"></span>` : ''}<div><h2 data-edit="helloTitle">${t('helloTitle')}</h2><p class="lead" data-edit="about">${esc(intro[0])}</p><p><a class="btn quiet" href="#o-mne" data-edit="helloBtn">${t('helloBtn')}</a></p></div></section>` : ''}</main>${footer()}`;
 }
 function sale() {
   const list = visible().filter((w) => w.status === 'sale');
   return `${header('k-prodeji')}<main class="page sale"><h1 data-edit="navSale">${t('navSale')}</h1><p class="lead" data-edit="saleLead">${t('saleLead')}</p>
-  ${list.length ? filters(list) + grid(pick(list)) : '<p>Teď tu nic k prodeji není. Mrkni do <a href="#galerie">galerie</a>.</p>'}${sampleNote()}</main>${footer()}`;
+  ${cards(list, 'prodej')}${sampleNote()}</main>${footer()}`;
 }
 function about() {
   const s = store.content.site, ig = instagramName(s.instagram), mail = isEmail(s.email) ? esc(s.email.trim()) : '';
@@ -121,7 +123,7 @@ function inquiry(w) {
   <div class="actions"><button class="btn ${ig ? '' : 'quiet'}" data-copy>Zkopírovat zprávu</button>
   ${ig ? `<a class="btn quiet" href="https://ig.me/m/${ig}" rel="noopener">Otevřít Instagram</a>` : ''}
   ${mail ? `<a class="btn quiet" data-mail href="#">Napsat e-mail</a>` : ''}</div>
-  ${mail ? `<p class="small">E-mail: ${esc(mail)}</p>` : ''}${!ig && !mail ? '<p class="small">Kontakt zatím není vyplněný. Doplníte ho ve správě webu.</p>' : ''}
+  ${mail ? `<p class="small">E-mail: ${esc(mail)}</p>` : ''}${s.phone ? `<p class="small">Telefon: <a href="tel:${esc(s.phone.replace(/[^+\d]/g, ''))}">${esc(s.phone)}</a></p>` : ''}${!ig && !mail && !s.phone ? '<p class="small">Kontakt zatím není vyplněný. Doplníte ho ve správě webu.</p>' : ''}
   <p class="small" role="status" data-status></p><button class="plain" data-close>Zavřít</button>`;
   const area = d.querySelector('textarea'), status = d.querySelector('[data-status]');
   d.querySelector('[data-copy]').onclick = async () => {
@@ -136,6 +138,13 @@ function inquiry(w) {
   d.showModal();
 }
 
+// „Galerie“ a „Kontakt“ jsou části úvodní strany, odkaz na ně jen posune stránku.
+const SECTIONS = { 'moje-tvorba': '.gallery', kontakt: '.contact' };
+const scrollToSection = (route) => document.querySelector(SECTIONS[route])?.scrollIntoView();
+addEventListener('click', (e) => {
+  const link = e.target.closest?.('a[href^="#"]'), route = link?.getAttribute('href').slice(1);
+  if (SECTIONS[route] && location.hash === '#' + route) scrollToSection(route);
+});
 let last;
 export async function render() {
   applyFonts(store.content.site);
@@ -153,23 +162,16 @@ export async function render() {
   } else {
     document.body.className = '';
     const work = route.startsWith('obraz-') && visible().find((w) => w.id === route.slice(6));
-    app.innerHTML = route.startsWith('obraz-') ? detail(route.slice(6)) : route.startsWith('tvorba-') ? category(decodeURIComponent(route.slice(7))) : route === 'k-prodeji' ? sale() : route === 'o-mne' ? about() : home();
+    app.innerHTML = route.startsWith('obraz-') ? detail(route.slice(6)) : route.startsWith('tvorba-') ? category(decodeURIComponent(route.slice(7))) : route.startsWith('prodej-') ? category(decodeURIComponent(route.slice(7)), true) : route === 'k-prodeji' ? sale() : route === 'o-mne' ? about() : home();
     document.title = work ? `${titleOf(work)} – ${store.content.site.name}` : store.content.site.name;
     const form = document.getElementById('zajem');
     if (form) form.onsubmit = (e) => { e.preventDefault(); inquiry(work); };
     paint();
   }
   designer(render);
-  if (last !== route) { if (last !== undefined) scrollTo(0, 0); last = route; }
+  if (last !== route) { if (last !== undefined) scrollTo(0, 0); last = route; scrollToSection(route); }
 }
 addEventListener('hashchange', render);
-app.addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-kind]');
-  if (!b) return;
-  kind = b.dataset.kind;
-  await render();
-  [...app.querySelectorAll('[data-kind]')].find((x) => x.dataset.kind === kind)?.focus({ preventScroll: true });
-});
 addEventListener('keydown', (e) => {
   if (e.target.closest?.('input, textarea, dialog') || e.metaKey || e.ctrlKey || e.altKey) return;
   const dir = { ArrowLeft: 'prev', ArrowRight: 'next' }[e.key];

@@ -13,6 +13,7 @@ const PARTS = [
   ['heroBlob', 'Oblý tvar', '.hero', '#f9b4c6'],
   ['bgGallery', 'Pozadí galerie', '.gallery', '#fff7ea'],
   ['bgHow', 'Pozadí nákupu', '.how', '#f9b4c6'],
+  ['bgContact', 'Pozadí kontaktu', '.contact', '#fff7ea'],
   ['bgHello', 'Pozadí představení', '.hello', '#fff7ea'],
   ['bgPage', 'Pozadí stránky', '.sale, .about', '#fff7ea'],
   ['bgFooter', 'Patička', 'footer', '#a8d3ee'],
@@ -25,7 +26,7 @@ const PARTS = [
 const shown = (el) => '#' + getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
 const TEXT = {
   name: 'Název webu', tagline: 'Věta pod nadpisem', btnSale: 'Text tlačítka', btnAbout: 'Text tlačítka',
-  navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', galleryTitle: 'Nadpis galerie',
+  navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', navContact: 'Položka v menu', contactTitle: 'Nadpis kontaktu', contactText: 'Věta u kontaktu', phone: 'Telefonní číslo', email: 'E-mail', instagram: 'Instagram (uživatelské jméno)', galleryTitle: 'Nadpis galerie',
   howTitle: 'Nadpis o nákupu', howToBuy: 'Kroky nákupu (každý na nový řádek)', helloTitle: 'Nadpis představení',
   helloBtn: 'Text tlačítka', about: 'O mně (nový řádek = nový odstavec)', saleLead: 'Věta pod nadpisem',
   'cat|title': 'Název karty', 'cat|text': 'Popisek karty', 'w:title': 'Název obrazu', 'w:description': 'Popis obrazu', 'w:year': 'Rok',
@@ -112,7 +113,7 @@ function decorate(rerender) {
       e.preventDefault();
       const target = own ? work() : card ? ((site.cats ||= {})[name] ||= {}) : site, field = own ? key.slice(2) : card ? part : key;
       const [bag, slot] = colorSlot(el);
-      editText(label, target[field] || (own || LONG.includes(key) ? '' : el.textContent.trim()), LONG.includes(key), el, bag[slot], async (value, color) => {
+      editText(label, target[field] || (own || LONG.includes(key) || ['phone', 'email', 'instagram'].includes(key) ? '' : el.textContent.trim()), LONG.includes(key), el, bag[slot], async (value, color) => {
         if (color) bag[slot] = color;
         else if (color === null) delete bag[slot];
         if (value) target[field] = value;
