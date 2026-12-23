@@ -235,3 +235,4 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .cats>.cat{aspect-ratio:auto;height:clamp(200px,calc(50vh - 110px),360px)}
 .cat>img{object-position:50% 40%}
 @media(min-width:700px){.cats>.cat{height:clamp(300px,calc(100vh - 240px),480px)}.cat h3{font-size:clamp(28px,3vw,40px)}.cat p{font-size:16px}}
+.grid>.slot{aspect-ratio:1;height:auto}

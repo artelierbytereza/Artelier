@@ -144,6 +144,8 @@ function decorate(rerender) {
     tools.get(host).append(b);
   }
   for (const el of document.querySelectorAll('.cat')) cardPhoto(el, rerender);
+  const folder = /^#(tvorba|prodej)-(.+)$/.exec(location.hash);
+  if (folder) addSlot(decodeURIComponent(folder[2]), rerender);
   const about = document.querySelector('.about');
   if (about) photoSlots(about, rerender);
   // Stránka jednoho obrazu: barva pozadí, paleta a zbytek ve správě.
@@ -170,6 +172,35 @@ function decorate(rerender) {
     chip.onclick = () => openWheel(w.palette[i], { title: `Paleta, barva ${i + 1}`, onPick: (c) => { w.palette[i] = c; chip.style.background = c; save(); }, onClose: async () => { await flush(); drawBar(rerender); } });
     chip.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); } };
   });
+}
+
+// Políčko s plusem ve složce: nová fotka se rovnou zařadí mezi kalendáře (nebo printy) k prodeji.
+function addSlot(kind, rerender) {
+  const main = document.querySelector('main.sale');
+  let list = main.querySelector('.grid');
+  if (!list) { main.querySelector(':scope > p.lead')?.remove(); list = make('<div class="grid"></div>'); main.append(list); }
+  const calendar = kind === 'Kalendáře', text = calendar ? 'Přidat kalendář' : 'Přidat obrázek';
+  const tile = make(`<label class="slot"><b aria-hidden="true">+</b><span>${text}</span><input type="file" accept="image/*" multiple></label>`);
+  tile.querySelector('input').onchange = async (e) => {
+    const files = [...e.target.files], added = [], failed = [];
+    if (!files.length) return;
+    e.target.disabled = true;
+    tile.querySelector('span').textContent = 'Nahrávám…';
+    for (const file of files) {
+      try {
+        const img = await prepareImage(file), base = `images/${newId()}${newId()}`;
+        await store.addFile(`${base}.jpg`, img.full);
+        await store.addFile(`${base}-m.jpg`, img.thumb);
+        added.push({ id: newId(), title: calendar ? 'Kalendář' : '', description: '', year: String(new Date().getFullYear()), category: kind, status: 'sale',
+          prices: [{ label: calendar ? 'Kalendář A4' : 'Tisk A4', price: '' }], image: `${base}.jpg`, thumb: `${base}-m.jpg`, w: img.w, h: img.h, palette: img.palette });
+      } catch (err) { failed.push(err.message); }
+    }
+    if (added.length) { store.content.works.push(...added); save(); await flush(); }
+    // Jednu novou fotku rovnou otevřeme, ať jde doplnit název a cena.
+    if (added.length === 1 && !failed.length) location.hash = 'sprava-obraz-' + added[0].id;
+    else { await rerender(); if (failed.length) { note = failed.join(' '); drawBar(rerender); } }
+  };
+  list.append(tile);
 }
 
 // Fotka na kartě: vlastní, nebo (když žádná není) první obrázek z dané nabídky.

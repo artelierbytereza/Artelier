@@ -28,3 +28,4 @@
 .field.walls label.pick,.admin fieldset label.pick{display:flex;align-items:center;gap:12px;border:0;margin-top:12px}
 .variant{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .variant input[data-v]{flex:1;min-width:180px}
+.head{flex-wrap:wrap;gap:12px}

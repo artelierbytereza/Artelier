@@ -93,7 +93,7 @@ function list() {
   <a class="name" href="#sprava-obraz-${esc(w.id)}"><strong>${esc(titleOf(w))}</strong><span>${esc(kindOf(w))}, ${STATUS[w.status] || STATUS.show}${w.hidden ? ', skrytý' : ''}${w.sample ? ', ukázka' : ''}</span></a>
   <span class="move"><button data-act="up" ${i ? '' : 'disabled'} aria-label="Posunout výš: ${esc(titleOf(w))}">↑</button><button data-act="down" ${i < works.length - 1 ? '' : 'disabled'} aria-label="Posunout níž: ${esc(titleOf(w))}">↓</button></span></li>`).join('')}</ul>
   ${works.length ? '' : '<p>Zatím tu nic není. Přidejte první obraz tlačítkem níže.</p>'}
-  <div class="head"><label class="btn add">Přidat obrazy<input type="file" accept="image/*" multiple data-add></label></div>`);
+  <div class="head"><label class="btn add">Přidat obrazy<input type="file" accept="image/*" multiple data-add></label><label class="btn quiet add">Přidat kalendáře<input type="file" accept="image/*" multiple data-add="Kalendáře"></label></div>`);
 }
 
 const field = (id, label, value, { area, hint, type = 'text', ph = '' } = {}) => `<div class="field"><label for="f-${id}">${label}</label>${area
@@ -267,12 +267,13 @@ async function upload(t) {
         continue;
       }
       const img = await storeImage(file);
-      if ('add' in kind) added.push({ id: newId(), title: nameFrom(file), description: '', year: String(new Date().getFullYear()), status: 'show', prices: [], ...img });
+      if (kind.add === 'Kalendáře') added.push({ id: newId(), title: nameFrom(file) || 'Kalendář', description: '', year: String(new Date().getFullYear()), category: kind.add, status: 'sale', prices: [{ label: 'Kalendář A4', price: '' }], ...img });
+      else if ('add' in kind) added.push({ id: newId(), title: nameFrom(file), description: '', year: String(new Date().getFullYear()), status: 'show', prices: [], ...img });
       else if ('replace' in kind) { Object.assign(target, img); delete target.sample; }
       else store.content.site.portrait = img.image;
     } catch (err) { failed.push(err.message); }
   }
-  if (added.length) store.content.works.unshift(...added);
+  if (added.length) store.content.works[kind.add === 'Kalendáře' ? 'push' : 'unshift'](...added);
   message = failed.join(' '); messageBad = !!failed.length;
   if (failed.length < files.length) { store.isDraft = true; await save(); }
   if (added.length === 1) location.hash = 'sprava-obraz-' + added[0].id;
