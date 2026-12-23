@@ -136,8 +136,8 @@
     },
     {
       "id": "more",
-      "title": "Příliv",
-      "description": "Vlny jsem malovala po pruzích, od obzoru k písku.",
+      "title": "Tiché štíty",
+      "description": "Ostré vrcholy vstupující do mlhy. Malba je obrazem hranic mezi světlem a stínem.",
       "year": "2026",
       "status": "sale",
       "prices": [
@@ -146,18 +146,18 @@
           "price": "690"
         }
       ],
-      "image": "images/ukazka-more.jpg",
-      "thumb": "images/ukazka-more-m.jpg",
-      "w": 1200,
-      "h": 1600,
+      "image": "images/n3i2o0a7bdr4.jpg",
+      "thumb": "images/n3i2o0a7bdr4-m.jpg",
+      "w": 2000,
+      "h": 1390,
       "palette": [
-        "#f4d0ae",
-        "#115767",
-        "#4b9197",
-        "#9cc6c2",
-        "#c89f6f"
+        "#aeb9c3",
+        "#3b4b5b",
+        "#8d99a6",
+        "#586676",
+        "#bac3cd"
       ],
-      "sample": true
+      "bg": "#c4cfda"
     },
     {
       "id": "kocka",
