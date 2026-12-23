@@ -68,3 +68,12 @@ export const variantPrice = (p, k) => String(p?.v?.[k] ?? '').trim() || String(p
 export const isNative = (w) => w.native ?? kindOf(w) === 'Kalendáře';
 export const sizeOf = (w) => Math.min(100, Math.max(40, +w.size || 100));
 export const defaultPrices = (kind) => (kind === 'Kalendáře' ? ['Kalendář A4', 'Kalendář A3'] : ['Tisk A4']).map((label) => ({ label, price: '' }));
+
+/* Obrazy v úvodní koláži: vybrané majitelkou, jinak první čtyři. */
+export function heroWorks(site, works) {
+  const paintings = works.filter((w) => kindOf(w) !== 'Kalendáře');
+  const chosen = (site.heroWorks || []).map((id) => paintings.find((w) => w.id === id)).filter(Boolean);
+  if (chosen.length) return chosen.slice(0, 4);
+  // Obraz „Přechod“ majitelka v úvodu nechtěla; ručně ho tam vybrat může.
+  return paintings.filter((w) => w.title?.trim() !== 'Přechod').slice(0, 4);
+}
