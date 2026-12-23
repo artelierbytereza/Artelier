@@ -73,7 +73,7 @@ function about() {
   const s = store.content.site, ig = instagramName(s.instagram), mail = isEmail(s.email) ? esc(s.email.trim()) : '';
   return `${header('o-mne')}<main><div class="page about${s.portrait ? ' has-photo' : ''}">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}"></span>` : ''}
   <div><h1 data-edit="navAbout">${t('navAbout')}</h1><div data-edit="about">${paragraphs(s.about).map((p) => `<p class="lead">${esc(p)}</p>`).join('')}</div>
-  ${ig || mail ? `<p class="actions">${ig ? `<a class="btn" href="https://ig.me/m/${ig}" rel="noopener">Napsat na Instagramu</a>` : ''}${mail ? `<a class="btn ${ig ? 'quiet' : ''}" href="mailto:${mail}">${mail}</a>` : ''}</p>` : ''}</div></div>${steps(s)}</main>${footer()}`;
+  ${ig || mail ? `<p class="actions">${ig ? `<a class="btn" href="https://ig.me/m/${ig}" rel="noopener">Napsat na Instagramu</a>` : ''}${mail ? `<a class="btn ${ig ? 'quiet' : ''}" href="mailto:${mail}">${mail}</a>` : ''}</p>` : ''}</div>${(s.photos || []).length ? `<ul class="photos">${s.photos.map((src) => `<li><img src="${esc(store.img(src))}" alt="Fotka: ${esc(s.name)}" loading="lazy"></li>`).join('')}</ul>` : ''}</div>${steps(s)}</main>${footer()}`;
 }
 function detail(id) {
   const list = visible(), i = list.findIndex((w) => w.id === id), w = list[i];
@@ -158,7 +158,7 @@ addEventListener('keydown', (e) => {
 // Čerstvě nahraný obrázek nemusí být ještě na webu, zkusíme ho vzít přímo z repozitáře.
 app.addEventListener('error', (e) => {
   const cred = access.get(), src = e.target.getAttribute?.('src') || '';
-  if (cred && src.startsWith('images/')) e.target.src = `https://raw.githubusercontent.com/${cred.repo}/${config.branch}/${src}`;
+  if (cred && /^(images|photos)\//.test(src)) e.target.src = `https://raw.githubusercontent.com/${cred.repo}/${config.branch}/${src}`;
 }, true);
 
 store.load().then(render).catch(() => {

@@ -46,7 +46,7 @@ export async function fetchContent(cred) {
   const f = await api(`/contents/${CONTENT_PATH}?ref=${encodeURIComponent(config.branch)}`, null, 'GET', cred);
   return { content: decode(f.content), sha: f.sha };
 }
-export const usedFiles = (c) => new Set([c.site.portrait, ...c.works.flatMap((w) => [w.image, w.thumb])].filter(Boolean));
+export const usedFiles = (c) => new Set([c.site.portrait, ...(c.site.photos || []), ...c.works.flatMap((w) => [w.image, w.thumb])].filter(Boolean));
 
 export async function publish(store, { force = false, onStep = () => {} } = {}) {
   onStep('Kontroluji web…');
@@ -68,7 +68,7 @@ export async function publish(store, { force = false, onStep = () => {} } = {}) 
     changes.push({ path, mode: '100644', type: 'blob', sha });
   }
   if (!truncated) for (const path of remote.keys()) {
-    if (path.startsWith('images/') && !used.has(path)) changes.push({ path, mode: '100644', type: 'blob', sha: null });
+    if (/^(images|photos)\//.test(path) && !used.has(path)) changes.push({ path, mode: '100644', type: 'blob', sha: null });
   }
   onStep('Zveřejňuji…');
   const { sha: contentSha } = await api('/git/blobs', { content: JSON.stringify(store.content, null, 2) + '\n', encoding: 'utf-8' });

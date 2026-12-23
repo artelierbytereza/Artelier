@@ -3,7 +3,8 @@ import { store } from './store.js';
 import { config } from './config.js';
 import { access, fetchContent, publish } from './github.js';
 import { openWheel } from './wheel.js';
-import { FONTS, applyFonts, backdrop, isDark, isHex } from './util.js';
+import { prepareImage } from './images.js';
+import { FONTS, applyFonts, backdrop, isDark, isHex, newId } from './util.js';
 
 // [klíč v obsahu, název, kde na stránce, výchozí barva]
 const PARTS = [
@@ -15,7 +16,13 @@ const PARTS = [
   ['bgHello', 'Pozadí představení', '.hello', '#fff7ea'],
   ['bgPage', 'Pozadí stránky', '.sale, .about', '#fff7ea'],
   ['bgFooter', 'Patička', 'footer', '#a8d3ee'],
+  // Barva nápisu (loga): poslední údaj říká, do které části patří tlačítko.
+  ['logoTop', 'Barva loga', '.top .brand', '', '.top'],
+  ['logoHero', 'Barva velkého loga', '.intro h1', '', '.hero'],
+  ['logoFooter', 'Barva loga v patičce', 'footer .brand, footer .small .logo', '', 'footer'],
 ];
+// Výchozí barva nápisu se liší podle pozadí, proto ji čteme přímo ze stránky.
+const shown = (el) => '#' + getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
 const TEXT = {
   name: 'Název webu', tagline: 'Věta pod nadpisem', btnSale: 'Text tlačítka', btnAbout: 'Text tlačítka',
   navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', galleryTitle: 'Nadpis galerie',
@@ -31,6 +38,7 @@ export function paint() {
   for (const [key, , where] of PARTS) {
     const value = isHex(site[key]) ? site[key] : '';
     for (const el of document.querySelectorAll(where)) {
+      if (key.startsWith('logo')) { el.style.color = value; continue; }
       if (key === 'heroBg' || key === 'heroBlob') {
         const name = key === 'heroBg' ? '--hero' : '--blob';
         if (value) el.style.setProperty(name, value); else el.style.removeProperty(name);
@@ -95,10 +103,12 @@ function decorate(rerender) {
   }
   // Barvy: tlačítko v rohu každé části.
   const tools = new Map();
-  for (const [key, label, where, fallback] of PARTS) {
+  for (const [key, label, where, usual, section = where] of PARTS) {
     const el = document.querySelector(where);
     if (!el) continue;
-    const host = where === '.hero' ? el.querySelector('.intro') : el;
+    const fallback = usual || shown(el);
+    const area = document.querySelector(section);
+    const host = section === '.hero' ? area.querySelector('.intro') : area;
     if (!tools.has(host)) { const box = make('<div class="tools"></div>'); host.append(box); tools.set(host, box); }
     const b = make(`<button type="button" class="tool" data-part="${key}">${PENCIL}<i style="background:${isHex(site[key]) ? site[key] : fallback}"></i>${label}</button>`);
     b.onclick = () => openWheel(isHex(site[key]) ? site[key] : fallback, {
@@ -109,6 +119,8 @@ function decorate(rerender) {
     });
     tools.get(host).append(b);
   }
+  const about = document.querySelector('.about');
+  if (about) photoSlots(about, rerender);
   // Stránka jednoho obrazu: barva pozadí, paleta a zbytek ve správě.
   const w = work(), wallEl = document.querySelector('.wall');
   if (!w || !wallEl) return;
@@ -133,6 +145,56 @@ function decorate(rerender) {
     chip.onclick = () => openWheel(w.palette[i], { title: `Paleta, barva ${i + 1}`, onPick: (c) => { w.palette[i] = c; chip.style.background = c; save(); }, onClose: async () => { await flush(); drawBar(rerender); } });
     chip.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); } };
   });
+}
+
+// Fotky na stránce „O mně“: hlavní nahoře a další v mřížce. Ukládají se do složky photos/.
+function photoSlots(about, rerender) {
+  const site = store.content.site;
+  const commit = async () => { save(); await flush(); await rerender(); };
+  async function add(input, place) {
+    const files = [...input.files], failed = [];
+    input.disabled = true;
+    input.parentElement.querySelector('span').textContent = 'Nahrávám…';
+    for (const file of files) {
+      try {
+        const img = await prepareImage(file), path = `photos/${newId()}${newId()}.jpg`;
+        await store.addFile(path, img.thumb);
+        place(path);
+      } catch (e) { failed.push(e.message); }
+    }
+    await commit();
+    if (failed.length) { note = failed.join(' '); drawBar(rerender); }
+  }
+  const slot = (text, place, many) => {
+    const el = make(`<label class="slot"><b aria-hidden="true">+</b><span>${text}</span><input type="file" accept="image/*" ${many ? 'multiple' : ''}></label>`);
+    el.querySelector('input').onchange = (e) => add(e.target, place);
+    return el;
+  };
+  const remover = (label, run) => {
+    const b = make(`<button type="button" class="tool remove" aria-label="${label}">Odebrat</button>`);
+    b.onclick = () => { run(); commit(); };
+    return b;
+  };
+
+  const main = about.querySelector(':scope > .blob');
+  about.classList.add('has-photo');
+  const holder = make('<div class="portrait-slot"></div>');
+  if (main) {
+    main.replaceWith(holder);
+    holder.append(main, remover('Odebrat hlavní fotku', () => { site.portrait = ''; }));
+  } else {
+    holder.append(slot('Hlavní fotka', (path) => { site.portrait = path; }));
+    about.prepend(holder);
+  }
+
+  let list = about.querySelector('.photos');
+  if (!list) { list = make('<ul class="photos"></ul>'); about.append(list); }
+  [...list.children].forEach((li, i) => li.append(remover(`Odebrat fotku ${i + 1}`, () => { site.photos.splice(i, 1); })));
+  for (let i = Math.max(1, 3 - list.children.length); i > 0; i--) {
+    const li = document.createElement('li');
+    li.append(slot('Přidat fotku', (path) => { (site.photos ||= []).push(path); }, true));
+    list.append(li);
+  }
 }
 
 // Všechny barvy obrazu vedle sebe, každá otevře barevné kolo.
