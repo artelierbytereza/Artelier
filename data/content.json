@@ -11,8 +11,8 @@
   "works": [
     {
       "id": "kytice",
-      "title": "Kytice na tmavém stole",
-      "description": "Květiny z trhu, malované jeden večer. Nejdřív vznikla tmavá stěna a květy až z ní.",
+      "title": "Slunce v listech",
+      "description": "Malba oleandru, který není v hlavní roli.",
       "year": "2026",
       "status": "sale",
       "prices": [
@@ -25,18 +25,17 @@
           "price": "690"
         }
       ],
-      "image": "images/ukazka-kytice.jpg",
-      "thumb": "images/ukazka-kytice-m.jpg",
-      "w": 1200,
-      "h": 1500,
+      "image": "images/dnqih81l8f3w.jpg",
+      "thumb": "images/dnqih81l8f3w-m.jpg",
+      "w": 2000,
+      "h": 1389,
       "palette": [
-        "#d68b5c",
-        "#1c4847",
-        "#e8dbce",
-        "#6e9856",
-        "#7a3031"
-      ],
-      "sample": true
+        "#e28d7b",
+        "#7c7ba2",
+        "#716638",
+        "#d38618",
+        "#af8892"
+      ]
     },
     {
       "id": "jezero",
