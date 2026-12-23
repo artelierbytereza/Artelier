@@ -14,8 +14,17 @@
       "title": "Přechod",
       "description": "Skutečné krásy západu slunce, které nikdy nelze zachytit čočkou fotoaparátu zachycené na obraze.",
       "year": "2026",
-      "status": "show",
-      "prices": [],
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Tisk A4",
+          "price": "200"
+        },
+        {
+          "label": "Tisk A3",
+          "price": "300"
+        }
+      ],
       "image": "images/nr1frxzn8i83.jpg",
       "thumb": "images/nr1frxzn8i83-m.jpg",
       "w": 2000,
