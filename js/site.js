@@ -1,7 +1,7 @@
 import { store } from './store.js';
 import { config } from './config.js';
 import { access } from './github.js';
-import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex } from './util.js';
+import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf } from './util.js';
 
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
@@ -45,9 +45,18 @@ function grid(works) {
 }
 const sampleNote = () => (store.content.works.some((w) => w.sample && !w.hidden) ? '<p class="note">Obrazy, texty a ceny jsou zatím ukázkové.</p>' : '');
 
+let kind = ''; // vybraný filtr, prázdný = vše
+// Tlačítka se ukážou, jen když je z čeho vybírat.
+function filters(works) {
+  const kinds = kindsOf(works);
+  if (!kinds.includes(kind)) kind = '';
+  if (kinds.length < 2) return '';
+  return `<div class="filters" role="group" aria-label="Co chceš vidět">${['', ...kinds].map((k) => `<button type="button" data-kind="${esc(k)}" aria-pressed="${k === kind}">${esc(k || 'Vše')}</button>`).join('')}</div>`;
+}
+const pick = (works) => (kind ? works.filter((w) => kindOf(w) === kind) : works);
 function steps(s) {
   const list = paragraphs(s.howToBuy);
-  return list.length ? `<section class="band how"><div><h2>Jak si obraz koupit</h2><ol class="steps">${list.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div></section>` : '';
+  return list.length ? `<section class="band how"><div><h2>${kindsOf(visible()).length > 1 ? 'Jak nakoupit' : 'Jak si obraz koupit'}</h2><ol class="steps">${list.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div></section>` : '';
 }
 function home() {
   const s = store.content.site, works = visible(), [first, ...rest] = works, intro = paragraphs(s.about);
@@ -56,14 +65,14 @@ function home() {
   return `${header('galerie')}<main><section class="hero" style="${isHex(s.heroBg) ? `--hero:${s.heroBg};` : ''}${isHex(s.heroBlob) ? `--blob:${s.heroBlob}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1>${esc(s.name)}</h1><p class="lead">${esc(s.tagline)}</p>
   <p class="actions">${forSale ? `<a class="btn" href="#k-prodeji">${t('btnSale')}</a>` : ''}<a class="btn quiet" href="#o-mne">${t('btnAbout')}</a></p></div>
   <a class="lead-work" href="#obraz-${esc(first.id)}">${picture(first, true, true)}<span class="tag"><strong>${esc(titleOf(first))}</strong>${label(first) ? `<span>${esc(label(first))}</span>` : ''}</span></a></section>
-  ${rest.length ? `<section class="page"><h2>Co jsem namalovala</h2>${grid(rest)}${sampleNote()}</section>` : ''}
+  ${rest.length ? `<section class="page"><h2>Co jsem namalovala</h2>${filters(works)}${grid(kind ? pick(works) : rest)}${sampleNote()}</section>` : ''}
   ${forSale ? steps(s) : ''}
   ${intro.length ? `<section class="page hello">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}" loading="lazy"></span>` : ''}<div><h2>Ahoj!</h2><p class="lead">${esc(intro[0])}</p><p><a class="btn quiet" href="#o-mne">Víc o mně</a></p></div></section>` : ''}</main>${footer()}`;
 }
 function sale() {
   const list = visible().filter((w) => w.status === 'sale');
   return `${header('k-prodeji')}<main class="page"><h1>${t('navSale')}</h1><p class="lead">Vyber si obraz a napiš mi. Na zbytku se domluvíme.</p>
-  ${list.length ? grid(list) : '<p>Teď tu nic k prodeji není. Mrkni do <a href="#galerie">galerie</a>.</p>'}${sampleNote()}</main>${footer()}`;
+  ${list.length ? filters(list) + grid(pick(list)) : '<p>Teď tu nic k prodeji není. Mrkni do <a href="#galerie">galerie</a>.</p>'}${sampleNote()}</main>${footer()}`;
 }
 function about() {
   const s = store.content.site, ig = instagramName(s.instagram), mail = isEmail(s.email) ? esc(s.email.trim()) : '';
@@ -90,7 +99,7 @@ function detail(id) {
 function inquiry(w) {
   const s = store.content.site, ig = instagramName(s.instagram), mail = isEmail(s.email) ? s.email.trim() : '';
   const prices = (w.prices || []).filter((p) => p.label || p.price), p = prices[+(new FormData(document.getElementById('zajem')).get('size') ?? 0)];
-  const text = `Ahoj, mám zájem o obraz „${titleOf(w)}“${p ? ` (${[p.label, p.price && money(p.price)].filter(Boolean).join(', ')})` : ''}. Je ještě k mání?`;
+  const text = `Ahoj, mám zájem o „${titleOf(w)}“${p ? ` (${[p.label, p.price && money(p.price)].filter(Boolean).join(', ')})` : ''}. Je ještě k mání?`;
   const d = document.getElementById('zprava');
   d.innerHTML = `<h2 id="zprava-t">Napiš mi</h2><p>${ig ? 'Zkopíruj si zprávu a vlož ji do chatu na Instagramu.' : 'Zprávu si před odesláním klidně uprav.'}</p>
   <label for="zprava-text" class="sr">Zpráva</label><textarea id="zprava-text" rows="4">${esc(text)}</textarea>
@@ -106,7 +115,7 @@ function inquiry(w) {
     }
   };
   const m = d.querySelector('[data-mail]');
-  if (m) (area.oninput = () => { m.href = `mailto:${mail}?subject=${encodeURIComponent('Zájem o obraz ' + titleOf(w))}&body=${encodeURIComponent(area.value)}`; })();
+  if (m) (area.oninput = () => { m.href = `mailto:${mail}?subject=${encodeURIComponent('Mám zájem: ' + titleOf(w))}&body=${encodeURIComponent(area.value)}`; })();
   d.querySelector('[data-close]').onclick = () => d.close();
   d.onclick = (e) => { if (e.target === d) d.close(); };
   d.showModal();
@@ -134,6 +143,13 @@ export async function render() {
   if (last !== route) { if (last !== undefined) scrollTo(0, 0); last = route; }
 }
 addEventListener('hashchange', render);
+app.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-kind]');
+  if (!b) return;
+  kind = b.dataset.kind;
+  await render();
+  [...app.querySelectorAll('[data-kind]')].find((x) => x.dataset.kind === kind)?.focus({ preventScroll: true });
+});
 addEventListener('keydown', (e) => {
   if (e.target.closest?.('input, textarea, dialog') || e.metaKey || e.ctrlKey || e.altKey) return;
   const dir = { ArrowLeft: 'prev', ArrowRight: 'next' }[e.key];

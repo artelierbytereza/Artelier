@@ -106,3 +106,8 @@ textarea{resize:vertical;line-height:1.5}
 .wall.dark .top nav a:hover:not([aria-current]){background:rgb(255 255 255/.15)}
 .wall.dark fieldset label{border-color:rgb(255 255 255/.45)}
 .wall.dark .note{color:#fff}
+
+/* Filtr podle druhu */
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{min-height:44px;padding:8px 20px;border:1.5px solid var(--ink);border-radius:99px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff}

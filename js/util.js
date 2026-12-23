@@ -50,3 +50,7 @@ export function applyFonts(site) {
     if (FONTS[key]) root.setProperty(prop, FONTS[key][1]); else root.removeProperty(prop);
   }
 }
+
+/* Druh věci (obrazy, kalendáře…), podle kterého se v galerii filtruje. */
+export const kindOf = (w) => (w.category || '').trim() || 'Obrazy';
+export const kindsOf = (works) => [...new Set(works.map(kindOf))];

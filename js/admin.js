@@ -3,7 +3,7 @@ import { store } from './store.js';
 import { config } from './config.js';
 import { access, ApiError, fetchContent, guessRepo, publish } from './github.js';
 import { prepareImage } from './images.js';
-import { esc, instagramName, isEmail, newId, titleOf, wall, applyFonts, backdrop, isHex, FONTS } from './util.js';
+import { esc, instagramName, isEmail, newId, titleOf, wall, applyFonts, backdrop, isHex, FONTS, kindOf, kindsOf } from './util.js';
 
 const STATUS = { show: 'Jen na ukázku', sale: 'K prodeji', sold: 'Prodáno' };
 let root, route, synced = false, timer, message = '', messageBad = false;
@@ -90,7 +90,7 @@ function list() {
   ${todo.length ? `<p class="hint">Ještě chybí ${todo.join(' a ')}. <a href="#sprava-texty">Doplnit</a></p>` : ''}
   <p class="hint">První obraz je na webu největší. Pořadí změníte šipkami.${samples ? ' <button class="plain" data-act="samples">Smazat všechny ukázkové obrazy</button>' : ''}</p>
   <ul class="rows">${works.map((w, i) => `<li data-id="${esc(w.id)}"><a class="thumb" href="#sprava-obraz-${esc(w.id)}" tabindex="-1" aria-hidden="true"><img src="${esc(store.img(w.thumb || w.image))}" alt="" loading="lazy"></a>
-  <a class="name" href="#sprava-obraz-${esc(w.id)}"><strong>${esc(titleOf(w))}</strong><span>${STATUS[w.status] || STATUS.show}${w.hidden ? ', skrytý' : ''}${w.sample ? ', ukázka' : ''}</span></a>
+  <a class="name" href="#sprava-obraz-${esc(w.id)}"><strong>${esc(titleOf(w))}</strong><span>${esc(kindOf(w))}, ${STATUS[w.status] || STATUS.show}${w.hidden ? ', skrytý' : ''}${w.sample ? ', ukázka' : ''}</span></a>
   <span class="move"><button data-act="up" ${i ? '' : 'disabled'} aria-label="Posunout výš: ${esc(titleOf(w))}">↑</button><button data-act="down" ${i < works.length - 1 ? '' : 'disabled'} aria-label="Posunout níž: ${esc(titleOf(w))}">↓</button></span></li>`).join('')}</ul>
   ${works.length ? '' : '<p>Zatím tu nic není. Přidejte první obraz tlačítkem níže.</p>'}
   <div class="head"><label class="btn add">Přidat obrazy<input type="file" accept="image/*" multiple data-add></label></div>`);
@@ -104,6 +104,8 @@ function edit(w) {
   shell(`<p><a href="#sprava">← Všechny obrazy</a></p><div class="edit"><div class="side" style="background:${backdrop(w)}"><img src="${esc(store.img(w.image))}" alt="${esc(titleOf(w))}" width="${+w.w || 4}" height="${+w.h || 5}"></div>
   <div class="form"><h1>Upravit obraz</h1>
   ${field('title', 'Název', w.title, { ph: 'Bez názvu' })}${field('description', 'Popis', w.description, { area: 4, hint: 'Co na obraze je, jak vznikl. Může zůstat prázdný.' })}${field('year', 'Rok', w.year)}
+  ${field('category', 'Druh', w.category, { ph: 'Obrazy', hint: 'Podle druhu se na webu filtruje. Klepni na tlačítko, nebo napiš vlastní.' })}
+  <div class="actions">${[...new Set(['Obrazy', 'Kalendáře', ...kindsOf(store.content.works)])].map((k) => `<button type="button" class="btn ${kindOf(w) === k ? '' : 'quiet'}" data-act="kind" data-k="${esc(k)}" aria-pressed="${kindOf(w) === k}">${esc(k)}</button>`).join('')}</div>
   <fieldset class="walls"><legend>Barva pozadí na webu</legend><div>${(w.palette || []).map((c, i) => `<button type="button" data-act="wall" data-i="${i}" aria-pressed="${w.bg === wall(c)}" aria-label="Navržená barva ${i + 1}" style="background:${wall(c)}"></button>`).join('')}</div>
   <label class="pick"><input type="color" data-bg value="${backdrop(w)}">Vlastní barva (jakákoli)</label>${w.bg ? '<button type="button" class="plain" data-act="wall-auto">Vrátit automatickou</button>' : ''}</fieldset>
   ${w.palette?.length ? `<fieldset class="walls"><legend>Paleta zobrazená u obrazu</legend><div>${w.palette.map((c, i) => `<input type="color" data-sw="${i}" value="${isHex(c) ? c : '#999999'}" aria-label="Barva palety ${i + 1}">`).join('')}</div></fieldset>` : ''}
@@ -200,6 +202,7 @@ const actions = {
     const w = current(); store.content.works = store.content.works.filter((x) => x !== w); changed(); save(); location.hash = 'sprava';
   },
   'hero-reset'() { delete store.content.site.heroBg; delete store.content.site.heroBlob; changed({ redraw: true }); },
+  kind(b) { current().category = b.dataset.k; changed({ redraw: true }); root.querySelector('[data-act=kind][aria-pressed=true]')?.focus(); },
   'portrait-del'() { store.content.site.portrait = ''; changed({ redraw: true }); },
 };
 // Nevratné kroky potřebují druhé klepnutí.
