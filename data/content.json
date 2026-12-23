@@ -7,12 +7,26 @@
     "instagram": "artelier.by.tereza",
     "email": "terezaktlk@gmail.com",
     "howToBuy": "Vyber si obraz a velikost a klikni na \"Mám zájem\".\nPošli mi připravenou zprávu.\nDomluvíme se na platbě a dopravě.",
-    "heroBg": "#ecff9a",
+    "heroBg": "#f0ffba",
     "btnSale": "Zobrazit galerii",
     "btnAbout": "O mně",
     "galleryTitle": "Printy",
     "fontTitle": "playfair",
-    "fontText": "lora"
+    "fontText": "lora",
+    "colors": {},
+    "cats": {
+      "Kalendáře": {
+        "text": "Celý rok s mými malbami na jednom místě.",
+        "image": "photos/gqhshw0duo7v.jpg"
+      },
+      "Printy": {
+        "text": "Tisky mých obrázků k tobě domů.",
+        "image": "photos/6vptlo4vgk4y.jpg"
+      }
+    },
+    "logoTop": "#d44f86",
+    "logoHero": "#d44f86",
+    "heroBlob": "#d44f86"
   },
   "works": [
     {
@@ -36,12 +50,13 @@
       "w": 2000,
       "h": 1389,
       "palette": [
-        "#d18d6f",
-        "#7e697f",
-        "#ccccc6",
-        "#ddb08e",
-        "#b07770"
-      ]
+        "#7e6b81",
+        "#cbcdca",
+        "#dca181",
+        "#966873",
+        "#cd8265"
+      ],
+      "colors": {}
     },
     {
       "id": "kytice",
