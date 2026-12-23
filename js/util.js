@@ -52,5 +52,8 @@ export function applyFonts(site) {
 }
 
 /* Druh věci (obrazy, kalendáře…), podle kterého se v galerii filtruje. */
-export const kindOf = (w) => (w.category || '').trim() || 'Obrazy';
+export const kindOf = (w) => ((c) => (!c || c === 'Obrazy' ? 'Printy' : c))((w.category || '').trim());
+/* Karty na úvodní straně: Printy a Kalendáře vždy, další druhy podle obsahu. */
+export const BASE_KINDS = ['Printy', 'Kalendáře'];
+export const CAT_TEXT = { Printy: 'Tisky mých obrázků k tobě domů', 'Kalendáře': 'Celý rok s mými obrázky' };
 export const kindsOf = (works) => [...new Set(works.map(kindOf))];

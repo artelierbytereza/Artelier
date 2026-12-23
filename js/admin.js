@@ -104,8 +104,8 @@ function edit(w) {
   shell(`<p><a href="#sprava">← Všechny obrazy</a></p><div class="edit"><div class="side" style="background:${backdrop(w)}"><img src="${esc(store.img(w.image))}" alt="${esc(titleOf(w))}" width="${+w.w || 4}" height="${+w.h || 5}"></div>
   <div class="form"><h1>Upravit obraz</h1>
   ${field('title', 'Název', w.title, { ph: 'Bez názvu' })}${field('description', 'Popis', w.description, { area: 4, hint: 'Co na obraze je, jak vznikl. Může zůstat prázdný.' })}${field('year', 'Rok', w.year)}
-  ${field('category', 'Druh', w.category, { ph: 'Obrazy', hint: 'Podle druhu se na webu filtruje. Klepni na tlačítko, nebo napiš vlastní.' })}
-  <div class="actions">${[...new Set(['Obrazy', 'Kalendáře', ...kindsOf(store.content.works)])].map((k) => `<button type="button" class="btn ${kindOf(w) === k ? '' : 'quiet'}" data-act="kind" data-k="${esc(k)}" aria-pressed="${kindOf(w) === k}">${esc(k)}</button>`).join('')}</div>
+  ${field('category', 'Druh', w.category, { ph: 'Printy', hint: 'Podle druhu se obrázek zařadí pod kartu na úvodní straně. Klepni na tlačítko, nebo napiš vlastní.' })}
+  <div class="actions">${[...new Set(['Printy', 'Kalendáře', ...kindsOf(store.content.works)])].map((k) => `<button type="button" class="btn ${kindOf(w) === k ? '' : 'quiet'}" data-act="kind" data-k="${esc(k)}" aria-pressed="${kindOf(w) === k}">${esc(k)}</button>`).join('')}</div>
   <fieldset class="walls"><legend>Barva pozadí na webu</legend><div>${(w.palette || []).map((c, i) => `<button type="button" data-act="wall" data-i="${i}" aria-pressed="${w.bg === wall(c)}" aria-label="Navržená barva ${i + 1}" style="background:${wall(c)}"></button>`).join('')}</div>
   <label class="pick"><input type="color" data-bg value="${backdrop(w)}">Vlastní barva (jakákoli)</label>${w.bg ? '<button type="button" class="plain" data-act="wall-auto">Vrátit automatickou</button>' : ''}</fieldset>
   ${w.palette?.length ? `<fieldset class="walls"><legend>Paleta zobrazená u obrazu</legend><div>${w.palette.map((c, i) => `<input type="color" data-sw="${i}" value="${isHex(c) ? c : '#999999'}" aria-label="Barva palety ${i + 1}">`).join('')}</div></fieldset>` : ''}
@@ -241,7 +241,7 @@ document.addEventListener('change', async (e) => {
   const t = e.target;
   if (t.name === 'status') {
     const w = current(); w.status = t.value;
-    if (t.value === 'sale' && !w.prices?.length) w.prices = [{ label: 'Tisk A4', price: '' }];
+    if (t.value === 'sale' && !w.prices?.length) w.prices = [{ label: kindOf(w) === 'Kalendáře' ? 'Kalendář A4' : 'Tisk A4', price: '' }];
     changed({ redraw: true }); root.querySelector('[name=status]:checked')?.focus();
   } else if ('bg' in t.dataset) { changed({ redraw: true });
   } else if ('color' in t.dataset) { changed({ redraw: true });

@@ -3,12 +3,12 @@ import { config } from './config.js';
 import { access } from './github.js';
 import { designer, paint, allowed, startEditing } from './design.js';
 import './wheel.js';
-import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf } from './util.js';
+import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT } from './util.js';
 
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
 const label = (w) => (w.status === 'sale' ? priceFrom(w) || 'K prodeji' : w.status === 'sold' ? 'Prodáno' : '');
-const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', galleryTitle: 'Co jsem namalovala', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si obraz a napiš mi. Na zbytku se domluvíme.', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
+const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', galleryTitle: 'Moje tvorba', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si obraz a napiš mi. Na zbytku se domluvíme.', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
 const t = (k) => esc((store.content.site[k] || '').trim() || NAV[k]);
 // Název „Arteliér“ se kreslí jako logo (css/logo.svg). Jiný název se píše běžným písmem.
 const word = (name) => (/^\s*arteli[eé]r\s*$/i.test(name || '') ? `<span class="logo" role="img" aria-label="${esc(name.trim())}"></span>` : esc(name));
@@ -49,18 +49,38 @@ function filters(works) {
   return `<div class="filters" role="group" aria-label="Co chceš vidět">${['', ...kinds].map((k) => `<button type="button" data-kind="${esc(k)}" aria-pressed="${k === kind}">${esc(k || 'Vše')}</button>`).join('')}</div>`;
 }
 const pick = (works) => (kind ? works.filter((w) => kindOf(w) === kind) : works);
+const kindHref = (k) => `#tvorba-${encodeURIComponent(k)}`;
+// Velké karty s fotkou: z nich se vybírá, co si prohlížet.
+function cards(works) {
+  const cats = store.content.site.cats || {};
+  const card = (k) => {
+    const c = cats[k] || {}, first = works.find((w) => kindOf(w) === k), src = c.image || first?.image;
+    const title = (c.title || '').trim() || k, text = (c.text || '').trim() || CAT_TEXT[k] || '';
+    return `<li class="cat" data-cat="${esc(k)}">${src ? `<img src="${esc(store.img(src))}" alt="" loading="lazy">` : ''}
+    <div class="cat-text"><h3 data-edit="cat|title|${esc(k)}">${esc(title)}</h3><p data-edit="cat|text|${esc(k)}">${esc(text)}</p></div>
+    <span class="go" aria-hidden="true">→</span><a class="cover" href="${kindHref(k)}" aria-label="${esc(title)}"></a></li>`;
+  };
+  return `<ul class="cats">${[...new Set([...BASE_KINDS, ...kindsOf(works)])].map(card).join('')}</ul>`;
+}
+function category(k) {
+  const s = store.content.site, all = visible(), list = all.filter((w) => kindOf(w) === k);
+  const title = (s.cats?.[k]?.title || '').trim() || k;
+  const tabs = [...new Set([...BASE_KINDS, ...kindsOf(all)])].map((x) => `<a href="${kindHref(x)}"${x === k ? ' aria-current="page"' : ''}>${esc((s.cats?.[x]?.title || '').trim() || x)}</a>`).join('');
+  return `${header('galerie')}<main class="page sale"><p><a href="#galerie">← Zpět na úvod</a></p><h1>${esc(title)}</h1><nav class="filters" aria-label="Moje tvorba">${tabs}</nav>
+  ${list.length ? grid(list) : '<p class="lead">Už brzy. Zatím tu nic není.</p>'}${sampleNote()}</main>${footer()}`;
+}
 function steps(s) {
   const list = paragraphs(s.howToBuy);
   return list.length ? `<section class="band how"><div><h2 data-edit="howTitle">${esc((s.howTitle || '').trim() || (kindsOf(visible()).length > 1 ? 'Jak nakoupit' : 'Jak si obraz koupit'))}</h2><ol class="steps" data-edit="howToBuy">${list.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div></section>` : '';
 }
 function home() {
-  const s = store.content.site, works = visible(), [first, ...rest] = works, intro = paragraphs(s.about);
+  const s = store.content.site, works = visible(), [first] = works, intro = paragraphs(s.about);
   if (!first) return `${header('galerie')}<main class="page"><h1>${word(s.name)}</h1><p class="lead">${esc(s.tagline)}</p><p>První obrazy se tu brzy objeví.</p></main>${footer()}`;
   const forSale = works.some((w) => w.status === 'sale');
   return `${header('galerie')}<main><section class="hero" style="${isHex(s.heroBg) ? `--hero:${s.heroBg};` : ''}${isHex(s.heroBlob) ? `--blob:${s.heroBlob}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1 data-edit="name">${word(s.name)}</h1><p class="lead" data-edit="tagline">${esc(s.tagline)}</p>
   <p class="actions">${forSale ? `<a class="btn" href="#k-prodeji" data-edit="btnSale">${t('btnSale')}</a>` : ''}<a class="btn quiet" href="#o-mne" data-edit="btnAbout">${t('btnAbout')}</a></p></div>
   <a class="lead-work" href="#obraz-${esc(first.id)}">${picture(first, true, true)}<span class="tag"><strong>${esc(titleOf(first))}</strong>${label(first) ? `<span>${esc(label(first))}</span>` : ''}</span></a></section>
-  ${rest.length ? `<section class="page gallery"><h2 data-edit="galleryTitle">${t('galleryTitle')}</h2>${filters(works)}${grid(kind ? pick(works) : rest)}${sampleNote()}</section>` : ''}
+  <section class="page gallery"><h2 data-edit="galleryTitle">${t('galleryTitle')}</h2>${cards(works)}${sampleNote()}</section>
   ${forSale ? steps(s) : ''}
   ${intro.length ? `<section class="page hello">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}" loading="lazy"></span>` : ''}<div><h2 data-edit="helloTitle">${t('helloTitle')}</h2><p class="lead" data-edit="about">${esc(intro[0])}</p><p><a class="btn quiet" href="#o-mne" data-edit="helloBtn">${t('helloBtn')}</a></p></div></section>` : ''}</main>${footer()}`;
 }
@@ -133,7 +153,7 @@ export async function render() {
   } else {
     document.body.className = '';
     const work = route.startsWith('obraz-') && visible().find((w) => w.id === route.slice(6));
-    app.innerHTML = route.startsWith('obraz-') ? detail(route.slice(6)) : route === 'k-prodeji' ? sale() : route === 'o-mne' ? about() : home();
+    app.innerHTML = route.startsWith('obraz-') ? detail(route.slice(6)) : route.startsWith('tvorba-') ? category(decodeURIComponent(route.slice(7))) : route === 'k-prodeji' ? sale() : route === 'o-mne' ? about() : home();
     document.title = work ? `${titleOf(work)} – ${store.content.site.name}` : store.content.site.name;
     const form = document.getElementById('zajem');
     if (form) form.onsubmit = (e) => { e.preventDefault(); inquiry(work); };

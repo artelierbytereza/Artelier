@@ -16,13 +16,19 @@ const PARTS = [
   ['bgHello', 'Pozadí představení', '.hello', '#fff7ea'],
   ['bgPage', 'Pozadí stránky', '.sale, .about', '#fff7ea'],
   ['bgFooter', 'Patička', 'footer', '#a8d3ee'],
+  // Barva nápisu (loga): poslední údaj říká, do které části patří tlačítko.
+  ['logoTop', 'Barva loga', '.top .brand', '', '.top'],
+  ['logoHero', 'Barva velkého loga', '.intro h1', '', '.hero'],
+  ['logoFooter', 'Barva loga v patičce', 'footer .brand, footer .small .logo', '', 'footer'],
 ];
+// Výchozí barva nápisu se liší podle pozadí, proto ji čteme přímo ze stránky.
+const shown = (el) => '#' + getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
 const TEXT = {
   name: 'Název webu', tagline: 'Věta pod nadpisem', btnSale: 'Text tlačítka', btnAbout: 'Text tlačítka',
   navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', galleryTitle: 'Nadpis galerie',
   howTitle: 'Nadpis o nákupu', howToBuy: 'Kroky nákupu (každý na nový řádek)', helloTitle: 'Nadpis představení',
   helloBtn: 'Text tlačítka', about: 'O mně (nový řádek = nový odstavec)', saleLead: 'Věta pod nadpisem',
-  'w:title': 'Název obrazu', 'w:description': 'Popis obrazu', 'w:year': 'Rok',
+  'cat|title': 'Název karty', 'cat|text': 'Popisek karty', 'w:title': 'Název obrazu', 'w:description': 'Popis obrazu', 'w:year': 'Rok',
 };
 const LONG = ['howToBuy', 'about', 'w:description'];
 const PENCIL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
@@ -32,6 +38,7 @@ export function paint() {
   for (const [key, , where] of PARTS) {
     const value = isHex(site[key]) ? site[key] : '';
     for (const el of document.querySelectorAll(where)) {
+      if (key.startsWith('logo')) { el.style.color = value; continue; }
       if (key === 'heroBg' || key === 'heroBlob') {
         const name = key === 'heroBg' ? '--hero' : '--blob';
         if (value) el.style.setProperty(name, value); else el.style.removeProperty(name);
@@ -79,27 +86,31 @@ const work = () => store.content.works.find((w) => location.hash === '#obraz-' +
 function decorate(rerender) {
   const site = store.content.site;
   for (const el of document.querySelectorAll('[data-edit]')) {
-    const key = el.dataset.edit, own = key.startsWith('w:');
-    const b = make(`<button type="button" class="pencil" data-key="${key}" aria-label="Upravit: ${TEXT[key]}" title="${TEXT[key]}">${PENCIL}</button>`);
+    const key = el.dataset.edit, own = key.startsWith('w:'), [group, part, name] = key.split('|');
+    const card = group === 'cat', label = TEXT[card ? `cat|${part}` : key];
+    const b = make(`<button type="button" class="pencil" aria-label="Upravit: ${label}" title="${label}">${PENCIL}</button>`);
+    b.dataset.key = key;
     b.onclick = (e) => {
       e.preventDefault();
-      const target = own ? work() : site, field = own ? key.slice(2) : key;
-      editText(TEXT[key], target[field] || (own || LONG.includes(key) ? '' : el.textContent), LONG.includes(key), async (value) => {
+      const target = own ? work() : card ? ((site.cats ||= {})[name] ||= {}) : site, field = own ? key.slice(2) : card ? part : key;
+      editText(label, target[field] || (own || LONG.includes(key) ? '' : el.textContent.trim()), LONG.includes(key), async (value) => {
         if (value) target[field] = value;
         else if (key !== 'name') target[field] = '';
         save(); await flush(); await rerender();
-        document.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll: true });
+        document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
       });
     };
     // U nadpisů a odstavců patří tužka na konec řádku, jinde hned za prvek.
-    if (/^(H1|H2|P)$/.test(el.tagName)) el.append(b); else el.after(b);
+    if (/^(H1|H2|H3|P)$/.test(el.tagName)) el.append(b); else el.after(b);
   }
   // Barvy: tlačítko v rohu každé části.
   const tools = new Map();
-  for (const [key, label, where, fallback] of PARTS) {
+  for (const [key, label, where, usual, section = where] of PARTS) {
     const el = document.querySelector(where);
     if (!el) continue;
-    const host = where === '.hero' ? el.querySelector('.intro') : el;
+    const fallback = usual || shown(el);
+    const area = document.querySelector(section);
+    const host = section === '.hero' ? area.querySelector('.intro') : area;
     if (!tools.has(host)) { const box = make('<div class="tools"></div>'); host.append(box); tools.set(host, box); }
     const b = make(`<button type="button" class="tool" data-part="${key}">${PENCIL}<i style="background:${isHex(site[key]) ? site[key] : fallback}"></i>${label}</button>`);
     b.onclick = () => openWheel(isHex(site[key]) ? site[key] : fallback, {
@@ -110,6 +121,7 @@ function decorate(rerender) {
     });
     tools.get(host).append(b);
   }
+  for (const el of document.querySelectorAll('.cat')) cardPhoto(el, rerender);
   const about = document.querySelector('.about');
   if (about) photoSlots(about, rerender);
   // Stránka jednoho obrazu: barva pozadí, paleta a zbytek ve správě.
@@ -136,6 +148,30 @@ function decorate(rerender) {
     chip.onclick = () => openWheel(w.palette[i], { title: `Paleta, barva ${i + 1}`, onPick: (c) => { w.palette[i] = c; chip.style.background = c; save(); }, onClose: async () => { await flush(); drawBar(rerender); } });
     chip.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); } };
   });
+}
+
+// Fotka na kartě: vlastní, nebo (když žádná není) první obrázek z dané nabídky.
+function cardPhoto(el, rerender) {
+  const site = store.content.site, name = el.dataset.cat;
+  const commit = async () => { save(); await flush(); await rerender(); };
+  const box = make(`<div class="cat-tools"><label class="tool">${PENCIL}<span>Změnit fotku</span><input type="file" accept="image/*"></label></div>`);
+  box.querySelector('input').onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    box.querySelector('span').textContent = 'Nahrávám…';
+    try {
+      const img = await prepareImage(file), path = `photos/${newId()}${newId()}.jpg`;
+      await store.addFile(path, img.thumb);
+      ((site.cats ||= {})[name] ||= {}).image = path;
+      await commit();
+    } catch (err) { note = err.message; drawBar(rerender); }
+  };
+  if (site.cats?.[name]?.image) {
+    const b = make('<button type="button" class="tool">Původní</button>');
+    b.onclick = () => { delete site.cats[name].image; commit(); };
+    box.append(b);
+  }
+  el.append(box);
 }
 
 // Fotky na stránce „O mně“: hlavní nahoře a další v mřížce. Ukládají se do složky photos/.
