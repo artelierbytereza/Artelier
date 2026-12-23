@@ -68,7 +68,7 @@ function login(error = '') {
 
 function shell(inner) {
   const tab = (h, t) => `<a href="#${h}"${route === h ? ' aria-current="page"' : ''}>${t}</a>`;
-  root.innerHTML = `<header class="top"><strong class="brand">Správa webu</strong><nav aria-label="Správa">${tab('sprava', 'Obrazy')}${tab('sprava-texty', 'Texty a vzhled')}<a href="#galerie">Zobrazit web</a></nav></header>
+  root.innerHTML = `<header class="top"><strong class="brand">Správa webu</strong><nav aria-label="Správa">${tab('sprava', 'Obrazy')}<a href="#upravit">Texty a vzhled</a><a href="#galerie">Zobrazit web</a></nav></header>
   ${config.demo ? '<p class="demo">Tohle je ukázka. Vyzkoušejte si cokoli, změny uvidíte jen vy v tomto prohlížeči. <button class="plain" data-act="reset">Vrátit do původního stavu</button></p>' : ''}
   <main class="admin">${inner}</main>
   <div class="bar ${store.isDraft ? 'dirty' : ''}"><p role="status" data-msg class="${messageBad ? 'bad' : ''}">${esc(message)}</p><span class="when-dirty">Máte nezveřejněné změny.</span>
@@ -122,7 +122,7 @@ const colorField = (id, label, value, fallback) => `<div class="field walls"><la
 
 function texts() {
   const s = store.content.site;
-  shell(`<div class="form narrow"><h1>Texty a vzhled</h1>
+  shell(`<div class="form narrow"><h1>Fotka, kontakt a texty</h1><p><a class="btn" href="#upravit">Upravit přímo na webu</a></p>
   <h2>Úvodní strana (levá část)</h2>${field('name', 'Velký nadpis (název webu)', s.name)}${field('tagline', 'Věta pod nadpisem', s.tagline)}
   ${field('btnSale', 'Text prvního tlačítka', s.btnSale, { ph: 'Vybrat obraz domů', hint: 'Ukáže se, jen když je něco k prodeji.' })}${field('btnAbout', 'Text druhého tlačítka', s.btnAbout, { ph: 'Kdo to maluje' })}
   ${colorField('heroBg', 'Barva pozadí', s.heroBg, '#ffd95e')}${colorField('heroBlob', 'Barva oblého tvaru', s.heroBlob, '#f9b4c6')}

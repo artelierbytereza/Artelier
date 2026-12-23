@@ -1,12 +1,14 @@
 import { store } from './store.js';
 import { config } from './config.js';
 import { access } from './github.js';
+import { designer, paint, allowed, startEditing } from './design.js';
+import './wheel.js';
 import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf } from './util.js';
 
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
 const label = (w) => (w.status === 'sale' ? priceFrom(w) || 'K prodeji' : w.status === 'sold' ? 'Prodáno' : '');
-const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
+const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', galleryTitle: 'Co jsem namalovala', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si obraz a napiš mi. Na zbytku se domluvíme.', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
 const t = (k) => esc((store.content.site[k] || '').trim() || NAV[k]);
 const money = (p) => (/^\d[\d\s]*$/.test(String(p).trim()) ? Number(String(p).replace(/\s/g, '')).toLocaleString('cs-CZ') + ' Kč' : String(p));
 function priceFrom(w) {
@@ -17,9 +19,9 @@ const picture = (w, big, eager) => `<img src="${esc(store.img(big ? w.image : w.
 
 function header(current) {
   const s = store.content.site, sale = visible().some((w) => w.status === 'sale');
-  const link = (h, t) => `<a href="#${h}"${current === h ? ' aria-current="page"' : ''}>${t}</a>`;
-  return `<header class="top"><a class="brand" href="#galerie">${esc(s.name)}</a>
-  <nav aria-label="Hlavní">${link('galerie', t('navGallery'))}${sale ? link('k-prodeji', t('navSale')) : ''}${link('o-mne', t('navAbout'))}</nav></header>`;
+  const link = (h, k) => `<a href="#${h}"${current === h ? ' aria-current="page"' : ''} data-edit="${k}">${t(k)}</a>`;
+  return `<header class="top"><a class="brand" href="#galerie" data-edit="name">${esc(s.name)}</a>
+  <nav aria-label="Hlavní">${link('galerie', 'navGallery')}${sale ? link('k-prodeji', 'navSale') : ''}${link('o-mne', 'navAbout')}</nav></header>`;
 }
 function footer() {
   const s = store.content.site, ig = instagramName(s.instagram);
@@ -29,19 +31,10 @@ function footer() {
   <a href="#galerie">${t('navGallery')}</a><a href="#o-mne">${t('navAbout')}</a><a href="#sprava" rel="nofollow">Správa webu</a></p>
   <p class="small">© ${new Date().getFullYear()} ${esc(s.name)}</p></div></footer>`;
 }
-// Skupiny po pěti: jeden velký oblázek a čtyři malé. Zbytek se rozdělí do řady.
+// Stejně velké čtverce se stejnými mezerami, popisek leží v obraze.
 function grid(works) {
-  let n = 0;
-  const card = (w) => `<a class="work" href="#obraz-${esc(w.id)}"><span class="blob b${n++ % 6}">${picture(w)}</span>${w.status === 'sold' ? '<em class="badge">Prodáno</em>' : ''}<span class="cap"><strong>${esc(titleOf(w))}</strong>${w.status === 'sale' ? `<span>${esc(label(w))}</span>` : ''}</span></a>`;
-  let html = '';
-  // Aby na konci nezůstal jeden obraz sám, rozdělí se posledních šest na 3 + 3.
-  const pairUp = works.length > 5 && works.length % 5 === 1;
-  for (let i = 0, size; i < works.length; i += size) {
-    size = pairUp && works.length - i <= 6 ? 3 : 5;
-    const g = works.slice(i, i + size);
-    html += g.length === 5 ? `<div class="five${i % 10 ? ' flip' : ''}">${g.map(card).join('')}</div>` : `<div class="few n${g.length}">${g.map(card).join('')}</div>`;
-  }
-  return `<div class="grid">${html}</div>`;
+  const card = (w) => `<a class="work" href="#obraz-${esc(w.id)}"><span class="blob">${picture(w)}</span>${w.status === 'sold' ? '<em class="badge">Prodáno</em>' : ''}<span class="cap"><strong>${esc(titleOf(w))}</strong>${w.status === 'sale' ? `<span>${esc(label(w))}</span>` : ''}</span></a>`;
+  return `<div class="grid">${works.map(card).join('')}</div>`;
 }
 const sampleNote = () => (store.content.works.some((w) => w.sample && !w.hidden) ? '<p class="note">Obrazy, texty a ceny jsou zatím ukázkové.</p>' : '');
 
@@ -56,28 +49,28 @@ function filters(works) {
 const pick = (works) => (kind ? works.filter((w) => kindOf(w) === kind) : works);
 function steps(s) {
   const list = paragraphs(s.howToBuy);
-  return list.length ? `<section class="band how"><div><h2>${kindsOf(visible()).length > 1 ? 'Jak nakoupit' : 'Jak si obraz koupit'}</h2><ol class="steps">${list.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div></section>` : '';
+  return list.length ? `<section class="band how"><div><h2 data-edit="howTitle">${esc((s.howTitle || '').trim() || (kindsOf(visible()).length > 1 ? 'Jak nakoupit' : 'Jak si obraz koupit'))}</h2><ol class="steps" data-edit="howToBuy">${list.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div></section>` : '';
 }
 function home() {
   const s = store.content.site, works = visible(), [first, ...rest] = works, intro = paragraphs(s.about);
   if (!first) return `${header('galerie')}<main class="page"><h1>${esc(s.name)}</h1><p class="lead">${esc(s.tagline)}</p><p>První obrazy se tu brzy objeví.</p></main>${footer()}`;
   const forSale = works.some((w) => w.status === 'sale');
-  return `${header('galerie')}<main><section class="hero" style="${isHex(s.heroBg) ? `--hero:${s.heroBg};` : ''}${isHex(s.heroBlob) ? `--blob:${s.heroBlob}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1>${esc(s.name)}</h1><p class="lead">${esc(s.tagline)}</p>
-  <p class="actions">${forSale ? `<a class="btn" href="#k-prodeji">${t('btnSale')}</a>` : ''}<a class="btn quiet" href="#o-mne">${t('btnAbout')}</a></p></div>
+  return `${header('galerie')}<main><section class="hero" style="${isHex(s.heroBg) ? `--hero:${s.heroBg};` : ''}${isHex(s.heroBlob) ? `--blob:${s.heroBlob}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1 data-edit="name">${esc(s.name)}</h1><p class="lead" data-edit="tagline">${esc(s.tagline)}</p>
+  <p class="actions">${forSale ? `<a class="btn" href="#k-prodeji" data-edit="btnSale">${t('btnSale')}</a>` : ''}<a class="btn quiet" href="#o-mne" data-edit="btnAbout">${t('btnAbout')}</a></p></div>
   <a class="lead-work" href="#obraz-${esc(first.id)}">${picture(first, true, true)}<span class="tag"><strong>${esc(titleOf(first))}</strong>${label(first) ? `<span>${esc(label(first))}</span>` : ''}</span></a></section>
-  ${rest.length ? `<section class="page"><h2>Co jsem namalovala</h2>${filters(works)}${grid(kind ? pick(works) : rest)}${sampleNote()}</section>` : ''}
+  ${rest.length ? `<section class="page gallery"><h2 data-edit="galleryTitle">${t('galleryTitle')}</h2>${filters(works)}${grid(kind ? pick(works) : rest)}${sampleNote()}</section>` : ''}
   ${forSale ? steps(s) : ''}
-  ${intro.length ? `<section class="page hello">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}" loading="lazy"></span>` : ''}<div><h2>Ahoj!</h2><p class="lead">${esc(intro[0])}</p><p><a class="btn quiet" href="#o-mne">Víc o mně</a></p></div></section>` : ''}</main>${footer()}`;
+  ${intro.length ? `<section class="page hello">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}" loading="lazy"></span>` : ''}<div><h2 data-edit="helloTitle">${t('helloTitle')}</h2><p class="lead" data-edit="about">${esc(intro[0])}</p><p><a class="btn quiet" href="#o-mne" data-edit="helloBtn">${t('helloBtn')}</a></p></div></section>` : ''}</main>${footer()}`;
 }
 function sale() {
   const list = visible().filter((w) => w.status === 'sale');
-  return `${header('k-prodeji')}<main class="page"><h1>${t('navSale')}</h1><p class="lead">Vyber si obraz a napiš mi. Na zbytku se domluvíme.</p>
+  return `${header('k-prodeji')}<main class="page sale"><h1 data-edit="navSale">${t('navSale')}</h1><p class="lead" data-edit="saleLead">${t('saleLead')}</p>
   ${list.length ? filters(list) + grid(pick(list)) : '<p>Teď tu nic k prodeji není. Mrkni do <a href="#galerie">galerie</a>.</p>'}${sampleNote()}</main>${footer()}`;
 }
 function about() {
   const s = store.content.site, ig = instagramName(s.instagram), mail = isEmail(s.email) ? esc(s.email.trim()) : '';
   return `${header('o-mne')}<main><div class="page about${s.portrait ? ' has-photo' : ''}">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}"></span>` : ''}
-  <div><h1>${t('navAbout')}</h1>${paragraphs(s.about).map((p) => `<p class="lead">${esc(p)}</p>`).join('')}
+  <div><h1 data-edit="navAbout">${t('navAbout')}</h1><div data-edit="about">${paragraphs(s.about).map((p) => `<p class="lead">${esc(p)}</p>`).join('')}</div>
   ${ig || mail ? `<p class="actions">${ig ? `<a class="btn" href="https://ig.me/m/${ig}" rel="noopener">Napsat na Instagramu</a>` : ''}${mail ? `<a class="btn ${ig ? 'quiet' : ''}" href="mailto:${mail}">${mail}</a>` : ''}</p>` : ''}</div></div>${steps(s)}</main>${footer()}`;
 }
 function detail(id) {
@@ -87,8 +80,8 @@ function detail(id) {
   const prices = (w.prices || []).filter((p) => p.label || p.price);
   return `<div class="wall full${isDark(backdrop(w)) ? ' dark' : ''}" style="--wall:${backdrop(w)}">${header()}<main class="detail">
   <figure>${picture(w, true, true)}</figure>
-  <div class="info"><h1>${esc(titleOf(w))}</h1>${w.year ? `<p class="year">${esc(w.year)}</p>` : ''}
-  ${paragraphs(w.description).map((p) => `<p>${esc(p)}</p>`).join('')}
+  <div class="info"><h1 data-edit="w:title">${esc(titleOf(w))}</h1><p class="year" data-edit="w:year">${esc(w.year)}</p>
+  <div data-edit="w:description">${paragraphs(w.description).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
   ${w.palette?.length ? `<div class="swatches" role="img" aria-label="Paleta barev obrazu">${w.palette.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</div>` : ''}
   ${w.status === 'sold' ? '<p class="sold">Prodáno</p>' : ''}
   ${w.status === 'sale' ? `<form id="zajem">${prices.length ? `<fieldset><legend>Vyber velikost</legend>${prices.map((p, k) => `<label><input type="radio" name="size" value="${k}" ${k ? '' : 'checked'}><span>${esc(p.label || 'Obraz')}</span><b>${p.price ? esc(money(p.price)) : 'cena dohodou'}</b></label>`).join('')}</fieldset>` : ''}
@@ -125,6 +118,12 @@ let last;
 export async function render() {
   applyFonts(store.content.site);
   const route = location.hash.slice(1) || 'galerie';
+  if (route === 'upravit') {
+    // „Texty a vzhled“ ve správě: přejde na web a zapne tužky.
+    try { if (!allowed()) throw new Error(); await startEditing(); } catch { location.hash = 'sprava'; return; }
+    history.replaceState(null, '', '#galerie');
+    return render();
+  }
   if (route.startsWith('sprava')) {
     const { admin } = await import('./admin.js');
     document.body.className = 'is-admin';
@@ -136,10 +135,9 @@ export async function render() {
     document.title = work ? `${titleOf(work)} – ${store.content.site.name}` : store.content.site.name;
     const form = document.getElementById('zajem');
     if (form) form.onsubmit = (e) => { e.preventDefault(); inquiry(work); };
-    if (store.isDraft && (config.demo || access.get())) {
-      app.insertAdjacentHTML('beforeend', '<p class="preview">Náhled: tyto změny zatím vidíte jen vy. <a href="#sprava">Zpět do správy</a></p>');
-    }
+    paint();
   }
+  designer(render);
   if (last !== route) { if (last !== undefined) scrollTo(0, 0); last = route; }
 }
 addEventListener('hashchange', render);

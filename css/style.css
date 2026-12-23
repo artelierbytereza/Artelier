@@ -40,20 +40,11 @@ button,input,textarea,select{font:inherit;color:inherit}
 .tag{position:absolute;left:16px;bottom:16px;display:flex;gap:4px 14px;flex-wrap:wrap;background:var(--bg);border-radius:22px;padding:9px 18px;max-width:calc(100% - 32px)}
 .page{padding-block:clamp(40px,6vw,80px);display:grid;gap:24px}
 .page h2+.grid{margin-top:4px}
-.grid,.five,.few{display:grid;gap:28px 16px}.grid{gap:clamp(28px,4vw,56px)}
-.five,.few{grid-template-columns:repeat(2,minmax(0,1fr))}.five .work:first-child{grid-column:1/-1}
-.few.n1 .work,.few.n3 .work:first-child{grid-column:1/-1}
-.work{position:relative;display:flex;flex-direction:column;gap:14px;text-decoration:none}
 .blob{display:block;overflow:hidden;aspect-ratio:4/5;background:var(--tint)}
-.five .work:first-child .blob,.few.n1 .blob,.few.n3 .work:first-child .blob{aspect-ratio:1}
 .blob img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.work:hover img{transform:scale(1.05)}
 .blob{transition:border-radius .5s}
 .b0{border-radius:56% 44% 38% 62%/42% 46% 54% 58%}.b1{border-radius:38% 62% 46% 54%/46% 38% 62% 54%}.b2{border-radius:62% 38% 56% 44%/40% 56% 44% 60%}
 .b3{border-radius:46% 54% 64% 36%/56% 42% 58% 44%}.b4{border-radius:52% 48% 36% 64%/36% 58% 42% 64%}.b5{border-radius:40% 60% 58% 42%/58% 44% 56% 42%}
-.work:hover .blob{border-radius:48% 52% 50% 50%/50% 50% 52% 48%}
-.cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;line-height:1.3;margin-top:auto}.cap>span{color:var(--soft);font-variant-numeric:tabular-nums}
-.work:hover strong{text-decoration:underline}
-.badge{position:absolute;top:8%;left:0;background:var(--plum);color:#fff;border-radius:99px;padding:6px 14px;font-style:normal;font-weight:600;font-size:14px}
 .band>div{display:grid;gap:28px;padding-block:clamp(40px,5vw,64px)}.how{background:var(--pink)}
 .steps{margin:0;padding:0;list-style:none;counter-reset:k;display:grid;gap:24px}
 .steps li{counter-increment:k;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;font-size:18px;line-height:1.35}
@@ -82,24 +73,11 @@ dialog{border:0;border-radius:24px;padding:24px;width:min(520px,calc(100vw - 32p
 dialog[open]{display:grid;gap:14px}dialog::backdrop{background:rgb(35 26 32/.6)}
 textarea,input:not([type=radio],[type=checkbox],[type=file]),select{width:100%;border:1px solid #8b7d80;border-radius:14px;padding:11px 14px;background:#fff;min-height:46px}
 textarea{resize:vertical;line-height:1.5}
-.preview{position:sticky;bottom:0;background:var(--ink);color:#fff;padding:14px var(--gutter);text-align:center}.preview a{font-weight:600}
-.preview :focus-visible{outline-color:#fff}
 @media(min-width:800px){.hero{grid-template-columns:repeat(2,minmax(0,1fr));min-height:min(600px,74vh)}.lead-work{order:1}.lead-work img{position:absolute;inset:0;aspect-ratio:auto}
 .intro{padding-left:max(var(--gutter),calc((100vw - 1280px)/2 + var(--gutter)))}
-.five{grid-template-columns:2fr 1fr 1fr;grid-template-rows:auto auto;gap:32px 24px}.five .work:first-child{grid-column:1;grid-row:1/3}.five .work:first-child .blob{aspect-ratio:auto;flex:1}
-.five.flip{grid-template-columns:1fr 1fr 2fr}.five.flip .work:first-child{grid-column:3}
-.few{gap:24px}.few.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.few.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.few.n3 .work:first-child{grid-column:auto}.few.n3 .work:first-child .blob{aspect-ratio:4/5}
-.few.n2 .blob{aspect-ratio:5/4}.few.n1 .work{max-width:560px;width:100%;justify-self:center}
 .steps{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.hello:has(.blob),.has-photo{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:64px}}
 @media(min-width:900px){.detail{grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:64px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.work:hover img{transform:none}}
-/* Čtvercové obrázky v galerii, při najetí myší se lehce zvětší */
-.work .blob,.work:hover .blob{aspect-ratio:1!important;border-radius:8px;transition:transform .25s}
-.work:hover img{transform:none}
-@media(hover:hover){.work:hover .blob{transform:scale(1.04)}}
-.work:focus-visible .blob{transform:scale(1.04)}
-@media(prefers-reduced-motion:reduce){.work:hover .blob{transform:none}}
-
 /* Tmavé vlastní pozadí u obrazu: světlé písmo */
 .wall.dark{color:#fff;--ink:#fff}
 .wall.dark .btn,.wall.dark .top nav a[aria-current]{background:#fff;color:#231a20}
@@ -111,3 +89,67 @@ textarea{resize:vertical;line-height:1.5}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .filters button{min-height:44px;padding:8px 20px;border:1.5px solid var(--ink);border-radius:99px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
 .filters button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* Mřížka: čtverce se stejnou mezerou vodorovně i svisle */
+.grid{--gap:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.work{position:relative;display:block;aspect-ratio:1;text-decoration:none;transition:transform .25s}
+.work .blob{position:absolute;inset:0;aspect-ratio:auto;border-radius:8px}
+.cap{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);display:flex;flex-wrap:wrap;gap:0 10px;padding:5px 12px;border-radius:14px;background:#fff7ea;color:#231a20;font-size:14px;line-height:1.3}
+.cap>span{font-variant-numeric:tabular-nums}
+.badge{position:absolute;top:8px;left:8px;background:var(--plum);color:#fff;border-radius:99px;padding:5px 12px;font-style:normal;font-weight:600;font-size:14px}
+.work:focus-visible{transform:scale(1.04);z-index:1}
+@media(hover:hover){.work:hover{transform:scale(1.04);z-index:1}.work:hover img{transform:none}}
+@media(min-width:800px){.grid{--gap:24px;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.work:hover{transform:none}}
+/* Vlastní barvy sekcí */
+.filled{background:var(--fill)}
+.top.filled,.page.filled{box-shadow:0 0 0 100vmax var(--fill);clip-path:inset(0 -100vmax)}
+.top.dark,.page.dark,.band.dark,footer.dark{color:#fff;--ink:#fff}
+.dark .brand{color:#fff}
+.top.dark nav a[aria-current],.page.dark .btn,.page.dark .filters button[aria-pressed=true]{background:#fff;color:#231a20}
+.top.dark nav a:hover:not([aria-current]){background:rgb(255 255 255/.15)}
+.page.dark .btn.quiet{background:none;color:#fff}
+.dark .note,.dark .small{color:#fff}
+.dark .steps li::before{color:#231a20}
+/* Lišta pro úpravy */
+.designer{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:5}
+.designer.open{left:0;right:0;bottom:0;background:#fff;color:#231a20;--ink:#231a20;padding:10px var(--gutter) max(12px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgb(35 26 32/.2);display:grid;gap:8px}
+.designer.open .btn:not(.quiet){background:#231a20;color:#fff}
+/* Barevné kolo */
+dialog.wheel{margin:auto 16px 16px auto;width:min(280px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:20px;padding:16px;background:#fff;color:#231a20;--ink:#231a20;box-shadow:0 12px 40px rgb(35 26 32/.35)}
+dialog.wheel[open]{display:grid;gap:12px;justify-items:stretch}
+dialog.wheel::backdrop{background:transparent}
+.wheel-disc{position:relative;width:220px;height:220px;justify-self:center}
+.wheel-disc canvas{width:100%;height:100%;border-radius:50%;touch-action:none;cursor:crosshair;display:block}
+.wheel-disc i{position:absolute;width:22px;height:22px;margin:-11px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #231a20;pointer-events:none}
+.wheel label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.wheel input[type=range]{width:100%;min-height:32px}
+.wheel label.wheel-code{grid-template-columns:36px auto 1fr;align-items:center;gap:8px}
+.wheel-code i{width:36px;height:36px;border-radius:10px;border:1px solid #8d8896}
+.wheel input[type=text]{min-width:0;width:100%;min-height:40px;padding:6px 10px;border:1px solid #8d8896;border-radius:10px;font:inherit;font-size:16px}
+.wheel-actions{display:flex;justify-content:space-between;align-items:center}
+/* Úpravy přímo na webu */
+.pencil{display:inline-grid;place-items:center;width:34px;height:34px;margin:2px 6px;padding:0;border:1.5px solid #231a20;border-radius:50%;background:#fff;color:#231a20;cursor:pointer;vertical-align:middle;flex:none;box-shadow:0 2px 8px rgb(35 26 32/.25)}
+.editing .top,.editing .page,.editing .band,.editing footer,.editing .intro{position:relative}
+.tools{display:flex;flex-wrap:wrap;gap:6px;position:absolute;top:8px;right:8px;z-index:2;justify-content:flex-end;max-width:calc(100% - 16px)}
+.editing .top>.tools{position:static}
+.tool{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border:1.5px solid #231a20;border-radius:99px;background:#fff;color:#231a20;font:inherit;font-size:14px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgb(35 26 32/.25)}
+.tool i{width:16px;height:16px;border-radius:50%;border:1px solid #8d8896}
+.editing .swatches i{cursor:pointer;outline:2px solid #fff}
+.designer.open p{margin:0;font-size:14px}
+.designer.open>div{display:flex;flex-wrap:wrap;gap:8px}
+.designer.open .btn{min-height:40px;padding:6px 16px}
+.designer .btn{display:inline-flex;align-items:center;gap:8px}
+dialog.edit-box{width:min(520px,calc(100vw - 32px));border:0;border-radius:20px;padding:20px;background:#fff;color:#231a20;--ink:#231a20}
+dialog.edit-box::backdrop{background:rgb(35 26 32/.45)}
+dialog.edit-box form,dialog.edit-box[open]{display:grid;gap:12px}
+dialog.edit-box label{display:grid;gap:6px;font-weight:600}
+dialog.edit-box input,dialog.edit-box textarea,dialog.edit-box select{width:100%;min-height:44px;padding:8px 12px;border:1px solid #8d8896;border-radius:12px;font:inherit;font-size:16px;font-weight:400}
+.year:empty{display:none}
+.editing h1 .pencil,.editing h2 .pencil,.editing p .pencil{font-size:16px;margin:0 0 0 8px}
+.editing .top{flex-wrap:wrap}
+.editing .top .brand+.pencil{margin-right:auto}
+.editing .top nav{flex-wrap:wrap;align-items:center;row-gap:6px}
+.editing .top nav a{white-space:nowrap}
+.editing .top .pencil{width:28px;height:28px;margin:0 4px 0 0}
+.editing .top nav a{padding-inline:10px;gap:0}.editing .top nav{gap:4px}

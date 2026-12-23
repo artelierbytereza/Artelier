@@ -1,0 +1,192 @@
+// Úpravy přímo na webu: tužky u textů a barvy u částí stránky. Vidí je jen přihlášená majitelka.
+import { store } from './store.js';
+import { config } from './config.js';
+import { access, fetchContent, publish } from './github.js';
+import { openWheel } from './wheel.js';
+import { FONTS, applyFonts, backdrop, isDark, isHex } from './util.js';
+
+// [klíč v obsahu, název, kde na stránce, výchozí barva]
+const PARTS = [
+  ['bgTop', 'Horní lišta', '.top:not(.wall .top)', '#fff7ea'],
+  ['heroBg', 'Pozadí úvodu', '.hero', '#ffd95e'],
+  ['heroBlob', 'Oblý tvar', '.hero', '#f9b4c6'],
+  ['bgGallery', 'Pozadí galerie', '.gallery', '#fff7ea'],
+  ['bgHow', 'Pozadí nákupu', '.how', '#f9b4c6'],
+  ['bgHello', 'Pozadí představení', '.hello', '#fff7ea'],
+  ['bgPage', 'Pozadí stránky', '.sale, .about', '#fff7ea'],
+  ['bgFooter', 'Patička', 'footer', '#a8d3ee'],
+];
+const TEXT = {
+  name: 'Název webu', tagline: 'Věta pod nadpisem', btnSale: 'Text tlačítka', btnAbout: 'Text tlačítka',
+  navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', galleryTitle: 'Nadpis galerie',
+  howTitle: 'Nadpis o nákupu', howToBuy: 'Kroky nákupu (každý na nový řádek)', helloTitle: 'Nadpis představení',
+  helloBtn: 'Text tlačítka', about: 'O mně (nový řádek = nový odstavec)', saleLead: 'Věta pod nadpisem',
+  'w:title': 'Název obrazu', 'w:description': 'Popis obrazu', 'w:year': 'Rok',
+};
+const LONG = ['howToBuy', 'about', 'w:description'];
+const PENCIL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+export function paint() {
+  const site = store.content.site;
+  for (const [key, , where] of PARTS) {
+    const value = isHex(site[key]) ? site[key] : '';
+    for (const el of document.querySelectorAll(where)) {
+      if (key === 'heroBg' || key === 'heroBlob') {
+        const name = key === 'heroBg' ? '--hero' : '--blob';
+        if (value) el.style.setProperty(name, value); else el.style.removeProperty(name);
+        if (key === 'heroBg') el.querySelector('.intro')?.classList.toggle('dark', !!value && isDark(value));
+        continue;
+      }
+      if (value) el.style.setProperty('--fill', value); else el.style.removeProperty('--fill');
+      el.classList.toggle('filled', !!value);
+      el.classList.toggle('dark', !!value && isDark(value));
+    }
+  }
+}
+
+let editing = false, timer, bar, note = '';
+const flush = async () => { clearTimeout(timer); timer = 0; await store.saveDraft().catch(() => { note = 'V zařízení došlo místo.'; }); };
+const save = () => { store.isDraft = true; note = ''; clearTimeout(timer); timer = setTimeout(flush, 250); };
+addEventListener('pagehide', () => { if (timer) flush(); });
+
+export const allowed = () => config.demo || !!access.get();
+// Před první úpravou si vezmeme nejnovější obsah, aby se zveřejněním nic nepřepsalo.
+export async function startEditing() {
+  if (!store.isDraft && !config.demo) {
+    const { content, sha } = await fetchContent(access.get());
+    store.content = content;
+    store.baseSha = sha;
+  }
+  editing = true;
+}
+
+const make = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+
+export function designer(rerender) {
+  bar?.remove(); bar = null; document.body.style.paddingBottom = '';
+  const onSite = !document.body.classList.contains('is-admin');
+  document.body.classList.toggle('editing', editing && onSite && allowed());
+  if (!allowed() || !onSite) return;
+  bar = make('<div class="designer"></div>');
+  document.body.append(bar);
+  drawBar(rerender);
+  if (editing) decorate(rerender);
+}
+
+const work = () => store.content.works.find((w) => location.hash === '#obraz-' + w.id);
+
+function decorate(rerender) {
+  const site = store.content.site;
+  for (const el of document.querySelectorAll('[data-edit]')) {
+    const key = el.dataset.edit, own = key.startsWith('w:');
+    const b = make(`<button type="button" class="pencil" data-key="${key}" aria-label="Upravit: ${TEXT[key]}" title="${TEXT[key]}">${PENCIL}</button>`);
+    b.onclick = (e) => {
+      e.preventDefault();
+      const target = own ? work() : site, field = own ? key.slice(2) : key;
+      editText(TEXT[key], target[field] || (own || LONG.includes(key) ? '' : el.textContent), LONG.includes(key), async (value) => {
+        if (value) target[field] = value;
+        else if (key !== 'name') target[field] = '';
+        save(); await flush(); await rerender();
+        document.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll: true });
+      });
+    };
+    // U nadpisů a odstavců patří tužka na konec řádku, jinde hned za prvek.
+    if (/^(H1|H2|P)$/.test(el.tagName)) el.append(b); else el.after(b);
+  }
+  // Barvy: tlačítko v rohu každé části.
+  const tools = new Map();
+  for (const [key, label, where, fallback] of PARTS) {
+    const el = document.querySelector(where);
+    if (!el) continue;
+    const host = where === '.hero' ? el.querySelector('.intro') : el;
+    if (!tools.has(host)) { const box = make('<div class="tools"></div>'); host.append(box); tools.set(host, box); }
+    const b = make(`<button type="button" class="tool" data-part="${key}">${PENCIL}<i style="background:${isHex(site[key]) ? site[key] : fallback}"></i>${label}</button>`);
+    b.onclick = () => openWheel(isHex(site[key]) ? site[key] : fallback, {
+      title: label,
+      onPick: (c) => { site[key] = c; b.querySelector('i').style.background = c; save(); paint(); },
+      onClose: async () => { await flush(); drawBar(rerender); },
+      onReset: async () => { delete site[key]; save(); await flush(); await rerender(); },
+    });
+    tools.get(host).append(b);
+  }
+  // Stránka jednoho obrazu: barva pozadí, paleta a zbytek ve správě.
+  const w = work(), wallEl = document.querySelector('.wall');
+  if (!w || !wallEl) return;
+  const repaint = () => { const c = backdrop(w); wallEl.style.setProperty('--wall', c); wallEl.classList.toggle('dark', isDark(c)); };
+  const box = make(`<div class="actions"><button type="button" class="tool">${PENCIL}<i style="background:${backdrop(w)}"></i>Barva pozadí</button><a class="tool" href="#sprava-obraz-${w.id}">${PENCIL}Ceny a ostatní</a></div>`);
+  box.querySelector('button').onclick = () => openWheel(backdrop(w), {
+    title: 'Pozadí obrazu',
+    onPick: (c) => { w.bg = c; box.querySelector('i').style.background = c; save(); repaint(); },
+    onClose: async () => { await flush(); drawBar(rerender); },
+    onReset: async () => { delete w.bg; save(); await flush(); await rerender(); },
+  });
+  document.querySelector('.info').prepend(box);
+  document.querySelectorAll('.swatches i').forEach((chip, i) => {
+    chip.parentElement.removeAttribute('role');
+    chip.tabIndex = 0; chip.setAttribute('role', 'button'); chip.setAttribute('aria-label', `Upravit barvu palety ${i + 1}`);
+    chip.onclick = () => openWheel(w.palette[i], { title: `Paleta, barva ${i + 1}`, onPick: (c) => { w.palette[i] = c; chip.style.background = c; save(); }, onClose: async () => { await flush(); drawBar(rerender); } });
+    chip.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); } };
+  });
+}
+
+function dialog(html) {
+  const d = make(`<dialog class="edit-box">${html}</dialog>`);
+  document.body.append(d);
+  d.onclose = () => d.remove();
+  d.querySelector('[data-cancel]').onclick = () => d.close();
+  d.showModal();
+  return d;
+}
+
+function editText(title, value, long, done) {
+  const d = dialog(`<form method="dialog"><label for="edit-text"></label>${long ? '<textarea id="edit-text" rows="7"></textarea>' : '<input id="edit-text" type="text">'}
+    <div class="actions"><button class="btn">Uložit</button><button type="button" class="btn quiet" data-cancel>Zrušit</button></div></form>`);
+  d.querySelector('label').textContent = title;
+  const input = d.querySelector('#edit-text');
+  input.value = value;
+  input.focus();
+  d.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = input.value.trim(); d.close(); done(v); };
+}
+
+function fonts(rerender) {
+  const site = store.content.site;
+  const select = (key, label, fallback, skip) => `<label>${label}<select data-font="${key}">${Object.entries(FONTS).filter(([k]) => k !== skip)
+    .map(([k, [name]]) => `<option value="${k}" ${k === (site[key] || fallback) ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`;
+  const d = dialog(`<strong>Písmo</strong>${select('fontTitle', 'Nadpisy', 'gabarito')}${select('fontText', 'Ostatní text', 'figtree', 'caveat')}
+    <div class="actions"><button type="button" class="btn" data-cancel>Hotovo</button></div>`);
+  d.oninput = (e) => { site[e.target.dataset.font] = e.target.value; applyFonts(site); save(); };
+  d.addEventListener('close', async () => { await flush(); drawBar(rerender); });
+}
+
+function drawBar(rerender) {
+  if (!bar) return;
+  bar.classList.toggle('open', editing);
+  bar.innerHTML = !editing
+    ? `<button type="button" class="btn" data-do="start">${PENCIL} Upravit web</button>`
+    : `<p role="status">${note || (store.isDraft ? 'Změny zatím vidíte jen vy.' : 'Klepněte na tužku u toho, co chcete změnit.')}</p>
+      <div><button type="button" class="btn quiet" data-do="fonts">Písmo</button><a class="btn quiet" href="#sprava-texty">Fotka a kontakt</a><a class="btn quiet" href="#sprava">Obrazy</a>
+      ${store.isDraft ? '<button type="button" class="btn" data-do="publish">Zveřejnit změny</button>' : ''}<button type="button" class="btn quiet" data-do="stop">Hotovo</button></div>`;
+  document.body.style.paddingBottom = editing ? bar.offsetHeight + 'px' : '';
+  bar.onclick = async (e) => {
+    const b = e.target.closest('[data-do]');
+    if (!b) return;
+    const what = b.dataset.do;
+    if (what === 'fonts') return fonts(rerender);
+    if (what === 'stop') { editing = false; note = ''; return rerender(); }
+    b.disabled = true;
+    try {
+      if (what === 'start') { await startEditing(); note = ''; }
+      else {
+        await flush();
+        if (config.demo) await store.markPublished(); else await store.markPublished(await publish(store));
+        note = 'Zveřejněno. Na webu se to objeví během pár minut.';
+      }
+      await rerender();
+    } catch (err) {
+      if (err.status === 401) { access.forget(); location.hash = 'sprava'; return; }
+      editing = true;
+      note = err.status === 409 ? 'Web mezitím někdo změnil. Otevřete „Obrazy“ a zveřejněte odtud.' : err.message;
+      drawBar(rerender);
+    }
+  };
+}
