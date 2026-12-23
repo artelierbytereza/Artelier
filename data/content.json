@@ -10,6 +10,25 @@
   },
   "works": [
     {
+      "id": "nkuue8",
+      "title": "Přechod",
+      "description": "Skutečné krásy západu slunce, které nikdy nelze zachytit čočkou fotoaparátu zachycené na obraze.",
+      "year": "2026",
+      "status": "show",
+      "prices": [],
+      "image": "images/nr1frxzn8i83.jpg",
+      "thumb": "images/nr1frxzn8i83-m.jpg",
+      "w": 2000,
+      "h": 1389,
+      "palette": [
+        "#d18d6f",
+        "#7e697f",
+        "#ccccc6",
+        "#ddb08e",
+        "#b07770"
+      ]
+    },
+    {
       "id": "kytice",
       "title": "Slunce v listech",
       "description": "Malba oleandru, který není v hlavní roli.",
@@ -156,31 +175,6 @@
         "#bac3cd"
       ],
       "bg": "#c4cfda"
-    },
-    {
-      "id": "kocka",
-      "title": "Kočka v okně",
-      "description": "Sedí tam každé odpoledne a nikoho nepotřebuje.",
-      "year": "2026",
-      "status": "sold",
-      "prices": [
-        {
-          "label": "Tisk A4",
-          "price": "450"
-        }
-      ],
-      "image": "images/ukazka-kocka.jpg",
-      "thumb": "images/ukazka-kocka-m.jpg",
-      "w": 1400,
-      "h": 1100,
-      "palette": [
-        "#b6513b",
-        "#f5ba67",
-        "#f5e6ce",
-        "#261c2c",
-        "#90aa6f"
-      ],
-      "sample": true
     }
   ]
 }
