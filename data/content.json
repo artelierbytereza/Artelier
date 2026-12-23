@@ -1,0 +1,190 @@
+{
+  "site": {
+    "name": "Malby z iPadu",
+    "tagline": "Barevné obrázky z iPadu, které by radši visely u tebe doma.",
+    "about": "Maluju na iPadu, hlavně kytky, krajiny a okna, za kterými se ještě svítí.\nKaždý obraz vzniká tah po tahu, stejně jako na plátně. Jen si u toho neušpiním stůl.",
+    "portrait": "",
+    "instagram": "",
+    "email": "",
+    "howToBuy": "Vyber si obraz a velikost a klepni na Mám zájem.\nPošli mi připravenou zprávu.\nDomluvíme se na platbě převodem a na předání nebo poště."
+  },
+  "works": [
+    {
+      "id": "kytice",
+      "title": "Kytice na tmavém stole",
+      "description": "Květiny z trhu, malované jeden večer. Nejdřív vznikla tmavá stěna a květy až z ní.",
+      "year": "2026",
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Tisk A4",
+          "price": "450"
+        },
+        {
+          "label": "Tisk A3",
+          "price": "690"
+        }
+      ],
+      "image": "images/ukazka-kytice.jpg",
+      "thumb": "images/ukazka-kytice-m.jpg",
+      "w": 1200,
+      "h": 1500,
+      "palette": [
+        "#d68b5c",
+        "#1c4847",
+        "#e8dbce",
+        "#6e9856",
+        "#7a3031"
+      ],
+      "sample": true
+    },
+    {
+      "id": "jezero",
+      "title": "Jezero po západu",
+      "description": "Poslední světlo na hladině. Fialová je v ní víc, než si člověk pamatuje.",
+      "year": "2026",
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Tisk A4",
+          "price": "450"
+        },
+        {
+          "label": "Tisk A3",
+          "price": "690"
+        }
+      ],
+      "image": "images/ukazka-jezero.jpg",
+      "thumb": "images/ukazka-jezero-m.jpg",
+      "w": 1200,
+      "h": 1500,
+      "palette": [
+        "#4f528e",
+        "#cf9292",
+        "#17254f",
+        "#faefc4",
+        "#7268a6"
+      ],
+      "sample": true
+    },
+    {
+      "id": "citrony",
+      "title": "Citrony na modrém ubrusu",
+      "description": "Cvičení na dvě barvy, které se perou o pozornost.",
+      "year": "2026",
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Tisk 20 × 20 cm",
+          "price": "390"
+        },
+        {
+          "label": "Tisk 30 × 30 cm",
+          "price": "590"
+        }
+      ],
+      "image": "images/ukazka-citrony.jpg",
+      "thumb": "images/ukazka-citrony-m.jpg",
+      "w": 1300,
+      "h": 1300,
+      "palette": [
+        "#f4c92b",
+        "#e7b6a5",
+        "#2757ab",
+        "#ae984e",
+        "#3b794c"
+      ],
+      "sample": true
+    },
+    {
+      "id": "mesto",
+      "title": "Kdo ještě nespí",
+      "description": "Domy naproti kolem jedenácté večer.",
+      "year": "2026",
+      "status": "show",
+      "prices": [],
+      "image": "images/ukazka-mesto.jpg",
+      "thumb": "images/ukazka-mesto-m.jpg",
+      "w": 1100,
+      "h": 1500,
+      "palette": [
+        "#374b87",
+        "#f0984a",
+        "#0e163d",
+        "#a54e58",
+        "#f3e4b8"
+      ],
+      "sample": true
+    },
+    {
+      "id": "maky",
+      "title": "Makové pole",
+      "description": "Červen, vítr a stovky malých červených teček.",
+      "year": "2026",
+      "status": "show",
+      "prices": [],
+      "image": "images/ukazka-maky.jpg",
+      "thumb": "images/ukazka-maky-m.jpg",
+      "w": 1600,
+      "h": 1150,
+      "palette": [
+        "#94a84f",
+        "#cd4f32",
+        "#96c6db",
+        "#4f7236",
+        "#f1f4f1"
+      ],
+      "sample": true
+    },
+    {
+      "id": "more",
+      "title": "Příliv",
+      "description": "Vlny jsem malovala po pruzích, od obzoru k písku.",
+      "year": "2026",
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Tisk A3",
+          "price": "690"
+        }
+      ],
+      "image": "images/ukazka-more.jpg",
+      "thumb": "images/ukazka-more-m.jpg",
+      "w": 1200,
+      "h": 1600,
+      "palette": [
+        "#f4d0ae",
+        "#115767",
+        "#4b9197",
+        "#9cc6c2",
+        "#c89f6f"
+      ],
+      "sample": true
+    },
+    {
+      "id": "kocka",
+      "title": "Kočka v okně",
+      "description": "Sedí tam každé odpoledne a nikoho nepotřebuje.",
+      "year": "2026",
+      "status": "sold",
+      "prices": [
+        {
+          "label": "Tisk A4",
+          "price": "450"
+        }
+      ],
+      "image": "images/ukazka-kocka.jpg",
+      "thumb": "images/ukazka-kocka-m.jpg",
+      "w": 1400,
+      "h": 1100,
+      "palette": [
+        "#b6513b",
+        "#f5ba67",
+        "#f5e6ce",
+        "#261c2c",
+        "#90aa6f"
+      ],
+      "sample": true
+    }
+  ]
+}
