@@ -10,6 +10,8 @@ const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
 const label = (w) => (w.status === 'sale' ? priceFrom(w) || 'K prodeji' : w.status === 'sold' ? 'Prodáno' : '');
 const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', galleryTitle: 'Co jsem namalovala', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si obraz a napiš mi. Na zbytku se domluvíme.', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
 const t = (k) => esc((store.content.site[k] || '').trim() || NAV[k]);
+// Název „Arteliér“ se kreslí jako logo (css/logo.svg). Jiný název se píše běžným písmem.
+const word = (name) => (/^\s*arteli[eé]r\s*$/i.test(name || '') ? `<span class="logo" role="img" aria-label="${esc(name.trim())}"></span>` : esc(name));
 const money = (p) => (/^\d[\d\s]*$/.test(String(p).trim()) ? Number(String(p).replace(/\s/g, '')).toLocaleString('cs-CZ') + ' Kč' : String(p));
 function priceFrom(w) {
   const p = (w.prices || []).filter((x) => x.price);
@@ -20,16 +22,16 @@ const picture = (w, big, eager) => `<img src="${esc(store.img(big ? w.image : w.
 function header(current) {
   const s = store.content.site, sale = visible().some((w) => w.status === 'sale');
   const link = (h, k) => `<a href="#${h}"${current === h ? ' aria-current="page"' : ''} data-edit="${k}">${t(k)}</a>`;
-  return `<header class="top"><a class="brand" href="#galerie" data-edit="name">${esc(s.name)}</a>
+  return `<header class="top"><a class="brand" href="#galerie" data-edit="name">${word(s.name)}</a>
   <nav aria-label="Hlavní">${link('galerie', 'navGallery')}${sale ? link('k-prodeji', 'navSale') : ''}${link('o-mne', 'navAbout')}</nav></header>`;
 }
 function footer() {
   const s = store.content.site, ig = instagramName(s.instagram);
-  return `<footer><div><a class="brand" href="#galerie">${esc(s.name)}</a><p class="links">
+  return `<footer><div><a class="brand" href="#galerie">${word(s.name)}</a><p class="links">
   ${ig ? `<a href="https://www.instagram.com/${ig}/" rel="me noopener">Instagram</a>` : ''}
   ${isEmail(s.email) ? `<a href="mailto:${esc(s.email.trim())}">${esc(s.email.trim())}</a>` : ''}
   <a href="#galerie">${t('navGallery')}</a><a href="#o-mne">${t('navAbout')}</a><a href="#sprava" rel="nofollow">Správa webu</a></p>
-  <p class="small">© ${new Date().getFullYear()} ${esc(s.name)}</p></div></footer>`;
+  <p class="small">© ${new Date().getFullYear()} ${word(s.name)}</p></div></footer>`;
 }
 // Stejně velké čtverce se stejnými mezerami, popisek leží v obraze.
 function grid(works) {
@@ -53,9 +55,9 @@ function steps(s) {
 }
 function home() {
   const s = store.content.site, works = visible(), [first, ...rest] = works, intro = paragraphs(s.about);
-  if (!first) return `${header('galerie')}<main class="page"><h1>${esc(s.name)}</h1><p class="lead">${esc(s.tagline)}</p><p>První obrazy se tu brzy objeví.</p></main>${footer()}`;
+  if (!first) return `${header('galerie')}<main class="page"><h1>${word(s.name)}</h1><p class="lead">${esc(s.tagline)}</p><p>První obrazy se tu brzy objeví.</p></main>${footer()}`;
   const forSale = works.some((w) => w.status === 'sale');
-  return `${header('galerie')}<main><section class="hero" style="${isHex(s.heroBg) ? `--hero:${s.heroBg};` : ''}${isHex(s.heroBlob) ? `--blob:${s.heroBlob}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1 data-edit="name">${esc(s.name)}</h1><p class="lead" data-edit="tagline">${esc(s.tagline)}</p>
+  return `${header('galerie')}<main><section class="hero" style="${isHex(s.heroBg) ? `--hero:${s.heroBg};` : ''}${isHex(s.heroBlob) ? `--blob:${s.heroBlob}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1 data-edit="name">${word(s.name)}</h1><p class="lead" data-edit="tagline">${esc(s.tagline)}</p>
   <p class="actions">${forSale ? `<a class="btn" href="#k-prodeji" data-edit="btnSale">${t('btnSale')}</a>` : ''}<a class="btn quiet" href="#o-mne" data-edit="btnAbout">${t('btnAbout')}</a></p></div>
   <a class="lead-work" href="#obraz-${esc(first.id)}">${picture(first, true, true)}<span class="tag"><strong>${esc(titleOf(first))}</strong>${label(first) ? `<span>${esc(label(first))}</span>` : ''}</span></a></section>
   ${rest.length ? `<section class="page gallery"><h2 data-edit="galleryTitle">${t('galleryTitle')}</h2>${filters(works)}${grid(kind ? pick(works) : rest)}${sampleNote()}</section>` : ''}

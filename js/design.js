@@ -121,12 +121,33 @@ function decorate(rerender) {
     onReset: async () => { delete w.bg; save(); await flush(); await rerender(); },
   });
   document.querySelector('.info').prepend(box);
+  const swatches = document.querySelector('.swatches');
+  if (swatches) {
+    const pencil = make(`<button type="button" class="pencil" data-key="palette" aria-label="Upravit barvy obrazu" title="Upravit barvy obrazu">${PENCIL}</button>`);
+    pencil.onclick = () => editPalette(w, rerender);
+    swatches.append(pencil);
+  }
   document.querySelectorAll('.swatches i').forEach((chip, i) => {
     chip.parentElement.removeAttribute('role');
     chip.tabIndex = 0; chip.setAttribute('role', 'button'); chip.setAttribute('aria-label', `Upravit barvu palety ${i + 1}`);
     chip.onclick = () => openWheel(w.palette[i], { title: `Paleta, barva ${i + 1}`, onPick: (c) => { w.palette[i] = c; chip.style.background = c; save(); }, onClose: async () => { await flush(); drawBar(rerender); } });
     chip.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); } };
   });
+}
+
+// Všechny barvy obrazu vedle sebe, každá otevře barevné kolo.
+function editPalette(w, rerender) {
+  const d = dialog(`<strong>Barvy použité na obraze</strong><p>Klepněte na barvu, kterou chcete změnit.</p>
+    <div class="palette-edit">${w.palette.map((c, i) => `<input type="color" data-i="${i}" value="${isHex(c) ? c : '#999999'}" aria-label="Barva ${i + 1}">`).join('')}</div>
+    <div class="actions"><button type="button" class="btn" data-cancel>Hotovo</button></div>`);
+  d.oninput = (e) => {
+    const i = e.target.dataset.i;
+    if (i === undefined) return;
+    w.palette[+i] = e.target.value;
+    document.querySelectorAll('.swatches i')[+i].style.background = e.target.value;
+    save();
+  };
+  d.addEventListener('close', async () => { await flush(); drawBar(rerender); });
 }
 
 function dialog(html) {

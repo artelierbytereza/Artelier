@@ -153,3 +153,27 @@ dialog.edit-box input,dialog.edit-box textarea,dialog.edit-box select{width:100%
 .editing .top nav a{white-space:nowrap}
 .editing .top .pencil{width:28px;height:28px;margin:0 4px 0 0}
 .editing .top nav a{padding-inline:10px;gap:0}.editing .top nav{gap:4px}
+/* Kapátko */
+.wheel [data-drop]{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:6px 14px}
+dialog.dropper{border-radius:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0!important;border-radius:0!important;padding:12px;background:#181216;color:#fff;--ink:#fff;overflow:hidden}
+dialog.dropper[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+.drop-head{display:flex;align-items:center;gap:12px}
+.drop-head i{width:44px;height:44px;border-radius:50%;border:2px solid #fff;flex:none}
+.drop-head span{flex:1;font-weight:600}
+.drop-head .btn{background:#fff;color:#231a20}
+.drop-stage{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;min-height:0}
+.drop-image{max-width:100%;max-height:100%;cursor:crosshair;touch-action:none}
+.drop-list{display:flex;gap:8px;overflow-x:auto;padding:3px}
+.drop-list button{flex:none;width:60px;height:60px;padding:0;border:2px solid transparent;border-radius:10px;background:none;overflow:hidden;cursor:pointer}
+.drop-list button[aria-pressed=true]{border-color:#fff}
+.drop-list img{width:100%;height:100%;object-fit:cover;display:block}
+.drop-loupe{position:fixed;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 16px rgb(0 0 0/.5);pointer-events:none}
+.drop-loupe[hidden]{display:none}
+.swatches .pencil{margin-left:14px;align-self:center}
+.palette-edit{display:flex;flex-wrap:wrap;gap:10px}
+dialog.edit-box .palette-edit input{width:64px;height:56px;padding:4px;cursor:pointer}
+dialog.edit-box p{margin:0}
+/* Logo: písmena obkreslená z loga, barvu přebírají z okolního textu */
+.logo{display:inline-block;height:1.05em;aspect-ratio:803/188;background:currentColor;vertical-align:-.2em;-webkit-mask:url(logo.svg) center/contain no-repeat;mask:url(logo.svg) center/contain no-repeat}
+h1 .logo{display:block;width:min(100%,520px);height:auto;margin:0 0 .12em}
+.editing h1 .logo{display:inline-block;width:min(calc(100% - 44px),520px);vertical-align:middle}
