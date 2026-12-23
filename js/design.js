@@ -14,6 +14,9 @@ const PARTS = [
   ['bgGallery', 'Pozadí galerie', '.gallery', '#fff7ea'],
   ['bgHow', 'Pozadí nákupu', '.how', '#f9b4c6'],
   ['bgContact', 'Pozadí kontaktu', '.contact', '#fff7ea'],
+  ['ico_phone', 'Tvar u telefonu', '.ico-phone', '#f9b4c6', '.contact'],
+  ['ico_email', 'Tvar u e-mailu', '.ico-email', '#ffd95e', '.contact'],
+  ['ico_instagram', 'Tvar u Instagramu', '.ico-instagram', '#c9b8f0', '.contact'],
   ['bgHello', 'Pozadí představení', '.hello', '#fff7ea'],
   ['bgPage', 'Pozadí stránky', '.sale, .about', '#fff7ea'],
   ['bgFooter', 'Patička', 'footer', '#a8d3ee'],
@@ -58,6 +61,7 @@ export function paint() {
     const value = isHex(site[key]) ? site[key] : '';
     for (const el of document.querySelectorAll(where)) {
       if (key.startsWith('logo')) { el.style.color = value; continue; }
+      if (key.startsWith('ico_')) { el.style.background = value; continue; }
       if (key === 'heroBg' || key === 'heroBlob') {
         const name = key === 'heroBg' ? '--hero' : '--blob';
         if (value) el.style.setProperty(name, value); else el.style.removeProperty(name);

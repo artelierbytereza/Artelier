@@ -242,3 +242,13 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .photo-tools label{display:flex;align-items:center;gap:10px;min-height:32px;cursor:pointer}
 .photo-tools input[type=range]{flex:1;min-width:0}
 .photo-tools input[type=checkbox]{width:20px;height:20px;flex:none}
+/* Kontakt po řádcích: barevná tečka nepravidelného tvaru a označení */
+.contact-list{display:grid;gap:18px;width:100%;margin-top:14px}
+.contact-list .contact-row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px 14px;align-items:center}
+.contact-list .only-edit{display:none}.editing .contact-list .only-edit{display:grid}
+.contact-row .ico{width:22px;height:22px}
+.contact-list .contact-row span{min-width:0;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.contact-row>div{grid-column:2;min-width:0}
+.contact-row p{margin:0}.contact-row .value{font-size:21px;font-weight:600}
+.ico-email{background:#ffd95e}.ico-phone{background:#f9b4c6}.ico-instagram{background:#c9b8f0}
+@media(min-width:700px){.contact-list .contact-row{grid-template-columns:22px 160px minmax(0,1fr)}.contact-row>div{grid-column:3}}

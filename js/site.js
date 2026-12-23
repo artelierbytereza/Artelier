@@ -77,13 +77,19 @@ function category(k, forSale) {
   ${list.length ? grid(list) : '<p class="lead">Už brzy. Zatím tu nic není.</p>'}${sampleNote()}</main>${footer()}`;
 }
 // Kontakt: návštěvník vidí jen vyplněné údaje, v úpravách jsou vidět i prázdná místa.
+// Kontakt po řádcích: barevná tečka nepravidelného tvaru, označení a údaj.
+const SHAPES = { email: 'b0', phone: 'b1', instagram: 'b2' };
 function contact(s) {
   const ig = instagramName(s.instagram), mail = isEmail(s.email) ? esc(s.email.trim()) : '', tel = (s.phone || '').trim();
-  const row = (key, label, value, html) => `<p class="contact-row${value ? '' : ' only-edit'}" data-edit="${key}"><span>${label}</span>${value ? html : 'zatím nevyplněno'}</p>`;
-  return `<section class="page contact"><h2 data-edit="contactTitle">${t('contactTitle')}</h2><p class="lead" data-edit="contactText">${t('contactText')}</p>
-  ${row('phone', 'Telefon', tel, `<a href="tel:${esc(tel.replace(/[^+\d]/g, ''))}">${esc(tel)}</a>`)}
+  const shape = (key) => {
+    const c = s[`ico_${key}`];
+    return `<i class="ico ico-${key} ${SHAPES[key]}"${isHex(c) ? ` style="background:${c}"` : ''} aria-hidden="true"></i>`;
+  };
+  const row = (key, label, value, html) => `<div class="contact-row${value ? '' : ' only-edit'}">${shape(key)}<span>${label}</span><div><p class="value" data-edit="${key}">${value ? html : 'zatím nevyplněno'}</p></div></div>`;
+  return `<section class="page contact"><h2 data-edit="contactTitle">${t('contactTitle')}</h2><p class="lead" data-edit="contactText">${t('contactText')}</p><div class="contact-list">
   ${row('email', 'E-mail', mail, `<a href="mailto:${mail}">${mail}</a>`)}
-  ${row('instagram', 'Instagram', ig, `<a href="https://www.instagram.com/${ig}/" rel="me noopener">@${ig}</a>`)}</section>`;
+  ${row('phone', 'Telefon', tel, `<a href="tel:${esc(tel.replace(/[^+\d]/g, ''))}">${esc(tel)}</a>`)}
+  ${row('instagram', 'Instagram', ig, `<a href="https://www.instagram.com/${ig}/" rel="me noopener">@${ig}</a>`)}</div></section>`;
 }
 function steps(s) {
   const list = paragraphs(s.howToBuy);
