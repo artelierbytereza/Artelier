@@ -3,7 +3,7 @@ import { config } from './config.js';
 import { access } from './github.js';
 import { designer, paint, allowed, startEditing } from './design.js';
 import './wheel.js';
-import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT } from './util.js';
+import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, variantsOf } from './util.js';
 
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
@@ -23,14 +23,14 @@ function header(current) {
   const s = store.content.site;
   const link = (h, k) => `<a href="#${h}"${current === h ? ' aria-current="page"' : ''} data-edit="${k}">${t(k)}</a>`;
   return `<header class="top"><a class="brand" href="#galerie" data-edit="name">${word(s.name)}</a>
-  <nav aria-label="Hlavní">${link('vsechno', 'navGallery')}${link('k-prodeji', 'navSale')}${link('kontakt', 'navContact')}${link('o-mne', 'navAbout')}</nav></header>`;
+  <nav aria-label="Hlavní">${link('vsechno', 'navGallery')}${link('k-prodeji', 'navSale')}${link('o-mne', 'navAbout')}${link('kontakt', 'navContact')}</nav></header>`;
 }
 function footer() {
   const s = store.content.site, ig = instagramName(s.instagram);
   return `<footer><div><a class="brand" href="#galerie">${word(s.name)}</a><p class="links">
   ${ig ? `<a href="https://www.instagram.com/${ig}/" rel="me noopener">Instagram</a>` : ''}
   ${isEmail(s.email) ? `<a href="mailto:${esc(s.email.trim())}">${esc(s.email.trim())}</a>` : ''}
-  <a href="#vsechno">${t('navGallery')}</a><a href="#k-prodeji">${t('navSale')}</a><a href="#kontakt">${t('navContact')}</a><a href="#o-mne">${t('navAbout')}</a><a href="#sprava" rel="nofollow">Správa webu</a></p>
+  <a href="#vsechno">${t('navGallery')}</a><a href="#k-prodeji">${t('navSale')}</a><a href="#o-mne">${t('navAbout')}</a><a href="#kontakt">${t('navContact')}</a><a href="#sprava" rel="nofollow">Správa webu</a></p>
   <p class="small">© ${new Date().getFullYear()} ${word(s.name)}</p></div></footer>`;
 }
 // Stejně velké čtverce se stejnými mezerami, popisek leží v obraze.
@@ -83,8 +83,8 @@ function home() {
   <a class="lead-work" href="#obraz-${esc(first.id)}">${picture(first, true, true)}<span class="tag"><strong>${esc(titleOf(first))}</strong>${label(first) ? `<span>${esc(label(first))}</span>` : ''}</span></a></section>
   <section class="page gallery"><h2 data-edit="galleryTitle">${t('galleryTitle')}</h2>${cards(works)}${sampleNote()}</section>
   ${forSale ? steps(s) : ''}
-  ${contact(s)}
-  ${intro.length ? `<section class="page hello">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}" loading="lazy"></span>` : ''}<div><h2 data-edit="helloTitle">${t('helloTitle')}</h2><p class="lead" data-edit="about">${esc(intro[0])}</p><p><a class="btn quiet" href="#o-mne" data-edit="helloBtn">${t('helloBtn')}</a></p></div></section>` : ''}</main>${footer()}`;
+  ${intro.length ? `<section class="page hello">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}" loading="lazy"></span>` : ''}<div><h2 data-edit="helloTitle">${t('helloTitle')}</h2><p class="lead" data-edit="about">${esc(intro[0])}</p><p><a class="btn quiet" href="#o-mne" data-edit="helloBtn">${t('helloBtn')}</a></p></div></section>` : ''}
+  ${contact(s)}</main>${footer()}`;
 }
 // Galerie: všechny obrázky pohromadě, jen se v nich roluje.
 function gallery() {
@@ -115,6 +115,7 @@ function detail(id) {
   ${w.palette?.length ? `<div class="swatches" role="img" aria-label="Paleta barev obrazu">${w.palette.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</div>` : ''}
   ${w.status === 'sold' ? '<p class="sold">Prodáno</p>' : ''}
   ${w.status === 'sale' ? `<form id="zajem">${prices.length ? `<fieldset><legend>Vyber velikost</legend>${prices.map((p, k) => `<label><input type="radio" name="size" value="${k}" ${k ? '' : 'checked'}><span>${esc(p.label || 'Obraz')}</span><b>${p.price ? esc(money(p.price)) : 'cena dohodou'}</b></label>`).join('')}</fieldset>` : ''}
+  ${variantsOf(w).length ? `<fieldset class="variants"><legend>Vyber provedení</legend>${variantsOf(w).map((v, k) => `<label><input type="radio" name="variant" value="${k}" ${k ? '' : 'checked'}>${v.image ? `<img src="${esc(store.img(v.image))}" alt="" data-full="${esc(store.img(v.image))}">` : ''}<span>${esc(v.label || 'Provedení ' + (k + 1))}</span></label>`).join('')}</fieldset>` : ''}
   <button class="btn">Mám zájem</button></form>` : ''}
   <nav class="pager" aria-label="Další obrazy">${go(i - 1, 'prev')}${go(i + 1, 'next')}</nav>${w.sample ? '<p class="note">Ukázkový obraz a ceny.</p>' : ''}</div></main></div>
   ${footer()}<dialog id="zprava" aria-labelledby="zprava-t"></dialog>`;
@@ -122,7 +123,9 @@ function detail(id) {
 function inquiry(w) {
   const s = store.content.site, ig = instagramName(s.instagram), mail = isEmail(s.email) ? s.email.trim() : '';
   const prices = (w.prices || []).filter((p) => p.label || p.price), p = prices[+(new FormData(document.getElementById('zajem')).get('size') ?? 0)];
-  const text = `Ahoj, mám zájem o „${titleOf(w)}“${p ? ` (${[p.label, p.price && money(p.price)].filter(Boolean).join(', ')})` : ''}. Je ještě k mání?`;
+  const v = variantsOf(w)[+(new FormData(document.getElementById('zajem')).get('variant') ?? 0)];
+  const chosen = [p?.label, v?.label, p?.price && money(p.price)].filter(Boolean).join(', ');
+  const text = `Ahoj, mám zájem o „${titleOf(w)}“${chosen ? ` (${chosen})` : ''}. Je ještě k mání?`;
   const d = document.getElementById('zprava');
   d.innerHTML = `<h2 id="zprava-t">Napiš mi</h2><p>${ig ? 'Zkopíruj si zprávu a vlož ji do chatu na Instagramu.' : 'Zprávu si před odesláním klidně uprav.'}</p>
   <label for="zprava-text" class="sr">Zpráva</label><textarea id="zprava-text" rows="4">${esc(text)}</textarea>
@@ -172,6 +175,13 @@ export async function render() {
     document.title = work ? `${titleOf(work)} – ${store.content.site.name}` : store.content.site.name;
     const form = document.getElementById('zajem');
     if (form) form.onsubmit = (e) => { e.preventDefault(); inquiry(work); };
+    // Po výběru provedení se jeho fotka ukáže velká.
+    if (form) form.onchange = (e) => {
+      if (e.target.name !== 'variant') return;
+      const big = document.querySelector('.detail figure img');
+      big.dataset.own ??= big.getAttribute('src');
+      big.src = e.target.parentElement.querySelector('img')?.dataset.full || big.dataset.own;
+    };
     paint();
   }
   designer(render);

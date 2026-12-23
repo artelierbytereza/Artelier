@@ -57,3 +57,7 @@ export const kindOf = (w) => ((c) => (!c || c === 'Obrazy' ? 'Printy' : c))((w.c
 export const BASE_KINDS = ['Printy', 'Kalendáře'];
 export const CAT_TEXT = { Printy: 'Tisky mých obrázků k tobě domů', 'Kalendáře': 'Celý rok s mými obrázky' };
 export const kindsOf = (works) => [...new Set(works.map(kindOf))];
+
+/* Provedení kalendáře. Dokud si ho majitelka neupraví, nabízejí se tyhle dvě vazby s ukázkovou fotkou. */
+const BINDINGS = [{ label: 'Kroužková vazba', image: 'css/vazba-krouzky.jpg' }, { label: 'Kancelářské spony a provázek', image: 'css/vazba-spony.jpg' }];
+export const variantsOf = (w) => w.variants ?? (kindOf(w) === 'Kalendáře' ? BINDINGS : []);

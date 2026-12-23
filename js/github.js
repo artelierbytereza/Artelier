@@ -46,7 +46,7 @@ export async function fetchContent(cred) {
   const f = await api(`/contents/${CONTENT_PATH}?ref=${encodeURIComponent(config.branch)}`, null, 'GET', cred);
   return { content: decode(f.content), sha: f.sha };
 }
-export const usedFiles = (c) => new Set([c.site.portrait, ...Object.values(c.site.cats || {}).map((x) => x.image), ...(c.site.photos || []), ...c.works.flatMap((w) => [w.image, w.thumb])].filter(Boolean));
+export const usedFiles = (c) => new Set([c.site.portrait, ...Object.values(c.site.cats || {}).map((x) => x.image), ...(c.site.photos || []), ...c.works.flatMap((w) => [w.image, w.thumb, ...(w.variants || []).map((v) => v.image)])].filter((p) => p && !p.startsWith('css/')));
 
 export async function publish(store, { force = false, onStep = () => {} } = {}) {
   onStep('Kontroluji web…');

@@ -3,7 +3,7 @@ import { store } from './store.js';
 import { config } from './config.js';
 import { access, ApiError, fetchContent, guessRepo, publish } from './github.js';
 import { prepareImage } from './images.js';
-import { esc, instagramName, isEmail, newId, titleOf, wall, applyFonts, backdrop, isHex, FONTS, kindOf, kindsOf } from './util.js';
+import { esc, instagramName, isEmail, newId, titleOf, wall, applyFonts, backdrop, isHex, FONTS, kindOf, kindsOf, variantsOf } from './util.js';
 
 const STATUS = { show: 'Jen na ukázku', sale: 'K prodeji', sold: 'Prodáno' };
 let root, route, synced = false, timer, message = '', messageBad = false;
@@ -111,6 +111,7 @@ function edit(w) {
   ${w.palette?.length ? `<fieldset class="walls"><legend>Paleta zobrazená u obrazu</legend><div>${w.palette.map((c, i) => `<input type="color" data-sw="${i}" value="${isHex(c) ? c : '#999999'}" aria-label="Barva palety ${i + 1}">`).join('')}</div></fieldset>` : ''}
   <fieldset><legend>Stav</legend>${Object.entries(STATUS).map(([k, t]) => `<label><input type="radio" name="status" value="${k}" ${(w.status || 'show') === k ? 'checked' : ''}>${t}</label>`).join('')}</fieldset>
   ${w.status === 'sale' ? `<section class="prices"><h2>Velikosti a ceny</h2>${(w.prices || []).map((p, i) => `<div class="price"><input aria-label="Velikost ${i + 1}" data-p="label" data-i="${i}" value="${esc(p.label)}" placeholder="Tisk A4"><input aria-label="Cena ${i + 1} v Kč" data-p="price" data-i="${i}" value="${esc(p.price)}" placeholder="Cena v Kč" inputmode="numeric"><button class="plain" data-act="price-del" data-i="${i}" aria-label="Odebrat velikost ${i + 1}">Odebrat</button></div>`).join('')}<button class="btn quiet" data-act="price-add">Přidat velikost</button></section>` : ''}
+  ${w.status === 'sale' && (kindOf(w) === 'Kalendáře' || w.variants?.length) ? `<section class="prices"><h2>Provedení</h2><p>Zákazník si vybere jedno. Fotka ukazuje, jak vypadá.</p>${variantsOf(w).map((v, i) => `<div class="variant">${v.image ? `<img class="mini" src="${esc(store.img(v.image))}" alt="">` : ''}<input aria-label="Název provedení ${i + 1}" data-v="${i}" value="${esc(v.label)}" placeholder="Kroužková vazba"><label class="btn quiet add">${v.image ? 'Vyměnit fotku' : 'Přidat fotku'}<input type="file" accept="image/*" data-variant="${i}"></label><button type="button" class="plain" data-act="variant-del" data-i="${i}">Odebrat</button></div>`).join('')}<button type="button" class="btn quiet" data-act="variant-add">Přidat provedení</button></section>` : ''}
   <label class="check"><input type="checkbox" data-hidden ${w.hidden ? 'checked' : ''}>Skrýt na webu</label>
   <div class="actions"><a class="btn" href="#sprava">Hotovo</a><label class="btn quiet add">Vyměnit obrázek<input type="file" accept="image/*" data-replace></label><button class="plain danger" data-act="delete">Smazat obraz</button></div></div></div>`);
 }
@@ -136,6 +137,8 @@ function texts() {
 }
 
 const current = () => store.content.works.find((w) => route === 'sprava-obraz-' + w.id);
+// Před první úpravou si obraz uloží vlastní kopii nabízených vazeb.
+const ownVariants = (w) => (w.variants ||= structuredClone(variantsOf(w)));
 const nameFrom = (file) => {
   const n = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
   return /^(img|image|dsc|photo|untitled|bez názvu|screenshot|snímek)|^[\d\s]+$|^[0-9a-f ]{20,}$/i.test(n) ? '' : n;
@@ -195,6 +198,8 @@ const actions = {
   down: (b) => actions.move(b, 1),
   wall(b) { const w = current(); w.bg = wall(w.palette[+b.dataset.i]); changed({ redraw: true }); root.querySelector(`[data-act=wall][data-i="${b.dataset.i}"]`)?.focus(); },
   'wall-auto'() { delete current().bg; changed({ redraw: true }); root.querySelector('[data-bg]')?.focus(); },
+  'variant-add'() { ownVariants(current()).push({ label: '', image: '' }); changed({ redraw: true }); [...root.querySelectorAll('[data-v]')].pop()?.focus(); },
+  'variant-del'(b) { ownVariants(current()).splice(+b.dataset.i, 1); changed({ redraw: true }); },
   'price-add'() { const w = current(); (w.prices ||= []).push({ label: '', price: '' }); changed({ redraw: true }); [...root.querySelectorAll('[data-p=label]')].pop()?.focus(); },
   'price-del'(b) { current().prices.splice(+b.dataset.i, 1); changed({ redraw: true }); },
   delete(b) {
@@ -224,6 +229,7 @@ document.addEventListener('input', (e) => {
   const { f, p, i } = e.target.dataset;
   if (f) { (current() || store.content.site)[f] = e.target.value; changed(); }
   if (p) { current().prices[+i][p] = e.target.value; changed(); }
+  if (e.target.dataset.v !== undefined) { ownVariants(current())[+e.target.dataset.v].label = e.target.value; changed(); }
   const { sw, font } = e.target.dataset;
   if ('bg' in e.target.dataset) {
     current().bg = e.target.value;
@@ -254,6 +260,12 @@ async function upload(t) {
   for (const [i, file] of files.entries()) {
     tell(files.length > 1 ? `Připravuji obraz ${i + 1} z ${files.length}…` : 'Připravuji obrázek…');
     try {
+      if ('variant' in kind) {
+        const small = await prepareImage(file), path = `photos/${newId()}${newId()}.jpg`;
+        await store.addFile(path, small.thumb);
+        ownVariants(target)[+kind.variant].image = path;
+        continue;
+      }
       const img = await storeImage(file);
       if ('add' in kind) added.push({ id: newId(), title: nameFrom(file), description: '', year: String(new Date().getFullYear()), status: 'show', prices: [], ...img });
       else if ('replace' in kind) { Object.assign(target, img); delete target.sample; }

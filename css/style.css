@@ -227,3 +227,11 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .gallery>.cats,.sale>.cats{margin-inline:calc(16px - var(--gutter));grid-template-columns:minmax(0,1fr);gap:16px}
 .cat{aspect-ratio:1}
 @media(min-width:700px){.gallery>.cats,.sale>.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.cat-text{left:40px;bottom:36px;right:130px}.cat h3{font-size:clamp(32px,4vw,56px)}.cat p{font-size:18px}.cat .go{right:32px;bottom:40px;width:68px;height:68px;font-size:28px}}
+/* Volba provedení kalendáře */
+.detail fieldset.variants{margin-top:12px}
+.detail fieldset.variants label{display:flex;align-items:center;gap:12px}
+.variants img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+/* Karty jako obdélníky, které se i s nadpisem vejdou na obrazovku */
+.cats>.cat{aspect-ratio:auto;height:clamp(200px,calc(50vh - 110px),360px)}
+.cat>img{object-position:50% 40%}
+@media(min-width:700px){.cats>.cat{height:clamp(300px,calc(100vh - 240px),480px)}.cat h3{font-size:clamp(28px,3vw,40px)}.cat p{font-size:16px}}
