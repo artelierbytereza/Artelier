@@ -86,7 +86,8 @@
         "#e39d84",
         "#af8892"
       ],
-      "colors": {}
+      "colors": {},
+      "bg": "#f4b9c2"
     },
     {
       "id": "jezero",
