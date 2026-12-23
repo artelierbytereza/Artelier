@@ -127,8 +127,17 @@
       "title": "Růžový soumrak",
       "description": "Přechod mezi dnem a nocí. Hory se uzavírají do stínu zatímco nebe ještě drží teplý odlesk.",
       "year": "2026",
-      "status": "show",
-      "prices": [],
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Tisk A4",
+          "price": "200"
+        },
+        {
+          "label": "Tisk A3",
+          "price": "300"
+        }
+      ],
       "image": "images/5pk0fpmjqep6.jpg",
       "thumb": "images/5pk0fpmjqep6-m.jpg",
       "w": 2000,
