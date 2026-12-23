@@ -16,13 +16,7 @@ const PARTS = [
   ['bgHello', 'Pozadí představení', '.hello', '#fff7ea'],
   ['bgPage', 'Pozadí stránky', '.sale, .about', '#fff7ea'],
   ['bgFooter', 'Patička', 'footer', '#a8d3ee'],
-  // Barva nápisu (loga): poslední údaj říká, do které části patří tlačítko.
-  ['logoTop', 'Barva loga', '.top .brand', '', '.top'],
-  ['logoHero', 'Barva velkého loga', '.intro h1', '', '.hero'],
-  ['logoFooter', 'Barva loga v patičce', 'footer .brand, footer .small .logo', '', 'footer'],
 ];
-// Výchozí barva nápisu se liší podle pozadí, proto ji čteme přímo ze stránky.
-const shown = (el) => '#' + getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
 const TEXT = {
   name: 'Název webu', tagline: 'Věta pod nadpisem', btnSale: 'Text tlačítka', btnAbout: 'Text tlačítka',
   navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', galleryTitle: 'Nadpis galerie',
@@ -38,7 +32,6 @@ export function paint() {
   for (const [key, , where] of PARTS) {
     const value = isHex(site[key]) ? site[key] : '';
     for (const el of document.querySelectorAll(where)) {
-      if (key.startsWith('logo')) { el.style.color = value; continue; }
       if (key === 'heroBg' || key === 'heroBlob') {
         const name = key === 'heroBg' ? '--hero' : '--blob';
         if (value) el.style.setProperty(name, value); else el.style.removeProperty(name);
@@ -103,12 +96,10 @@ function decorate(rerender) {
   }
   // Barvy: tlačítko v rohu každé části.
   const tools = new Map();
-  for (const [key, label, where, usual, section = where] of PARTS) {
+  for (const [key, label, where, fallback] of PARTS) {
     const el = document.querySelector(where);
     if (!el) continue;
-    const fallback = usual || shown(el);
-    const area = document.querySelector(section);
-    const host = section === '.hero' ? area.querySelector('.intro') : area;
+    const host = where === '.hero' ? el.querySelector('.intro') : el;
     if (!tools.has(host)) { const box = make('<div class="tools"></div>'); host.append(box); tools.set(host, box); }
     const b = make(`<button type="button" class="tool" data-part="${key}">${PENCIL}<i style="background:${isHex(site[key]) ? site[key] : fallback}"></i>${label}</button>`);
     b.onclick = () => openWheel(isHex(site[key]) ? site[key] : fallback, {
