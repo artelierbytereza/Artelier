@@ -96,23 +96,22 @@
     },
     {
       "id": "mesto",
-      "title": "Kdo ještě nespí",
-      "description": "Domy naproti kolem jedenácté večer.",
+      "title": "Růžový soumrak",
+      "description": "Přechod mezi dnem a nocí. Hory se uzavírají do stínu zatímco nebe ještě drží teplý odlesk.",
       "year": "2026",
       "status": "show",
       "prices": [],
-      "image": "images/ukazka-mesto.jpg",
-      "thumb": "images/ukazka-mesto-m.jpg",
-      "w": 1100,
-      "h": 1500,
+      "image": "images/5pk0fpmjqep6.jpg",
+      "thumb": "images/5pk0fpmjqep6-m.jpg",
+      "w": 2000,
+      "h": 1390,
       "palette": [
-        "#374b87",
-        "#f0984a",
-        "#0e163d",
-        "#a54e58",
-        "#f3e4b8"
-      ],
-      "sample": true
+        "#d46d68",
+        "#331d29",
+        "#b05757",
+        "#020101",
+        "#68353c"
+      ]
     },
     {
       "id": "maky",
