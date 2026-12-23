@@ -191,22 +191,6 @@ h1 .logo{display:block;width:min(80%,340px);height:auto;margin:0 0 .12em}
 .portrait-slot>.blob{width:100%}
 .photos .remove{position:absolute;top:8px;right:8px}
 /* Karty Printy a Kalendáře */
-.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:24px;list-style:none;margin:0;padding:0}
-.cat{isolation:isolate;position:relative;aspect-ratio:7/10;border-radius:28px;overflow:hidden;background:var(--plum);color:#fff;--ink:#fff;transition:transform .25s}
-.cat>img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover}
-.cat::after{content:"";position:absolute;z-index:-1;inset:40% 0 0;background:linear-gradient(transparent,rgb(20 12 14/.8))}
-.cat-text{position:absolute;left:24px;right:100px;bottom:24px}
-.cat h3{margin:0;font-size:28px;line-height:1.15;font-family:var(--display);color:#fff}
-.cat p{margin:6px 0 0;font-size:15px;line-height:1.4;color:#fff}
-.cat .go{position:absolute;right:20px;bottom:28px;z-index:1;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#fff7ea;color:#231a20;font-size:22px}
-.cat .cover{position:absolute;inset:0;z-index:2;border-radius:inherit}
-.cat .cover:focus-visible{outline:4px solid #fff;outline-offset:-8px}
-@media(hover:hover){.cat:hover{transform:scale(1.02)}}
-@media(prefers-reduced-motion:reduce){.cat:hover{transform:none}}
-.cat .pencil{position:relative;z-index:3}
-.cat-tools{position:absolute;top:12px;right:12px;z-index:3;display:flex;gap:6px}
-.cat-tools label{position:relative}
-.cat-tools input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 nav.filters a{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border:1.5px solid var(--ink);border-radius:99px;font-weight:600;text-decoration:none}
 nav.filters a[aria-current]{background:var(--ink);color:#fff}
 .dark nav.filters a[aria-current]{background:#fff;color:#231a20}
@@ -223,18 +207,10 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .top nav a{white-space:nowrap}
 @media(max-width:420px){.top nav{width:100%;justify-content:space-between;gap:0}.top nav a{padding-inline:8px;font-size:15px}}
 /* Karty jako velké čtverce přes celou šířku obrazovky */
-.page:has(>.cats){max-width:none}
-.gallery>.cats,.sale>.cats{margin-inline:calc(16px - var(--gutter));grid-template-columns:minmax(0,1fr);gap:16px}
-.cat{aspect-ratio:1}
-@media(min-width:700px){.gallery>.cats,.sale>.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.cat-text{left:40px;bottom:36px;right:130px}.cat h3{font-size:clamp(32px,4vw,56px)}.cat p{font-size:18px}.cat .go{right:32px;bottom:40px;width:68px;height:68px;font-size:28px}}
 /* Volba provedení kalendáře */
 .detail fieldset.variants{margin-top:12px}
 .detail fieldset.variants label{display:flex;align-items:center;gap:12px}
 .variants img{width:64px;height:64px;object-fit:cover;border-radius:8px}
-/* Karty jako obdélníky, které se i s nadpisem vejdou na obrazovku */
-.cats>.cat{aspect-ratio:auto;height:clamp(200px,calc(50vh - 110px),360px)}
-.cat>img{object-position:50% 40%}
-@media(min-width:700px){.cats>.cat{height:clamp(300px,calc(100vh - 240px),480px)}.cat h3{font-size:clamp(28px,3vw,40px)}.cat p{font-size:16px}}
 .grid>.slot{aspect-ratio:1;height:auto}
 .grid{align-items:start}
 .total{margin:0;font-size:22px;font-weight:600;min-height:1.4em}
@@ -252,3 +228,27 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .contact-row p{margin:0}.contact-row .value{font-size:21px;font-weight:600}
 .ico-email{background:#ffd95e}.ico-phone{background:#f9b4c6}.ico-instagram{background:#c9b8f0}
 @media(min-width:700px){.contact-list .contact-row{grid-template-columns:22px 160px minmax(0,1fr)}.contact-row>div{grid-column:3}}
+/* Printy a Kalendáře: barevný panel vlevo, vpravo dvě fotky v nepravidelných tvarech */
+.page:has(>.show){max-width:none}
+.show{display:grid;margin-inline:calc(-1 * var(--gutter));width:calc(100% + 2 * var(--gutter))}
+.show-panel{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;justify-items:start;gap:14px;padding:36px var(--gutter) 56px;background:#ffc56e;color:#231a20;--ink:#231a20}
+.show-panel.filled{background:var(--fill)}.show-panel.dark{color:#fff;--ink:#fff}
+.show-panel::after{content:"";position:absolute;z-index:-1;right:-70px;bottom:-110px;width:260px;height:210px;background:#ffe373;border-radius:56% 44% 38% 62%/62% 58% 42% 38%}
+.show-panel.filled::after{background:rgb(255 255 255/.28)}
+.show-panel h1,.show-panel h2,.show-panel p{margin:0}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px;align-content:center;list-style:none;margin:0;padding:28px var(--gutter)}
+.cat{position:relative;display:grid;gap:12px;align-content:start;justify-items:center;text-align:center;transition:transform .25s}
+.cat-photo{width:100%;max-width:440px;aspect-ratio:4/5;overflow:hidden;background:var(--plum);-webkit-mask:url(tvar-a.svg) center/100% 100% no-repeat;mask:url(tvar-a.svg) center/100% 100% no-repeat}
+.cat:nth-child(even) .cat-photo{-webkit-mask-image:url(tvar-b.svg);mask-image:url(tvar-b.svg)}
+.cat-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.cat h3{margin:0;font-family:var(--display);font-size:clamp(20px,2.4vw,30px);line-height:1.2}
+.cat p{margin:4px 0 0;font-size:15px;line-height:1.4;opacity:.75}
+.cat .cover{position:absolute;inset:0;z-index:2}
+.cat .cover:focus-visible{outline:4px solid var(--ink);outline-offset:4px;border-radius:24px}
+@media(hover:hover){.cat:hover{transform:scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.cat:hover{transform:none}}
+.cat .pencil{position:relative;z-index:3}
+.cat-tools{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px}
+.cat-tools label{position:relative}
+.cat-tools input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+@media(min-width:860px){.show{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.show-panel{padding:48px clamp(24px,4vw,64px);min-height:min(600px,calc(100vh - 120px))}.cats{gap:24px;padding:28px clamp(16px,3vw,48px)}.cat-photo{width:min(100%,calc((100vh - 260px) * .8),440px);min-width:200px}}

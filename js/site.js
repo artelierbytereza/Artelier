@@ -8,7 +8,7 @@ import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, bac
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
 const label = (w) => (w.status === 'sale' ? priceFrom(w) || 'K prodeji' : w.status === 'sold' ? 'Prodáno' : '');
-const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', galleryTitle: 'Moje tvorba', navContact: 'Kontakt', contactTitle: 'Kontakt', contactText: 'Napiš nebo zavolej, ráda odpovím.', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si, co chceš: printy, nebo kalendáře.', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
+const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', galleryTitle: 'Moje tvorba', galleryText: 'Vyber si, co chceš vidět: printy, nebo kalendáře.', navContact: 'Kontakt', contactTitle: 'Kontakt', contactText: 'Napiš nebo zavolej, ráda odpovím.', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si, co chceš: printy, nebo kalendáře.', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
 const t = (k) => esc((store.content.site[k] || '').trim() || NAV[k]);
 // Název „Arteliér“ se kreslí jako logo (css/logo.svg). Jiný název se píše běžným písmem.
 const word = (name) => (/^\s*arteli[eé]r\s*$/i.test(name || '') ? `<span class="logo" role="img" aria-label="${esc(name.trim())}"></span>` : esc(name));
@@ -56,15 +56,17 @@ function grid(works) {
 const sampleNote = () => (store.content.works.some((w) => w.sample && !w.hidden) ? '<p class="note">Obrazy, texty a ceny jsou zatím ukázkové.</p>' : '');
 
 const kindHref = (k, base = 'tvorba') => `#${base}-${encodeURIComponent(k)}`;
-// Velké karty s fotkou: z nich se vybírá, co si prohlížet.
+// Barevný panel s textem vlevo a vpravo fotky složek v nepravidelných tvarech.
+const showcase = (title, lead, cardList) => `<div class="show"><div class="show-panel">${title}${lead}</div>${cardList}</div>`;
+// Fotky složek: z nich se vybírá, co si prohlížet.
 function cards(works, base) {
   const cats = store.content.site.cats || {};
   const card = (k) => {
     const c = cats[k] || {}, first = works.find((w) => kindOf(w) === k), src = c.image || first?.image;
     const title = (c.title || '').trim() || k, text = (c.text || '').trim() || CAT_TEXT[k] || '';
-    return `<li class="cat" data-cat="${esc(k)}">${src ? `<img src="${esc(store.img(src))}" alt="" loading="lazy">` : ''}
+    return `<li class="cat" data-cat="${esc(k)}"><div class="cat-photo">${src ? `<img src="${esc(store.img(src))}" alt="" loading="lazy">` : ''}</div>
     <div class="cat-text"><h3 data-edit="cat|title|${esc(k)}">${esc(title)}</h3><p data-edit="cat|text|${esc(k)}">${esc(text)}</p></div>
-    <span class="go" aria-hidden="true">→</span><a class="cover" href="${kindHref(k, base)}" aria-label="${esc(title)}"></a></li>`;
+    <a class="cover" href="${kindHref(k, base)}" aria-label="${esc(title)}"></a></li>`;
   };
   return `<ul class="cats">${[...new Set([...BASE_KINDS, ...kindsOf(works)])].map(card).join('')}</ul>`;
 }
@@ -102,7 +104,7 @@ function home() {
   return `${header('galerie')}<main><section class="hero" style="${isHex(s.heroBg) ? `--hero:${s.heroBg};` : ''}${isHex(s.heroBlob) ? `--blob:${s.heroBlob}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1 data-edit="name">${word(s.name)}</h1><p class="lead" data-edit="tagline">${esc(s.tagline)}</p>
   <p class="actions">${forSale ? `<a class="btn" href="#k-prodeji" data-edit="btnSale">${t('btnSale')}</a>` : ''}<a class="btn quiet" href="#o-mne" data-edit="btnAbout">${t('btnAbout')}</a></p></div>
   <a class="lead-work" href="#obraz-${esc(first.id)}">${picture(first, true, true)}<span class="tag"><strong>${esc(titleOf(first))}</strong>${label(first) ? `<span>${esc(label(first))}</span>` : ''}</span></a></section>
-  <section class="page gallery"><h2 data-edit="galleryTitle">${t('galleryTitle')}</h2>${cards(works)}${sampleNote()}</section>
+  <section class="page gallery">${showcase(`<h2 data-edit="galleryTitle">${t('galleryTitle')}</h2>`, `<p class="lead" data-edit="galleryText">${t('galleryText')}</p>`, cards(works))}${sampleNote()}</section>
   ${forSale ? steps(s) : ''}
   ${intro.length ? `<section class="page hello">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}" loading="lazy"></span>` : ''}<div><h2 data-edit="helloTitle">${t('helloTitle')}</h2><p class="lead" data-edit="about">${esc(intro[0])}</p><p><a class="btn quiet" href="#o-mne" data-edit="helloBtn">${t('helloBtn')}</a></p></div></section>` : ''}
   ${contact(s)}</main>${footer()}`;
@@ -115,8 +117,7 @@ function gallery() {
 }
 function sale() {
   const list = visible().filter((w) => w.status === 'sale');
-  return `${header('k-prodeji')}<main class="page sale"><h1 data-edit="navSale">${t('navSale')}</h1><p class="lead" data-edit="saleLead">${t('saleLead')}</p>
-  ${cards(list, 'prodej')}${sampleNote()}</main>${footer()}`;
+  return `${header('k-prodeji')}<main class="page sale">${showcase(`<h1 data-edit="navSale">${t('navSale')}</h1>`, `<p class="lead" data-edit="saleLead">${t('saleLead')}</p>`, cards(list, 'prodej'))}${sampleNote()}</main>${footer()}`;
 }
 function about() {
   const s = store.content.site, ig = instagramName(s.instagram), mail = isEmail(s.email) ? esc(s.email.trim()) : '';

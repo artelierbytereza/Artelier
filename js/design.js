@@ -12,6 +12,7 @@ const PARTS = [
   ['heroBg', 'Pozadí úvodu', '.hero', '#ffd95e'],
   ['heroBlob', 'Oblý tvar', '.hero', '#f9b4c6'],
   ['bgGallery', 'Pozadí galerie', '.gallery', '#fff7ea'],
+  ['bgShow', 'Barva panelu', '.show-panel', '#ffc56e'],
   ['bgHow', 'Pozadí nákupu', '.how', '#f9b4c6'],
   ['bgContact', 'Pozadí kontaktu', '.contact', '#fff7ea'],
   ['ico_phone', 'Tvar u telefonu', '.ico-phone', '#f9b4c6', '.contact'],
@@ -29,7 +30,7 @@ const PARTS = [
 const shown = (el) => '#' + getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
 const TEXT = {
   name: 'Název webu', tagline: 'Věta pod nadpisem', btnSale: 'Text tlačítka', btnAbout: 'Text tlačítka',
-  navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', navContact: 'Položka v menu', contactTitle: 'Nadpis kontaktu', contactText: 'Věta u kontaktu', phone: 'Telefonní číslo', email: 'E-mail', instagram: 'Instagram (uživatelské jméno)', galleryTitle: 'Nadpis galerie',
+  navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', navContact: 'Položka v menu', contactTitle: 'Nadpis kontaktu', contactText: 'Věta u kontaktu', phone: 'Telefonní číslo', email: 'E-mail', instagram: 'Instagram (uživatelské jméno)', galleryTitle: 'Nadpis galerie', galleryText: 'Věta vedle printů a kalendářů',
   howTitle: 'Nadpis o nákupu', howToBuy: 'Kroky nákupu (každý na nový řádek)', helloTitle: 'Nadpis představení',
   helloBtn: 'Text tlačítka', about: 'O mně (nový řádek = nový odstavec)', saleLead: 'Věta pod nadpisem',
   'cat|title': 'Název karty', 'cat|text': 'Popisek karty', 'w:title': 'Název obrazu', 'w:description': 'Popis obrazu', 'w:year': 'Rok',
