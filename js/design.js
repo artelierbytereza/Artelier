@@ -4,7 +4,7 @@ import { config } from './config.js';
 import { access, fetchContent, publish } from './github.js';
 import { openWheel } from './wheel.js';
 import { prepareImage } from './images.js';
-import { FONTS, applyFonts, backdrop, contrast, isDark, isHex, newId, isNative, sizeOf, defaultPrices } from './util.js';
+import { FONTS, applyFonts, backdrop, contrast, isDark, isHex, newId, isNative, sizeOf, defaultPrices, kindOf } from './util.js';
 
 // [klíč v obsahu, název, kde na stránce, výchozí barva]
 const PARTS = [
@@ -32,10 +32,11 @@ const TEXT = {
   name: 'Název webu', tagline: 'Věta pod nadpisem',
   navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', navContact: 'Položka v menu', contactTitle: 'Nadpis kontaktu', contactText: 'Věta u kontaktu', phone: 'Telefonní číslo', email: 'E-mail', instagram: 'Instagram (uživatelské jméno)', allTitle: 'Nadpis nad obrázky', btnAll: 'Text tlačítka', galleryTitle: 'Nadpis u nabídky', galleryText: 'Věta vedle printů a kalendářů',
   howTitle: 'Nadpis o nákupu', howToBuy: 'Kroky nákupu (každý na nový řádek)', helloTitle: 'Nadpis představení',
+  buyPaper: 'Papír (jaký je a jeho gramáž)', buyShip: 'Doprava (způsob a cena)', buyTime: 'Doba dodání', buyPay: 'Platba',
   helloBtn: 'Text tlačítka', about: 'O mně (nový řádek = nový odstavec)', saleLead: 'Věta pod nadpisem',
   'cat|title': 'Název karty', 'cat|text': 'Popisek karty', 'w:title': 'Název obrazu', 'w:description': 'Popis obrazu', 'w:year': 'Rok',
 };
-const LONG = ['howToBuy', 'about', 'w:description'];
+const LONG = ['buyPaper', 'buyShip', 'buyTime', 'buyPay', 'howToBuy', 'about', 'w:description'];
 const PENCIL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
 // Kam se ukládá barva nápisu. Logo má vlastní klíče, podle toho, kde stojí.
@@ -178,6 +179,7 @@ function decorate(rerender) {
   range.onchange = async () => { await flush(); drawBar(rerender); };
   native.onchange = async () => { w.native = native.checked; save(); await flush(); drawBar(rerender); };
   document.querySelector('.info').insertBefore(photoBox, box.nextSibling);
+  if (kindOf(w) === 'Kalendáře') workPhotos(w, figure, rerender);
   const swatches = document.querySelector('.swatches');
   if (swatches) {
     const pencil = make(`<button type="button" class="pencil" data-key="palette" aria-label="Upravit barvy obrazu" title="Upravit barvy obrazu">${PENCIL}</button>`);
@@ -293,6 +295,38 @@ function photoSlots(about, rerender) {
     li.append(slot('Přidat fotku', (path) => { (site.photos ||= []).push(path); }, true));
     list.append(li);
   }
+}
+
+// Další fotky kalendáře (jednotlivé měsíce) pod velkou fotkou.
+function workPhotos(w, figure, rerender) {
+  const commit = async () => { save(); await flush(); await rerender(); };
+  let list = figure.querySelector('.shots');
+  if (!list) { list = make('<ul class="shots"></ul>'); figure.append(list); }
+  [...list.children].slice(1).forEach((li, i) => {
+    const b = make(`<button type="button" class="tool remove" aria-label="Odebrat fotku ${i + 2}">Odebrat</button>`);
+    b.onclick = () => { w.photos.splice(i, 1); commit(); };
+    li.append(b);
+  });
+  const li = document.createElement('li');
+  li.append(make('<label class="slot"><b aria-hidden="true">+</b><span>Přidat měsíce</span><input type="file" accept="image/*" multiple></label>'));
+  const input = li.querySelector('input'), text = li.querySelector('span');
+  input.onchange = async () => {
+    const files = [...input.files], failed = [];
+    if (!files.length) return;
+    input.disabled = true;
+    for (const [i, file] of files.entries()) {
+      text.textContent = `Nahrávám ${i + 1} z ${files.length}…`;
+      try {
+        const img = await prepareImage(file), base = `photos/${newId()}${newId()}`;
+        await store.addFile(`${base}.jpg`, img.full);
+        await store.addFile(`${base}-m.jpg`, img.thumb);
+        (w.photos ||= []).push({ image: `${base}.jpg`, thumb: `${base}-m.jpg` });
+      } catch (e) { failed.push(e.message); }
+    }
+    await commit();
+    if (failed.length) { note = failed.join(' '); drawBar(rerender); }
+  };
+  list.append(li);
 }
 
 // Všechny barvy obrazu vedle sebe, každá otevře barevné kolo.

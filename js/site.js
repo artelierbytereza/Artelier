@@ -60,7 +60,7 @@ function footer() {
 // Stejně velké čtverce se stejnými mezerami, popisek leží v obraze.
 function grid(works) {
   const card = (w) => `<a class="work${isNative(w) ? ' native' : ''}"${isNative(w) ? ` style="aspect-ratio:${+w.w || 4}/${+w.h || 5}"` : ''} href="#obraz-${esc(w.id)}"><span class="blob">${picture(w)}</span>${w.status === 'sold' ? '<em class="badge">Prodáno</em>' : ''}<span class="cap"><strong>${esc(titleOf(w))}</strong>${w.status === 'sale' ? `<span>${esc(label(w))}</span>` : ''}</span></a>`;
-  return `<div class="grid">${works.map(card).join('')}</div>`;
+  return `<div class="grid${works.length === 1 ? ' one' : ''}">${works.map(card).join('')}</div>`;
 }
 const sampleNote = () => (store.content.works.some((w) => w.sample && !w.hidden) ? '<p class="note">Obrazy, texty a ceny jsou zatím ukázkové.</p>' : '');
 
@@ -102,9 +102,17 @@ function contact(s) {
   ${row('phone', 'Telefon', tel, `<a href="tel:${esc(tel.replace(/[^+\d]/g, ''))}">${esc(tel)}</a>`)}
   ${row('instagram', 'Instagram', ig, `<a href="https://www.instagram.com/${ig}/" rel="me noopener">@${ig}</a>`)}</div></section>`;
 }
+// Informace pro kupující: návštěvník vidí jen vyplněné, v úpravách jsou vidět i prázdná místa.
+const BUY = [['buyPaper', 'Papír'], ['buyShip', 'Doprava'], ['buyTime', 'Doba dodání'], ['buyPay', 'Platba']];
+function buyInfo(s) {
+  const text = (k) => (s[k] || '').trim();
+  return `<dl class="buy${BUY.some(([k]) => text(k)) ? '' : ' only-edit'}">${BUY.map(([k, name]) => `<div class="${text(k) ? '' : 'only-edit'}"><dt>${name}</dt><dd>${`<p data-edit="${k}">${esc(text(k)) || 'zatím nevyplněno'}</p>`}</dd></div>`).join('')}</dl>`;
+}
+// Rovné uvozovky změní na české.
+const quotes = (x) => x.replace(/"([^"]*)"/g, '„$1“');
 function steps(s) {
   const list = paragraphs(s.howToBuy);
-  return list.length ? `<section class="band how"><div><h2 data-edit="howTitle">${esc((s.howTitle || '').trim() || (kindsOf(visible()).length > 1 ? 'Jak nakoupit' : 'Jak si obraz koupit'))}</h2><ol class="steps" data-edit="howToBuy">${list.map((p) => `<li>${esc(p)}</li>`).join('')}</ol><p><a class="btn" href="#k-prodeji">${t('navSale')}</a></p></div></section>` : '';
+  return list.length ? `<section class="band how"><div><h2 data-edit="howTitle">${esc((s.howTitle || '').trim() || (kindsOf(visible()).length > 1 ? 'Jak nakoupit' : 'Jak si obraz koupit'))}</h2><ol class="steps" data-edit="howToBuy">${list.map((p) => `<li>${esc(quotes(p))}</li>`).join('')}</ol>${buyInfo(s)}<p><a class="btn" href="#k-prodeji">${t('navSale')}</a></p></div></section>` : '';
 }
 function home() {
   const s = store.content.site, works = visible(), [first] = works, intro = paragraphs(s.about);
@@ -135,18 +143,24 @@ function about() {
   <div><h1 data-edit="navAbout">${t('navAbout')}</h1><div data-edit="about">${paragraphs(s.about).map((p) => `<p class="lead">${esc(p)}</p>`).join('')}</div>
   ${ig || mail ? `<p class="actions">${ig ? `<a class="btn" href="https://ig.me/m/${ig}" rel="noopener">Napsat na Instagramu</a>` : ''}${mail ? `<a class="btn ${ig ? 'quiet' : ''}" href="mailto:${mail}">${mail}</a>` : ''}</p>` : ''}</div>${(s.photos || []).length ? `<ul class="photos">${s.photos.map((src) => `<li><img src="${esc(store.img(src))}" alt="Fotka: ${esc(s.name)}" loading="lazy"></li>`).join('')}</ul>` : ''}</div>${steps(s)}</main>${footer()}`;
 }
+// Papír A4, A3 i A2 má poměr stran 1 : 1,41. Obraz s jiným poměrem se při tisku trochu ořízne.
+const trimmed = (w) => {
+  const ratio = Math.max(w.w, w.h) / Math.min(w.w, w.h);
+  return kindOf(w) !== 'Kalendáře' && priced(w).some((p) => /\bA\d\b/.test(p.label || '')) && Math.abs(ratio / Math.SQRT2 - 1) > 0.04;
+};
 function detail(id) {
-  const list = visible(), i = list.findIndex((w) => w.id === id), w = list[i];
+  const w = visible().find((x) => x.id === id), list = w ? visible().filter((x) => kindOf(x) === kindOf(w)) : [], i = list.indexOf(w);
   if (!w) return `${header()}<main class="page"><h1>Obraz tu už není</h1><p><a href="#galerie">Zpět do galerie</a></p></main>${footer()}`;
   const go = (j, t) => (list[j] ? `<a href="#obraz-${esc(list[j].id)}" data-go="${t}">${t === 'prev' ? '← Předchozí' : 'Další →'}</a>` : '<span></span>');
   const prices = priced(w), choose = variantsOf(w).length > 0;
   return `<div class="wall full${isDark(backdrop(w)) ? ' dark' : ''}" style="--wall:${backdrop(w)}">${header()}<main class="detail">
-  <figure style="--k:${sizeOf(w) / 100}">${picture(w, true, true)}</figure>
+  <figure style="--k:${sizeOf(w) / 100}">${picture(w, true, true)}${w.photos?.length ? `<ul class="shots">${[{ image: w.image, thumb: w.thumb }, ...w.photos].map((x, k) => `<li><button type="button" data-shot="${esc(store.img(x.image))}" aria-label="Zobrazit fotku ${k + 1}"${k ? '' : ' aria-current="true"'}><img src="${esc(store.img(x.thumb || x.image))}" alt="" loading="lazy"></button></li>`).join('')}</ul>` : ''}</figure>
   <div class="info"><h1 data-edit="w:title">${esc(titleOf(w))}</h1><p class="year" data-edit="w:year">${esc(w.year)}</p>
   <div data-edit="w:description">${paragraphs(w.description).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
   ${w.palette?.length ? `<div class="swatches" role="img" aria-label="Paleta barev obrazu">${w.palette.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</div>` : ''}
   ${w.status === 'sold' ? '<p class="sold">Prodáno</p>' : ''}
   ${w.status === 'sale' ? `<form id="zajem">${prices.length ? `<fieldset><legend>Vyber velikost</legend>${prices.map((p, k) => `<label><input type="radio" name="size" value="${k}" ${choose ? 'required' : k ? '' : 'checked'}><span>${esc(p.label || 'Obraz')}</span>${choose ? '' : `<b>${p.price ? esc(money(p.price)) : 'cena dohodou'}</b>`}</label>`).join('')}</fieldset>` : ''}
+  ${trimmed(w) ? '<p class="small trim">Obraz se kvůli formátu papíru na okrajích trochu ořízne.</p>' : ''}
   ${variantsOf(w).length ? `<fieldset class="variants"><legend>Vyber provedení</legend>${variantsOf(w).map((v, k) => `<label><input type="radio" name="variant" value="${k}" required>${v.image ? `<img src="${esc(store.img(v.image))}" alt="" data-full="${esc(store.img(v.image))}">` : ''}<span>${esc(v.label || 'Provedení ' + (k + 1))}</span></label>`).join('')}</fieldset>` : ''}
   <div class="count"><label for="count">Počet kusů</label><div><button type="button" data-step="-1" aria-label="Ubrat kus">−</button><input id="count" name="count" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" required><button type="button" data-step="1" aria-label="Přidat kus">+</button></div></div>
   <p class="total" role="status" data-total></p>
@@ -210,6 +224,15 @@ document.addEventListener('click', (e) => {
   // Listování mezi obrazy se do historie nepřidává, zpět tak vede rovnou na přehled.
   if (page) { e.preventDefault(); replacing = true; location.replace(page.getAttribute('href')); }
 });
+// Velká fotka na stránce obrazu; bez adresy se vrátí ta původní.
+function showPhoto(src) {
+  const big = document.querySelector('.detail figure > img');
+  big.dataset.own ??= big.getAttribute('src');
+  big.src = src || big.dataset.own;
+  for (const b of document.querySelectorAll('[data-shot]')) {
+    if (b.dataset.shot === big.getAttribute('src')) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+  }
+}
 let watcher;
 export async function render() {
   const y = last === (location.hash.slice(1) || 'galerie') ? 0 : track();
@@ -247,10 +270,9 @@ export async function render() {
       if (e.target.name === 'count') e.target.value = countOf(form);
       total(work, form);
       if (e.target.name !== 'variant') return;
-      const big = document.querySelector('.detail figure img');
-      big.dataset.own ??= big.getAttribute('src');
-      big.src = e.target.parentElement.querySelector('img')?.dataset.full || big.dataset.own;
+      showPhoto(e.target.parentElement.querySelector('img')?.dataset.full);
     };
+    document.querySelectorAll('[data-shot]').forEach((b) => { b.onclick = () => showPhoto(b.dataset.shot); });
     paint();
     // Na úvodní straně se malé logo v liště ukáže, až když velký název odroluje.
     watcher?.disconnect();
