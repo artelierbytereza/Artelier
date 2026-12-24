@@ -67,4 +67,19 @@ export const variantPrice = (p, k) => String(p?.v?.[k] ?? '').trim() || String(p
 /* Kalendáře se v přehledu ukazují celé, obrazy jako čtverec, pokud si majitelka nezvolí jinak. */
 export const isNative = (w) => w.native ?? kindOf(w) === 'Kalendáře';
 export const sizeOf = (w) => Math.min(100, Math.max(40, +w.size || 100));
-export const defaultPrices = (kind) => (kind === 'Kalendáře' ? ['Kalendář A4', 'Kalendář A3'] : ['Tisk A4']).map((label) => ({ label, price: '' }));
+// Ceny kalendářů: první je kroužková vazba, druhé kancelářské spony.
+const CALENDAR_PRICES = [['Kalendář A4', ['400', '250']], ['Kalendář A3', ['500', '350']]];
+export const defaultPrices = (kind) => (kind === 'Kalendáře' ? CALENDAR_PRICES.map(([label, v]) => ({ label, price: '', v: [...v] })) : [{ label: 'Tisk A4', price: '' }]);
+/* Kalendář k prodeji, u kterého ještě není žádná cena, dostane obvyklé formáty a ceny. */
+export function fillPrices(content) {
+  for (const w of content?.works || []) {
+    const empty = (w.prices || []).every((p) => !String(p.price ?? '').trim() && !p.v?.some((x) => String(x ?? '').trim()) && /^(Kalendář A[34])?$/.test((p.label || '').trim()));
+    if (kindOf(w) === 'Kalendáře' && w.status === 'sale' && !w.variants && empty) w.prices = defaultPrices('Kalendáře');
+  }
+  return content;
+}
+/* Kontrast dvou barev (1 až 21). */
+export function contrast(a, b) {
+  const [x, y] = [a, b].map((hex) => { const [r, g, k] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255)); return 0.2126 * r + 0.7152 * g + 0.0722 * k + 0.05; });
+  return Math.max(x, y) / Math.min(x, y);
+}

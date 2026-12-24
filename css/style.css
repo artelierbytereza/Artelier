@@ -53,7 +53,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .hello,.about{align-items:center}.hello>div,.about>div{display:grid;gap:18px;justify-items:start}.hello .blob,.about .blob{width:min(320px,80%)}
 .note,.small{font-size:14px;color:var(--soft)}.wall .note{color:var(--ink)}
 .detail{display:grid;gap:28px;padding-block:8px 56px}
-.detail figure{margin:0;display:flex;justify-content:center}
+.detail figure{margin:0;display:flex;justify-content:center;align-items:center}
 .detail figure img{width:auto;max-width:calc(100% * var(--k,1));max-height:calc(84vh * var(--k,1));border-radius:18px;box-shadow:0 14px 34px rgb(35 26 32/.18)}
 .info{display:grid;gap:16px;align-content:center;max-width:520px}.info h1{font-size:clamp(30px,3.6vw,46px)}
 .year{margin-top:-8px}.swatches{display:flex}.swatches i{width:38px;height:36px;margin-right:-6px;border-radius:58% 42% 47% 53%/52% 61% 39% 48%}.swatches i:nth-child(even){border-radius:42% 58% 60% 40%/56% 44% 56% 44%}
@@ -67,7 +67,7 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 .plain{border:0;background:none;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600}
 .actions{display:flex;flex-wrap:wrap;gap:10px}
 .pager{display:flex;justify-content:space-between;gap:16px}.pager a{padding-block:10px;font-weight:600;text-decoration:none}.pager a:hover{text-decoration:underline}
-footer{background:var(--sky)}footer>div{display:grid;gap:10px;padding-block:36px}footer .brand{color:var(--ink);font-size:32px;justify-self:start}
+footer{background:#fbe0d2}footer>div{display:grid;gap:10px;padding-block:36px}footer .brand{color:var(--ink);font-size:32px;justify-self:start}
 .links{display:flex;flex-wrap:wrap;gap:0 20px}.links a{padding-block:10px;font-weight:600}footer .small{color:var(--ink)}
 dialog{border:0;border-radius:24px;padding:24px;width:min(520px,calc(100vw - 32px));color:var(--ink);background:var(--bg)}
 dialog[open]{display:grid;gap:14px}dialog::backdrop{background:rgb(35 26 32/.6)}
@@ -233,8 +233,6 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .show{display:grid;margin-inline:calc(-1 * var(--gutter));width:calc(100% + 2 * var(--gutter))}
 .show-panel{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;justify-items:start;gap:14px;padding:36px var(--gutter) 56px;background:#ffc56e;color:#231a20;--ink:#231a20}
 .show-panel.filled{background:var(--fill)}.show-panel.dark{color:#fff;--ink:#fff}
-.show-panel::after{content:"";position:absolute;z-index:-1;right:-70px;bottom:-110px;width:260px;height:210px;background:#ffe373;border-radius:56% 44% 38% 62%/62% 58% 42% 38%}
-.show-panel.filled::after{background:rgb(255 255 255/.28)}
 .show-panel h1,.show-panel h2,.show-panel p{margin:0}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px;align-content:center;list-style:none;margin:0;padding:28px var(--gutter)}
 .cat{position:relative;display:grid;gap:12px;align-content:start;justify-items:center;text-align:center;transition:transform .25s}
@@ -270,3 +268,16 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .hero.solo .intro{gap:16px;padding-block:28px 32px}
 .page.allworks{padding-top:24px}
 .page.allworks h2{margin-top:0}
+/* Text u nabídky začíná ve stejné linii jako ostatní nadpisy */
+@media(min-width:860px){.show-panel{padding-left:max(var(--gutter),calc((100vw - 1280px)/2 + var(--gutter)))}.cats{padding-right:max(var(--gutter),calc((100vw - 1280px)/2 + var(--gutter)))}}
+/* Galerie na úvodní straně ukazuje jen plné řádky, zbytek je v celé galerii */
+.page.allworks{padding-bottom:32px}.page.gallery{padding-top:16px}
+.more{justify-self:center}
+@media(max-width:699px){.allworks .work:nth-child(3n+1):nth-last-child(-n+2):not(:first-child),.allworks .work:nth-child(3n+1):nth-last-child(2):not(:first-child)~.work{display:none}}
+@media(min-width:700px){.allworks .work:nth-child(4n+1):nth-last-child(-n+3):not(:first-child),.allworks .work:nth-child(4n+1):nth-last-child(-n+3):not(:first-child)~.work{display:none}}
+/* Lišta na úvodní straně: logo až po odrolování velkého názvu */
+.top.home .brand{visibility:hidden;opacity:0;transition:opacity .2s}
+.top.home.scrolled .brand,.editing .top.home .brand{visibility:visible;opacity:1}
+@media(max-width:699px){.top.home .brand{display:none}.editing .top.home .brand{display:block}}
+@media(min-width:700px){.top.home{position:sticky;top:0;z-index:5}.top.home:not(.filled){background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}.editing .top.home{position:relative}.gallery,.contact{scroll-margin-top:80px}}
+@media(max-width:799px){.hello .blob,.about .blob{justify-self:center}}

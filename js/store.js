@@ -1,5 +1,6 @@
 // Obsah webu: zveřejněná verze ze souboru data/content.json a rozpracovaná verze v prohlížeči.
 import { config } from './config.js';
+import { fillPrices } from './util.js';
 
 export const CONTENT_PATH = 'data/content.json';
 const FRESH_MS = 15 * 60 * 1000; // tak dlouho po zveřejnění ukazujeme místní kopii, než se web přestaví
@@ -31,8 +32,10 @@ const set = async (k, v) => { memory.set(k, v); await run('readwrite', (s) => s.
 const del = async (k) => { memory.delete(k); await run('readwrite', (s) => s.delete(k)).catch(() => {}); };
 const keys = async () => [...new Set([...(await run('readonly', (s) => s.getAllKeys()).catch(() => []) ?? []), ...memory.keys()])];
 
+let content = null;
 export const store = {
-  content: null,
+  get content() { return content; },
+  set content(value) { content = fillPrices(value); },
   isDraft: false,
   baseSha: null, // verze content.json, ze které rozpracované změny vycházejí
   urls: new Map(),

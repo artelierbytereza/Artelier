@@ -8,7 +8,7 @@ import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, bac
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
 const label = (w) => (w.status === 'sale' ? priceFrom(w) || 'K prodeji' : w.status === 'sold' ? 'Prodáno' : '');
-const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', allTitle: 'Galerie', galleryTitle: 'Moje tvorba', galleryText: 'Vyber si, co chceš vidět: printy, nebo kalendáře.', navContact: 'Kontakt', contactTitle: 'Kontakt', contactText: 'Napiš nebo zavolej, ráda odpovím.', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si, co chceš: printy, nebo kalendáře.', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
+const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', allTitle: 'Galerie', btnAll: 'Celá galerie', galleryTitle: 'Moje tvorba', galleryText: 'Vyber si, co chceš vidět: printy, nebo kalendáře.', navContact: 'Kontakt', contactTitle: 'Kontakt', contactText: 'Napiš nebo zavolej, ráda odpovím.', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si, co chceš: printy, nebo kalendáře.', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
 const t = (k) => esc((store.content.site[k] || '').trim() || NAV[k]);
 // Název „Arteliér“ se kreslí jako logo (css/logo.svg). Jiný název se píše běžným písmem.
 const word = (name) => (/^\s*arteli[eé]r\s*$/i.test(name || '') ? `<span class="logo" role="img" aria-label="${esc(name.trim())}"></span>` : esc(name));
@@ -37,7 +37,7 @@ const picture = (w, big, eager) => `<img src="${esc(store.img(big ? w.image : w.
 function header(current) {
   const s = store.content.site;
   const link = (h, k) => `<a href="#${h}"${current === h ? ' aria-current="page"' : ''} data-edit="${k}">${t(k)}</a>`;
-  return `<header class="top"><a class="brand" href="#galerie" data-edit="name">${word(s.name)}</a>
+  return `<header class="top${current === 'galerie' ? ' home' : ''}"><a class="brand" href="#galerie" data-edit="name">${word(s.name)}</a>
   <nav aria-label="Hlavní">${link('vsechno', 'navGallery')}${link('k-prodeji', 'navSale')}${link('o-mne', 'navAbout')}${link('kontakt', 'navContact')}</nav></header>`;
 }
 function footer() {
@@ -46,7 +46,7 @@ function footer() {
   ${ig ? `<a href="https://www.instagram.com/${ig}/" rel="me noopener">Instagram</a>` : ''}
   ${isEmail(s.email) ? `<a href="mailto:${esc(s.email.trim())}">${esc(s.email.trim())}</a>` : ''}
   <a href="#vsechno">${t('navGallery')}</a><a href="#k-prodeji">${t('navSale')}</a><a href="#o-mne">${t('navAbout')}</a><a href="#kontakt">${t('navContact')}</a><a href="#sprava" rel="nofollow">Správa webu</a></p>
-  <p class="small">© ${new Date().getFullYear()} ${word(s.name)}</p></div></footer>`;
+  <p class="small">© ${new Date().getFullYear()}</p></div></footer>`;
 }
 // Stejně velké čtverce se stejnými mezerami, popisek leží v obraze.
 function grid(works) {
@@ -104,7 +104,7 @@ function home() {
   return `${header('galerie')}<main><section class="hero solo" style="${isHex(s.heroBg) ? `--hero:${s.heroBg}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1 data-edit="name">${word(s.name)}</h1><p class="lead" data-edit="tagline">${esc(s.tagline)}</p>
   <p class="actions">${forSale ? `<a class="btn" href="#k-prodeji" data-edit="btnSale">${t('btnSale')}</a>` : ''}<a class="btn quiet" href="#o-mne" data-edit="btnAbout">${t('btnAbout')}</a></p></div>
   </section>
-  <section class="page allworks"><h2 data-edit="allTitle">${t('allTitle')}</h2>${grid(paintings(works))}</section>
+  <section class="page allworks"><h2 data-edit="allTitle">${t('allTitle')}</h2>${grid(paintings(works))}${paintings(works).length > 3 ? `<p class="more"><a class="btn quiet" href="#vsechno" data-edit="btnAll">${t('btnAll')}</a></p>` : ''}</section>
   <section class="page gallery">${showcase(`<h2 data-edit="galleryTitle">${t('galleryTitle')}</h2>`, `<p class="lead" data-edit="galleryText">${t('galleryText')}</p>`, cards(works))}${sampleNote()}</section>
   ${forSale ? steps(s) : ''}
   ${intro.length ? `<section class="page hello">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}" loading="lazy"></span>` : ''}<div><h2 data-edit="helloTitle">${t('helloTitle')}</h2><p class="lead" data-edit="about">${esc(intro[0])}</p><p><a class="btn quiet" href="#o-mne" data-edit="helloBtn">${t('helloBtn')}</a></p></div></section>` : ''}
@@ -180,6 +180,7 @@ addEventListener('click', (e) => {
   if (SECTIONS[route] && location.hash === '#' + route) scrollToSection(route);
 });
 let last;
+let watcher;
 export async function render() {
   applyFonts(store.content.site);
   const route = location.hash.slice(1) || 'galerie';
@@ -209,6 +210,13 @@ export async function render() {
       big.src = e.target.parentElement.querySelector('img')?.dataset.full || big.dataset.own;
     };
     paint();
+    // Na úvodní straně se malé logo v liště ukáže, až když velký název odroluje.
+    watcher?.disconnect();
+    const title = document.querySelector('.hero h1'), bar = document.querySelector('.top.home');
+    if (title && bar) {
+      watcher = new IntersectionObserver(([e]) => bar.classList.toggle('scrolled', !e.isIntersecting), { rootMargin: '-70px 0px 0px' });
+      watcher.observe(title);
+    }
   }
   designer(render);
   if (last !== route) { if (last !== undefined) scrollTo(0, 0); last = route; scrollToSection(route); }

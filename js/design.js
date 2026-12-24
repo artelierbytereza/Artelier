@@ -4,7 +4,7 @@ import { config } from './config.js';
 import { access, fetchContent, publish } from './github.js';
 import { openWheel } from './wheel.js';
 import { prepareImage } from './images.js';
-import { FONTS, applyFonts, backdrop, isDark, isHex, newId, isNative, sizeOf, defaultPrices } from './util.js';
+import { FONTS, applyFonts, backdrop, contrast, isDark, isHex, newId, isNative, sizeOf, defaultPrices } from './util.js';
 
 // [klíč v obsahu, název, kde na stránce, výchozí barva]
 const PARTS = [
@@ -20,17 +20,17 @@ const PARTS = [
   ['ico_instagram', 'Tvar u Instagramu', '.ico-instagram', '#c9b8f0', '.contact'],
   ['bgHello', 'Pozadí představení', '.hello', '#fff7ea'],
   ['bgPage', 'Pozadí stránky', '.sale, .about', '#fff7ea'],
-  ['bgFooter', 'Patička', 'footer', '#a8d3ee'],
+  ['bgFoot', 'Patička', 'footer', '#fbe0d2'],
   // Barva nápisu (loga): poslední údaj říká, do které části patří tlačítko.
   ['logoTop', 'Barva loga', '.top .brand', '', '.top'],
   ['logoHero', 'Barva velkého loga', '.intro h1', '', '.hero'],
-  ['logoFooter', 'Barva loga v patičce', 'footer .brand, footer .small .logo', '', 'footer'],
+  ['logoFooter', 'Barva loga v patičce', 'footer .brand', '', 'footer'],
 ];
 // Výchozí barva nápisu se liší podle pozadí, proto ji čteme přímo ze stránky.
 const shown = (el) => '#' + getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
 const TEXT = {
   name: 'Název webu', tagline: 'Věta pod nadpisem', btnSale: 'Text tlačítka', btnAbout: 'Text tlačítka',
-  navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', navContact: 'Položka v menu', contactTitle: 'Nadpis kontaktu', contactText: 'Věta u kontaktu', phone: 'Telefonní číslo', email: 'E-mail', instagram: 'Instagram (uživatelské jméno)', allTitle: 'Nadpis nad obrázky', galleryTitle: 'Nadpis u nabídky', galleryText: 'Věta vedle printů a kalendářů',
+  navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', navContact: 'Položka v menu', contactTitle: 'Nadpis kontaktu', contactText: 'Věta u kontaktu', phone: 'Telefonní číslo', email: 'E-mail', instagram: 'Instagram (uživatelské jméno)', allTitle: 'Nadpis nad obrázky', btnAll: 'Text tlačítka', galleryTitle: 'Nadpis u nabídky', galleryText: 'Věta vedle printů a kalendářů',
   howTitle: 'Nadpis o nákupu', howToBuy: 'Kroky nákupu (každý na nový řádek)', helloTitle: 'Nadpis představení',
   helloBtn: 'Text tlačítka', about: 'O mně (nový řádek = nový odstavec)', saleLead: 'Věta pod nadpisem',
   'cat|title': 'Název karty', 'cat|text': 'Popisek karty', 'w:title': 'Název obrazu', 'w:description': 'Popis obrazu', 'w:year': 'Rok',
@@ -61,7 +61,12 @@ export function paint() {
   for (const [key, , where] of PARTS) {
     const value = isHex(site[key]) ? site[key] : '';
     for (const el of document.querySelectorAll(where)) {
-      if (key.startsWith('logo')) { el.style.color = value; continue; }
+      if (key.startsWith('logo')) {
+        // Na barevném pozadí obrazu, kde by logo zaniklo, zůstane tmavé (nebo bílé).
+        const wall = el.closest('.wall')?.style.getPropertyValue('--wall').trim();
+        el.style.color = value && isHex(wall) && contrast(value, wall) < 3 ? '' : value;
+        continue;
+      }
       if (key.startsWith('ico_')) { el.style.background = value; continue; }
       if (key === 'heroBg' || key === 'heroBlob') {
         const name = key === 'heroBg' ? '--hero' : '--blob';
