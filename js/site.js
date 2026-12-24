@@ -153,7 +153,7 @@ function detail(id) {
   if (!w) return `${header()}<main class="page"><h1>Obraz tu už není</h1><p><a href="#galerie">Zpět do galerie</a></p></main>${footer()}`;
   const go = (j, t) => (list[j] ? `<a href="#obraz-${esc(list[j].id)}" data-go="${t}">${t === 'prev' ? '← Předchozí' : 'Další →'}</a>` : '<span></span>');
   const prices = priced(w), choose = variantsOf(w).length > 0;
-  return `<div class="wall full${isDark(backdrop(w)) ? ' dark' : ''}" style="--wall:${backdrop(w)}">${header()}<main class="detail">
+  return `<div class="wall full${isDark(backdrop(w)) ? ' dark' : ''}" style="--wall:${backdrop(w)}">${header()}<main class="detail${kindOf(w) === 'Kalendáře' ? ' calendar' : ''}">
   <figure style="--k:${sizeOf(w) / 100}">${picture(w, true, true)}${w.photos?.length ? `<ul class="shots">${[{ image: w.image, thumb: w.thumb }, ...w.photos].map((x, k) => `<li><button type="button" data-shot="${esc(store.img(x.image))}" aria-label="Zobrazit fotku ${k + 1}"${k ? '' : ' aria-current="true"'}><img src="${esc(store.img(x.thumb || x.image))}" alt="" loading="lazy"></button></li>`).join('')}</ul>` : ''}</figure>
   <div class="info"><h1 data-edit="w:title">${esc(titleOf(w))}</h1><p class="year" data-edit="w:year">${esc(w.year)}</p>
   <div data-edit="w:description">${paragraphs(w.description).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
