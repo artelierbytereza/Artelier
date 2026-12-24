@@ -326,3 +326,9 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 /* Fotka kalendáře je hned na výšku, stejně jako fotky provedení */
 .detail.calendar figure>img{aspect-ratio:3/4;object-fit:cover;width:min(calc(100% * var(--k,1)),calc(63vh * var(--k,1)));height:auto;max-width:none;max-height:none}
 .work.tall{aspect-ratio:3/4}
+/* Šipky na velké fotce kalendáře */
+.detail.calendar figure{position:relative;container-type:inline-size}
+.turn{--ph:min(calc(100cqw * var(--k,1)),calc(63vh * var(--k,1)));position:absolute;z-index:1;top:calc(var(--ph) * 2 / 3 - 24px);display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgb(255 247 234/.92);color:#231a20;cursor:pointer;box-shadow:0 2px 10px rgb(35 26 32/.2)}
+.turn svg{width:24px;height:auto}
+.turn.prev{left:calc(50cqw - var(--ph) / 2 + 10px)}.turn.next{right:calc(50cqw - var(--ph) / 2 + 10px)}.turn.next svg{transform:scaleX(-1)}
+@media(hover:hover){.turn:hover{background:#fff}}

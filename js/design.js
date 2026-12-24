@@ -308,7 +308,7 @@ function workPhotos(w, figure, rerender) {
     li.append(b);
   });
   const li = document.createElement('li');
-  li.append(make('<label class="slot"><b aria-hidden="true">+</b><span>Přidat měsíce</span><input type="file" accept="image/*" multiple></label>'));
+  li.append(make('<label class="slot"><b aria-hidden="true">+</b><span>Přidat fotky</span><input type="file" accept="image/*" multiple></label>'));
   const input = li.querySelector('input'), text = li.querySelector('span');
   input.onchange = async () => {
     const files = [...input.files], failed = [];

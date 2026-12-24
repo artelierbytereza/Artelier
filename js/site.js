@@ -156,7 +156,7 @@ function detail(id) {
   const go = (j, t) => (list[j] ? `<a href="#obraz-${esc(list[j].id)}" data-go="${t}">${t === 'prev' ? '← Předchozí' : 'Další →'}</a>` : '<span></span>');
   const prices = priced(w), choose = variantsOf(w).length > 0;
   return `<div class="wall full${isDark(backdrop(w)) ? ' dark' : ''}" style="--wall:${backdrop(w)}">${header()}<main class="detail${kindOf(w) === 'Kalendáře' ? ' calendar' : ''}">
-  <figure style="--k:${sizeOf(w) / 100}">${picture(w, true, true)}${w.photos?.length ? `<ul class="shots">${[{ image: w.image, thumb: w.thumb }, ...w.photos].map((x, k) => `<li><button type="button" data-shot="${esc(store.img(x.image))}" aria-label="Zobrazit fotku ${k + 1}"${k ? '' : ' aria-current="true"'}><img src="${esc(store.img(x.thumb || x.image))}" alt="" loading="lazy"></button></li>`).join('')}</ul>` : ''}</figure>
+  <figure style="--k:${sizeOf(w) / 100}">${picture(w, true, true)}${w.photos?.length ? `<button type="button" class="turn prev" data-turn="-1" aria-label="Předchozí fotka">${ARROW}</button><button type="button" class="turn next" data-turn="1" aria-label="Další fotka">${ARROW}</button><ul class="shots">${[{ image: w.image, thumb: w.thumb }, ...w.photos].map((x, k) => `<li><button type="button" data-shot="${esc(store.img(x.image))}" aria-label="Zobrazit fotku ${k + 1}"${k ? '' : ' aria-current="true"'}><img src="${esc(store.img(x.thumb || x.image))}" alt="" loading="lazy"></button></li>`).join('')}</ul>` : ''}</figure>
   <div class="info"><h1 data-edit="w:title">${esc(titleOf(w))}</h1><p class="year" data-edit="w:year">${esc(w.year)}</p>
   <div data-edit="w:description">${paragraphs(w.description).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
   ${w.palette?.length ? `<div class="swatches" role="img" aria-label="Paleta barev obrazu">${w.palette.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</div>` : ''}
@@ -235,6 +235,24 @@ function showPhoto(src) {
     if (b.dataset.shot === big.getAttribute('src')) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   }
 }
+// Listování fotkami dokola: šipkami, klávesami nebo přejetím prstem.
+function turnPhoto(by) {
+  const all = [...document.querySelectorAll('[data-shot]')], i = all.findIndex((b) => b.hasAttribute('aria-current'));
+  if (all.length) showPhoto(all[i < 0 ? (by > 0 ? 0 : all.length - 1) : (i + by + all.length) % all.length].dataset.shot);
+}
+function photoTurning() {
+  const big = document.querySelector('.detail figure > img');
+  if (!big || !document.querySelector('[data-shot]')) return;
+  document.querySelectorAll('[data-turn]').forEach((b) => { b.onclick = () => turnPhoto(+b.dataset.turn); });
+  let from = null;
+  big.addEventListener('touchstart', (e) => { from = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  big.addEventListener('touchend', (e) => {
+    if (!from) return;
+    const dx = e.changedTouches[0].clientX - from[0], dy = e.changedTouches[0].clientY - from[1];
+    from = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 2 * Math.abs(dy)) turnPhoto(dx < 0 ? 1 : -1);
+  });
+}
 let watcher;
 export async function render() {
   const y = last === (location.hash.slice(1) || 'galerie') ? 0 : track();
@@ -275,6 +293,7 @@ export async function render() {
       showPhoto(e.target.parentElement.querySelector('img')?.dataset.full);
     };
     document.querySelectorAll('[data-shot]').forEach((b) => { b.onclick = () => showPhoto(b.dataset.shot); });
+    photoTurning();
     paint();
     // Na úvodní straně se malé logo v liště ukáže, až když velký název odroluje.
     watcher?.disconnect();
@@ -291,7 +310,9 @@ addEventListener('hashchange', render);
 addEventListener('keydown', (e) => {
   if (e.target.closest?.('input, textarea, dialog') || e.metaKey || e.ctrlKey || e.altKey) return;
   const dir = { ArrowLeft: 'prev', ArrowRight: 'next' }[e.key];
-  if (dir) document.querySelector(`[data-go="${dir}"]`)?.click();
+  if (!dir) return;
+  if (document.querySelector('[data-shot]')) turnPhoto(dir === 'next' ? 1 : -1);
+  else document.querySelector(`[data-go="${dir}"]`)?.click();
 });
 // Čerstvě nahraný obrázek nemusí být ještě na webu, zkusíme ho vzít přímo z repozitáře.
 app.addEventListener('error', (e) => {
