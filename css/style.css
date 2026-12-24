@@ -266,3 +266,7 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .hero.solo h1 .logo{width:min(92%,600px)}
 .hero.solo h1{font-size:clamp(56px,11vw,130px)}
 .hero.solo .lead{font-size:clamp(18px,2vw,24px);max-width:34em}
+/* Méně místa pod názvem, ať je galerie výš */
+.hero.solo .intro{gap:16px;padding-block:28px 32px}
+.page.allworks{padding-top:24px}
+.page.allworks h2{margin-top:0}
