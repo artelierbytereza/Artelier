@@ -2,22 +2,22 @@
   "site": {
     "name": "Arteliér",
     "tagline": "Barevné obrázky, které by radši visely u tebe doma.",
-    "about": "Maluju grafické malby, hlavně květiny, krajinu a věci které mě inspirují.\nKaždý obraz vzniká tah po tahu, stejně jako na plátně. Jen si u toho neušpiním stůl.",
+    "about": "Maluji grafické malby, specializuji se na impresionismus, hlavně květiny, krajinu a věci které mě inspirují.\nKaždý obraz vzniká tah po tahu, stejně jako na plátně. Jen si u toho neušpiním stůl.",
     "portrait": "photos/zgdwmwcercah.jpg",
     "instagram": "artelier.by.tereza",
     "email": "terezaktlk@gmail.com",
     "howToBuy": "Vyber si obraz a velikost a klikni na \"Mám zájem\".\nPošli mi připravenou zprávu.\nDomluvíme se na platbě a dopravě.",
-    "heroBg": "#f0ffba",
-    "btnSale": "Zobrazit galerii",
+    "heroBg": "#fff7ea",
+    "btnSale": "K prodeji",
     "btnAbout": "O mně",
-    "galleryTitle": "Printy",
+    "galleryTitle": "Co nabízím",
     "fontTitle": "playfair",
     "fontText": "lora",
     "colors": {},
     "cats": {
       "Kalendáře": {
         "text": "Celý rok s mými malbami na jednom místě.",
-        "image": "photos/gqhshw0duo7v.jpg"
+        "image": "photos/k62cqyve3ejx.jpg"
       },
       "Printy": {
         "text": "Tisky mých obrázků k tobě domů.",
@@ -29,9 +29,35 @@
     "heroBlob": "#d44f86",
     "phone": "+420 606 077 016",
     "bgFooter": "#c0deee",
-    "helloBtn": "Víc o mně"
+    "helloBtn": "Víc o mně",
+    "galleryText": "Kalendáře s vlastní grafikou i jednotlivé printy maleb.",
+    "bgShow": "#fff7ea",
+    "ico_phone": "#f9969f",
+    "ico_email": "#ffd1c6",
+    "ico_instagram": "#f0cca1",
+    "bgHow": "#f9b8a6",
+    "helloTitle": "Ahoj! Jmenuji se Tereza."
   },
   "works": [
+    {
+      "id": "vnjnhv",
+      "title": "Růžový odlesk",
+      "description": "Abstraktní práce s vrstvenými jemnými linkami mlhy, která se prolíná s tenkými zlatými jiskrami.",
+      "year": "2026",
+      "status": "show",
+      "prices": [],
+      "image": "images/k4wtunsllkbr.jpg",
+      "thumb": "images/k4wtunsllkbr-m.jpg",
+      "w": 1501,
+      "h": 2000,
+      "palette": [
+        "#d093b1",
+        "#c23b83",
+        "#cb6e95",
+        "#e3987a",
+        "#eac1a8"
+      ]
+    },
     {
       "id": "nkuue8",
       "title": "Přechod",
