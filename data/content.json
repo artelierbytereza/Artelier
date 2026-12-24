@@ -152,11 +152,15 @@
       "prices": [
         {
           "label": "Tisk A4",
-          "price": "200"
+          "price": "199"
         },
         {
           "label": "Tisk A3",
-          "price": "300"
+          "price": "299"
+        },
+        {
+          "label": "Tisk A2",
+          "price": "399"
         }
       ],
       "image": "images/k4wtunsllkbr.jpg",
@@ -164,14 +168,15 @@
       "w": 1501,
       "h": 2000,
       "palette": [
-        "#d093b1",
-        "#c23b83",
-        "#cb6e95",
-        "#e3987a",
-        "#eac1a8"
+        "#bf9bcd",
+        "#d882b3",
+        "#d8a2a4",
+        "#bc327d",
+        "#fad6b2"
       ],
       "colors": {},
-      "size": 90
+      "size": 90,
+      "bg": "#f5bdbf"
     },
     {
       "id": "citrony",
