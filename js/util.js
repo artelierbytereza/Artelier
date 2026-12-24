@@ -83,3 +83,15 @@ export function contrast(a, b) {
   const [x, y] = [a, b].map((hex) => { const [r, g, k] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255)); return 0.2126 * r + 0.7152 * g + 0.0722 * k + 0.05; });
   return Math.max(x, y) / Math.min(x, y);
 }
+
+/* Tvary barev v paletě: každý obrázek má svoje, vždycky stejné, protože vycházejí z názvu jeho souboru. */
+export function blobStyle(seed, i) {
+  let n = 2166136261;
+  for (const ch of `${seed}|${i}`) n = Math.imul(n ^ ch.charCodeAt(0), 16777619);
+  const next = (from, to) => {
+    n = Math.imul(n ^ (n >>> 15), 2246822507) + 0x9e3779b9 | 0;
+    return Math.round(from + ((n ^ (n >>> 13)) >>> 0) / 4294967296 * (to - from));
+  };
+  const [a, b, c, d] = [0, 0, 0, 0].map(() => next(26, 74));
+  return `width:${next(32, 46)}px;height:${next(31, 43)}px;border-radius:${a}% ${100 - a}% ${b}% ${100 - b}%/${c}% ${d}% ${100 - d}% ${100 - c}%;transform:rotate(${next(-35, 35)}deg)`;
+}

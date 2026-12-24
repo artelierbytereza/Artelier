@@ -3,7 +3,7 @@ import { config } from './config.js';
 import { access } from './github.js';
 import { designer, paint, allowed, startEditing } from './design.js';
 import './wheel.js';
-import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, variantsOf, variantPrice, isNative, sizeOf } from './util.js';
+import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, variantsOf, variantPrice, isNative, sizeOf, blobStyle } from './util.js';
 
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
@@ -159,7 +159,7 @@ function detail(id) {
   <figure style="--k:${sizeOf(w) / 100}">${picture(w, true, true)}${w.photos?.length ? `<button type="button" class="turn prev" data-turn="-1" aria-label="Předchozí fotka">${ARROW}</button><button type="button" class="turn next" data-turn="1" aria-label="Další fotka">${ARROW}</button><ul class="shots">${[{ image: w.image, thumb: w.thumb }, ...w.photos].map((x, k) => `<li><button type="button" data-shot="${esc(store.img(x.image))}" aria-label="Zobrazit fotku ${k + 1}"${k ? '' : ' aria-current="true"'}><img src="${esc(store.img(x.thumb || x.image))}" alt="" loading="lazy"></button></li>`).join('')}</ul>` : ''}</figure>
   <div class="info"><h1 data-edit="w:title">${esc(titleOf(w))}</h1><p class="year" data-edit="w:year">${esc(w.year)}</p>
   <div data-edit="w:description">${paragraphs(w.description).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
-  ${w.palette?.length ? `<div class="swatches" role="img" aria-label="Paleta barev obrazu">${w.palette.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</div>` : ''}
+  ${w.palette?.length ? `<div class="swatches" role="img" aria-label="Paleta barev obrazu">${w.palette.map((c, k) => `<i style="background:${esc(c)};${blobStyle(w.image, k)}"></i>`).join('')}</div>` : ''}
   ${w.status === 'sold' ? '<p class="sold">Prodáno</p>' : ''}
   ${w.status === 'sale' ? `<form id="zajem">${prices.length ? `<fieldset><legend>Vyber velikost</legend>${prices.map((p, k) => `<label><input type="radio" name="size" value="${k}" ${choose ? 'required' : k ? '' : 'checked'}><span>${esc(p.label || 'Obraz')}</span>${choose ? '' : `<b>${p.price ? esc(money(p.price)) : 'cena dohodou'}</b>`}</label>`).join('')}</fieldset>` : ''}
   ${trimmed(w) ? '<p class="small trim">Obraz se kvůli formátu papíru na okrajích trochu ořízne.</p>' : ''}
@@ -249,7 +249,7 @@ async function showPalette() {
   }
   box.photo = photo;
   box.querySelectorAll('i').forEach((el) => el.remove());
-  box.prepend(...photo.palette.map((c) => { const el = document.createElement('i'); el.style.background = c; return el; }));
+  box.prepend(...photo.palette.map((c, k) => { const el = document.createElement('i'); el.style.cssText = blobStyle(photo.image, k); el.style.background = c; return el; }));
   box.dispatchEvent(new Event('palette'));
 }
 // Listování fotkami dokola: šipkami, klávesami nebo přejetím prstem.
