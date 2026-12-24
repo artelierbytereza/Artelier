@@ -3,7 +3,7 @@ import { config } from './config.js';
 import { access } from './github.js';
 import { designer, paint, allowed, startEditing } from './design.js';
 import './wheel.js';
-import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, heroWorks, variantsOf, variantPrice, isNative, sizeOf } from './util.js';
+import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, variantsOf, variantPrice, isNative, sizeOf } from './util.js';
 
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
@@ -97,22 +97,13 @@ function steps(s) {
   const list = paragraphs(s.howToBuy);
   return list.length ? `<section class="band how"><div><h2 data-edit="howTitle">${esc((s.howTitle || '').trim() || (kindsOf(visible()).length > 1 ? 'Jak nakoupit' : 'Jak si obraz koupit'))}</h2><ol class="steps" data-edit="howToBuy">${list.map((p) => `<li>${esc(p)}</li>`).join('')}</ol><p><a class="btn" href="#k-prodeji">${t('navSale')}</a></p></div></section>` : '';
 }
-// Pravá část úvodu: koláž z několika obrazů, s jedním obrazem jen velká fotka.
-function heroArt(s, works, first) {
-  const list = heroWorks(s, works);
-  if (list.length < 2) {
-    const w = list[0] || first;
-    return `<a class="lead-work" href="#obraz-${esc(w.id)}">${picture(w, true, true)}<span class="tag"><strong>${esc(titleOf(w))}</strong>${label(w) ? `<span>${esc(label(w))}</span>` : ''}</span></a>`;
-  }
-  return `<div class="lead-work collage n${list.length}">${list.map((w) => `<a href="#obraz-${esc(w.id)}"><img src="${esc(store.img(w.thumb || w.image))}" alt="${esc(titleOf(w))}"></a>`).join('')}</div>`;
-}
 function home() {
   const s = store.content.site, works = visible(), [first] = works, intro = paragraphs(s.about);
   if (!first) return `${header('galerie')}<main class="page"><h1>${word(s.name)}</h1><p class="lead">${esc(s.tagline)}</p><p>První obrazy se tu brzy objeví.</p></main>${footer()}`;
   const forSale = works.some((w) => w.status === 'sale');
-  return `${header('galerie')}<main><section class="hero" style="${isHex(s.heroBg) ? `--hero:${s.heroBg};` : ''}${isHex(s.heroBlob) ? `--blob:${s.heroBlob}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1 data-edit="name">${word(s.name)}</h1><p class="lead" data-edit="tagline">${esc(s.tagline)}</p>
+  return `${header('galerie')}<main><section class="hero solo" style="${isHex(s.heroBg) ? `--hero:${s.heroBg}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1 data-edit="name">${word(s.name)}</h1><p class="lead" data-edit="tagline">${esc(s.tagline)}</p>
   <p class="actions">${forSale ? `<a class="btn" href="#k-prodeji" data-edit="btnSale">${t('btnSale')}</a>` : ''}<a class="btn quiet" href="#o-mne" data-edit="btnAbout">${t('btnAbout')}</a></p></div>
-  ${heroArt(s, works, first)}</section>
+  </section>
   <section class="page allworks"><h2 data-edit="allTitle">${t('allTitle')}</h2>${grid(paintings(works))}</section>
   <section class="page gallery">${showcase(`<h2 data-edit="galleryTitle">${t('galleryTitle')}</h2>`, `<p class="lead" data-edit="galleryText">${t('galleryText')}</p>`, cards(works))}${sampleNote()}</section>
   ${forSale ? steps(s) : ''}

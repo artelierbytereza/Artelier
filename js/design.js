@@ -4,13 +4,12 @@ import { config } from './config.js';
 import { access, fetchContent, publish } from './github.js';
 import { openWheel } from './wheel.js';
 import { prepareImage } from './images.js';
-import { FONTS, applyFonts, backdrop, isDark, isHex, newId, isNative, sizeOf, defaultPrices, heroWorks, kindOf } from './util.js';
+import { FONTS, applyFonts, backdrop, isDark, isHex, newId, isNative, sizeOf, defaultPrices } from './util.js';
 
 // [klíč v obsahu, název, kde na stránce, výchozí barva]
 const PARTS = [
   ['bgTop', 'Horní lišta', '.top:not(.wall .top)', '#fff7ea'],
   ['heroBg', 'Pozadí úvodu', '.hero', '#ffd95e'],
-  ['heroBlob', 'Oblý tvar', '.hero', '#f9b4c6'],
   ['bgGallery', 'Pozadí galerie', '.gallery', '#fff7ea'],
   ['bgAll', 'Pozadí obrázků', '.allworks', '#fff7ea'],
   ['bgShow', 'Barva panelu', '.show-panel', '#ffc56e'],
@@ -150,8 +149,6 @@ function decorate(rerender) {
     tools.get(host).append(b);
   }
   for (const el of document.querySelectorAll('.cat')) cardPhoto(el, rerender);
-  const art = document.querySelector('.hero > .lead-work');
-  if (art) heroPicker(art, rerender);
   const folder = /^#(tvorba|prodej)-(.+)$/.exec(location.hash);
   if (folder) addSlot(decodeURIComponent(folder[2]), rerender);
   const about = document.querySelector('.about');
@@ -217,29 +214,6 @@ function addSlot(kind, rerender) {
     else { await rerender(); if (failed.length) { note = failed.join(' '); drawBar(rerender); } }
   };
   list.append(tile);
-}
-
-// Výběr obrazů do koláže v úvodu (nejvýš čtyři).
-function heroPicker(art, rerender) {
-  const button = make(`<button type="button" class="tool hero-pick">${PENCIL}Obrazy v úvodu</button>`);
-  art.parentElement.append(button);
-  button.onclick = () => {
-    const site = store.content.site, works = store.content.works.filter((w) => !w.hidden && kindOf(w) !== 'Kalendáře');
-    const picked = heroWorks(site, works).map((w) => w.id);
-    const d = dialog(`<strong>Obrazy v úvodu</strong><p>Vyberte 1 až 4 obrazy. Řadí se v pořadí, v jakém je zaškrtnete.</p>
-      <div class="pick">${works.map((w) => `<label><input type="checkbox" value="${w.id}"><img src="${store.img(w.thumb || w.image)}" alt="${(w.title || 'Obraz').replace(/["<>&]/g, '')}"></label>`).join('')}</div>
-      <div class="actions"><button type="button" class="btn" data-cancel>Hotovo</button></div>`);
-    const boxes = [...d.querySelectorAll('input')];
-    const sync = () => boxes.forEach((b) => { b.checked = picked.includes(b.value); b.disabled = !b.checked && picked.length >= 4; });
-    sync();
-    d.onchange = (e) => {
-      if (e.target.checked) picked.push(e.target.value); else picked.splice(picked.indexOf(e.target.value), 1);
-      site.heroWorks = [...picked];
-      sync();
-      save();
-    };
-    d.addEventListener('close', async () => { await flush(); await rerender(); });
-  };
 }
 
 // Fotka na kartě: vlastní, nebo (když žádná není) první obrázek z dané nabídky.
