@@ -302,10 +302,32 @@ function workPhotos(w, figure, rerender) {
   const commit = async () => { save(); await flush(); await rerender(); };
   let list = figure.querySelector('.shots');
   if (!list) { list = make('<ul class="shots"></ul>'); figure.append(list); }
-  [...list.children].slice(1).forEach((li, i) => {
-    const b = make(`<button type="button" class="tool remove" aria-label="Odebrat fotku ${i + 2}">Odebrat</button>`);
-    b.onclick = () => { w.photos.splice(i, 1); commit(); };
-    li.append(b);
+  // Hlavní fotka je první v pořadí, ostatní jsou za ní.
+  const items = [...list.children], all = [{ image: w.image, thumb: w.thumb, w: w.w, h: w.h }, ...(w.photos || [])];
+  const reorder = async (order, focus) => {
+    const [first, ...rest] = order;
+    if (first.image !== w.image) {
+      // Rozměry fotek nahraných dřív známe jen z náhledu.
+      const img = items[all.indexOf(first)].querySelector('img');
+      await img.decode().catch(() => {});
+      Object.assign(w, { image: first.image, thumb: first.thumb, w: first.w || img.naturalWidth || w.w, h: first.h || img.naturalHeight || w.h });
+    }
+    w.photos = rest;
+    await commit();
+    if (focus) document.querySelector(focus)?.focus({ preventScroll: true });
+  };
+  if (all.length > 1) items.forEach((li, i) => {
+    const tools = make('<div class="shot-tools"></div>');
+    const button = (cls, label, html, off, run) => {
+      const b = make(`<button type="button" class="tool ${cls}" aria-label="${label}" title="${label}" ${off ? 'disabled' : ''}>${html}</button>`);
+      b.onclick = run;
+      tools.append(b);
+    };
+    const move = (to) => () => { const order = [...all]; order.splice(to, 0, ...order.splice(i, 1)); reorder(order, `.shots li:nth-child(${to + 1}) .${to < i ? 'left' : 'right'}:enabled, .shots li:nth-child(${to + 1}) .tool:enabled`); };
+    button('left', `Posunout fotku ${i + 1} dopředu`, '←', i === 0, move(i - 1));
+    button('right', `Posunout fotku ${i + 1} dozadu`, '→', i === all.length - 1, move(i + 1));
+    button('remove', `Odebrat fotku ${i + 1}`, 'Odebrat', false, () => reorder(all.filter((_, k) => k !== i)));
+    li.append(tools);
   });
   const li = document.createElement('li');
   li.append(make('<label class="slot"><b aria-hidden="true">+</b><span>Přidat fotky</span><input type="file" accept="image/*" multiple></label>'));
@@ -320,7 +342,7 @@ function workPhotos(w, figure, rerender) {
         const img = await prepareImage(file), base = `photos/${newId()}${newId()}`;
         await store.addFile(`${base}.jpg`, img.full);
         await store.addFile(`${base}-m.jpg`, img.thumb);
-        (w.photos ||= []).push({ image: `${base}.jpg`, thumb: `${base}-m.jpg` });
+        (w.photos ||= []).push({ image: `${base}.jpg`, thumb: `${base}-m.jpg`, w: img.w, h: img.h });
       } catch (e) { failed.push(e.message); }
     }
     await commit();

@@ -315,7 +315,10 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .shots button[aria-current]{outline:3px solid var(--ink);outline-offset:2px}
 .detail figure .shots img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0;box-shadow:none}
 .editing .shots{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.shots .slot{aspect-ratio:1;height:auto;min-height:0;font-size:14px}
-.shots .remove{position:absolute;left:6px;bottom:6px}
+/* Pořadí fotek v úpravách */
+.shot-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.shot-tools .tool{justify-content:center;min-height:40px;padding:4px 6px;font-size:14px}.shot-tools .left,.shot-tools .right{font-size:20px;line-height:1}
+.shot-tools .remove{grid-column:1/-1}.shot-tools .tool:disabled{opacity:.35;cursor:default}
 .trim{margin:-8px 0 0;color:var(--ink)}
 /* Informace pro kupující */
 .buy{display:grid;gap:18px 28px;margin:0;padding-top:24px;border-top:1px solid rgb(35 26 32/.28)}
