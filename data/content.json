@@ -227,6 +227,10 @@
         {
           "label": "Tisk A3",
           "price": "299"
+        },
+        {
+          "label": "Tisk A2",
+          "price": "399"
         }
       ],
       "image": "images/5vd63h8inhb5.jpg",
@@ -252,11 +256,15 @@
       "prices": [
         {
           "label": "Tisk A4",
-          "price": "450"
+          "price": "199"
         },
         {
           "label": "Tisk A3",
-          "price": "690"
+          "price": "299"
+        },
+        {
+          "label": "Tisk A2",
+          "price": "399"
         }
       ],
       "image": "images/2h17nl9qdad2.jpg",
@@ -264,12 +272,13 @@
       "w": 2000,
       "h": 1389,
       "palette": [
-        "#cd8b6e",
-        "#7b675e",
-        "#fb954e",
-        "#bba09e",
-        "#f9a472"
-      ]
+        "#eea680",
+        "#8b7367",
+        "#ffb47f",
+        "#d19281",
+        "#fea049"
+      ],
+      "size": 90
     },
     {
       "id": "mesto",
@@ -280,11 +289,15 @@
       "prices": [
         {
           "label": "Tisk A4",
-          "price": "200"
+          "price": "199"
         },
         {
           "label": "Tisk A3",
-          "price": "300"
+          "price": "299"
+        },
+        {
+          "label": "Tisk A2",
+          "price": "399"
         }
       ],
       "image": "images/5pk0fpmjqep6.jpg",
@@ -292,32 +305,48 @@
       "w": 2000,
       "h": 1390,
       "palette": [
-        "#d46d68",
-        "#331d29",
-        "#b05757",
+        "#d76a65",
+        "#000000",
+        "#d87675",
         "#020101",
-        "#68353c"
-      ]
+        "#522c3b"
+      ],
+      "size": 90
     },
     {
       "id": "maky",
       "title": "Ranní rosa na hladině",
       "description": "První odlesky slunce zachycené na hladině moře.",
       "year": "2026",
-      "status": "show",
-      "prices": [],
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Tisk A4",
+          "price": "199"
+        },
+        {
+          "label": "Tisk A3",
+          "price": "299"
+        },
+        {
+          "label": "Tisk A2",
+          "price": "399"
+        }
+      ],
       "image": "images/keif5frpf2ds.jpg",
       "thumb": "images/keif5frpf2ds-m.jpg",
       "w": 2000,
       "h": 1389,
       "palette": [
         "#ccb290",
-        "#546a6e",
+        "#44575d",
         "#f5edd1",
-        "#8f948a",
-        "#b1a690"
+        "#7e8a88",
+        "#a19887"
       ],
-      "colors": {}
+      "colors": {},
+      "bg": "#d6cdbb",
+      "size": 90
     },
     {
       "id": "more",
@@ -333,6 +362,10 @@
         {
           "label": "Tisk A3",
           "price": "299"
+        },
+        {
+          "label": "Tisk A2",
+          "price": "399"
         }
       ],
       "image": "images/n3i2o0a7bdr4.jpg",
@@ -341,10 +374,10 @@
       "h": 1390,
       "palette": [
         "#aeb9c3",
-        "#3b4b5b",
-        "#8d99a6",
+        "#3d4d5c",
+        "#727e8c",
         "#586676",
-        "#bac3cd"
+        "#b9c1cc"
       ],
       "bg": "#c4cfda",
       "colors": {},
