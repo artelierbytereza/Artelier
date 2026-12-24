@@ -82,11 +82,15 @@
       "prices": [
         {
           "label": "Tisk A4",
-          "price": "200"
+          "price": "199"
         },
         {
           "label": "Tisk A3",
-          "price": "300"
+          "price": "299"
+        },
+        {
+          "label": "Tisk A2",
+          "price": "399"
         }
       ],
       "image": "images/nr1frxzn8i83.jpg",
