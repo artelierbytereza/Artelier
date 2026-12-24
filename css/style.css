@@ -325,3 +325,4 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 @media(min-width:700px){.buy{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 /* Fotka kalendáře je hned na výšku, stejně jako fotky provedení */
 .detail.calendar figure>img{aspect-ratio:3/4;object-fit:cover;width:min(calc(100% * var(--k,1)),calc(63vh * var(--k,1)));height:auto;max-width:none;max-height:none}
+.work.tall{aspect-ratio:3/4}

@@ -59,7 +59,9 @@ function footer() {
 }
 // Stejně velké čtverce se stejnými mezerami, popisek leží v obraze.
 function grid(works) {
-  const card = (w) => `<a class="work${isNative(w) ? ' native' : ''}"${isNative(w) ? ` style="aspect-ratio:${+w.w || 4}/${+w.h || 5}"` : ''} href="#obraz-${esc(w.id)}"><span class="blob">${picture(w)}</span>${w.status === 'sold' ? '<em class="badge">Prodáno</em>' : ''}<span class="cap"><strong>${esc(titleOf(w))}</strong>${w.status === 'sale' ? `<span>${esc(label(w))}</span>` : ''}</span></a>`;
+  // Kalendáře jsou vždycky na výšku; bereme velkou fotku, protože z náhledu na šířku by byl výřez rozmazaný.
+  const tall = (w) => kindOf(w) === 'Kalendáře';
+  const card = (w) => `<a class="work${tall(w) ? ' tall' : isNative(w) ? ' native' : ''}"${!tall(w) && isNative(w) ? ` style="aspect-ratio:${+w.w || 4}/${+w.h || 5}"` : ''} href="#obraz-${esc(w.id)}"><span class="blob">${picture(w, tall(w))}</span>${w.status === 'sold' ? '<em class="badge">Prodáno</em>' : ''}<span class="cap"><strong>${esc(titleOf(w))}</strong>${w.status === 'sale' ? `<span>${esc(label(w))}</span>` : ''}</span></a>`;
   return `<div class="grid${works.length === 1 ? ' one' : ''}">${works.map(card).join('')}</div>`;
 }
 const sampleNote = () => (store.content.works.some((w) => w.sample && !w.hidden) ? '<p class="note">Obrazy, texty a ceny jsou zatím ukázkové.</p>' : '');

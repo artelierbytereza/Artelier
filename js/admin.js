@@ -123,7 +123,7 @@ function edit(w) {
   ${w.status === 'sale' ? priceSection(w) : ''}
   ${w.status === 'sale' && (kindOf(w) === 'Kalendáře' || w.variants?.length) ? `<section class="prices"><h2>Provedení</h2><p>Zákazník si vybere jedno. Fotka ukazuje, jak vypadá.</p>${variantsOf(w).map((v, i) => `<div class="variant">${v.image ? `<img class="mini" src="${esc(store.img(v.image))}" alt="">` : ''}<input aria-label="Název provedení ${i + 1}" data-v="${i}" value="${esc(v.label)}" placeholder="Kroužková vazba"><label class="btn quiet add">${v.image ? 'Vyměnit fotku' : 'Přidat fotku'}<input type="file" accept="image/*" data-variant="${i}"></label><button type="button" class="plain" data-act="variant-del" data-i="${i}">Odebrat</button></div>`).join('')}<button type="button" class="btn quiet" data-act="variant-add">Přidat provedení</button></section>` : ''}
   <div class="field"><label for="f-size">Velikost fotky na stránce obrazu: <output>${sizeOf(w)} %</output></label><input id="f-size" type="range" min="40" max="100" step="5" value="${sizeOf(w)}" data-size></div>
-  <label class="check"><input type="checkbox" data-native ${isNative(w) ? 'checked' : ''}>V přehledu ukázat v původním formátu (bez ořezu)</label>
+  ${kindOf(w) === 'Kalendáře' ? '' : `<label class="check"><input type="checkbox" data-native ${isNative(w) ? 'checked' : ''}>V přehledu ukázat v původním formátu (bez ořezu)</label>`}
   <label class="check"><input type="checkbox" data-hidden ${w.hidden ? 'checked' : ''}>Skrýt na webu</label>
   <div class="actions"><a class="btn" href="#sprava">Hotovo</a><label class="btn quiet add">Vyměnit obrázek<input type="file" accept="image/*" data-replace></label><button class="plain danger" data-act="delete">Smazat obraz</button></div></div></div>`);
 }

@@ -173,11 +173,11 @@ function decorate(rerender) {
   document.querySelector('.info').prepend(box);
   // Velikost a tvar fotky.
   const figure = document.querySelector('.detail figure');
-  const photoBox = make(`<div class="photo-tools"><label>Velikost fotky<input type="range" min="40" max="100" step="5" value="${sizeOf(w)}"></label><label><input type="checkbox" ${isNative(w) ? 'checked' : ''}>V přehledu v původním formátu</label></div>`);
+  const photoBox = make(`<div class="photo-tools"><label>Velikost fotky<input type="range" min="40" max="100" step="5" value="${sizeOf(w)}"></label>${kindOf(w) === 'Kalendáře' ? '' : `<label><input type="checkbox" ${isNative(w) ? 'checked' : ''}>V přehledu v původním formátu</label>`}</div>`);
   const [range, native] = photoBox.querySelectorAll('input');
   range.oninput = () => { w.size = +range.value; figure.style.setProperty('--k', w.size / 100); save(); };
   range.onchange = async () => { await flush(); drawBar(rerender); };
-  native.onchange = async () => { w.native = native.checked; save(); await flush(); drawBar(rerender); };
+  if (native) native.onchange = async () => { w.native = native.checked; save(); await flush(); drawBar(rerender); };
   document.querySelector('.info').insertBefore(photoBox, box.nextSibling);
   if (kindOf(w) === 'Kalendáře') workPhotos(w, figure, rerender);
   const swatches = document.querySelector('.swatches');
