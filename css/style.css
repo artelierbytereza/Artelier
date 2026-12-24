@@ -289,3 +289,11 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .count input{width:48px;height:48px;border:0;padding:0;background:none;text-align:center;font-size:18px;font-weight:600;appearance:textfield;-moz-appearance:textfield}
 .count input::-webkit-inner-spin-button,.count input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 @media(hover:hover){.count button:hover{background:rgb(35 26 32/.1)}.wall.dark .count button:hover{background:rgb(255 255 255/.18)}}
+/* Šipka a slovo Zpět pod logem */
+.top{row-gap:4px}
+.top .back{order:9;display:flex;align-items:center;gap:10px;min-height:48px;margin-right:calc(100% - 140px);color:var(--red);transition:transform .2s}
+.top .back svg{display:block;flex:none}.top .back svg+svg{height:28px;width:auto;margin-top:5px}
+.top:has(.back)+.page,.top:has(.back)+main>.page{padding-top:16px}
+.wall .back{color:var(--ink)}.dark .back{color:#fff}
+@media(hover:hover){.top .back:hover{transform:translateX(-4px)}}
+@media(prefers-reduced-motion:reduce){.top .back{transition:none}}

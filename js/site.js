@@ -39,11 +39,15 @@ function total(w, form) {
 const priced = (w) => (w.prices || []).filter((p) => p.label || p.price || p.v?.some(Boolean));
 const picture = (w, big, eager) => `<img src="${esc(store.img(big ? w.image : w.thumb || w.image))}" width="${+w.w || 4}" height="${+w.h || 5}" alt="${esc(titleOf(w))}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 
-function header(current) {
+// Šipka zpět podle Terezina obrázku, má stejnou barvu jako logo.
+const ARROW = '<svg viewBox="209 293 606 438" width="36" height="26" fill="currentColor" aria-hidden="true"><path d="M216 495 395 294C431 295 461 328 461 368 461 422 412 460 340 486 510 486 640 474 742 455 780 447 799 436 803 417H814V606H803C799 587 780 576 742 568 640 550 510 538 340 538 412 564 461 604 461 657 461 697 431 729 395 730L216 529Q204 512 216 495Z"/></svg>';
+// Slovo Zpět z písmen loga (Z, p a háček jsou dokreslené ve stejném stylu).
+const BACK = '<svg viewBox="0 5 461 232" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M8 12H121C127 12 128 16 126 21C113 66 82 112 63 151C86 153 103 146 114 123C116 118 119 116 123 118C127 120 128 123 127 128L121 178C120 182 118 183.6 114 183.6H7C1 183.6 0 180 2 175C16 128 44 83 63 44C44 42 27 48 17 69C15 73 12 75 8 74C4 73 3 70 3 66L4 16C4 13 5 12 8 12ZM138 63L174 63C183 63 187 67 187 77C195 66 207 60 220 60C249 60 266 88 266 123C266 160 247 186 217 186C203 186 193 181 187 173L187 218C187 226 190 231 192 236L137 236C141 229 143 222 143 213L143 82C143 74 141 70 138 63ZM187 104C189 88 195 81 202 81C214 81 219 100 219 124C219 150 214 166 203 166C194 166 188 160 187 146ZM327.2 185.9C327.2 185.9 325.8 185.6 324.1 185.4C317.1 184.4 309.3 181.9 303.3 178.6C300.3 177 294.9 173.3 292.7 171.5C286.2 166 281.9 160.5 278.2 153.1C275.2 147 273.8 142.6 272.6 135.6C271.9 131.8 271.9 131.3 271.9 123.4C271.9 115.9 272 114.9 272.5 112.1C274.2 102.9 277.2 94.5 281.2 87.9C284.2 82.8 290.3 76.1 295.2 72.4C302.3 67.2 310.4 63.5 318.8 61.7C324.6 60.4 330.1 60.1 336.2 60.6C345.3 61.4 351.3 63.3 358.6 67.6C365.7 71.8 371.6 78.2 375.4 85.8C377.5 89.9 378.5 92.9 379.5 98.2C380 100.8 380.1 101.8 380.1 106.6C380.1 111.8 380 112.2 379.4 114.2C377.5 120.4 373.4 124.5 366.8 126.7C364.2 127.6 359.9 128.6 356.1 129C353.1 129.4 341.4 129.5 325 129.1C312.2 128.9 311.8 128.9 311.1 130.3C309.7 133.1 314.4 139 322.5 144.4C325.5 146.3 327.4 147.3 332.2 149.5C336.5 151.4 337.2 151.6 341.4 152.9C346.1 154.2 349.2 154.6 354.5 154.6C358.3 154.6 359.5 154.5 361.2 154.1C365.6 153 368.6 151.6 372.6 148.5C376.2 145.8 376.7 145.5 377.8 145.5C379.7 145.5 380.8 147.1 380.8 149.9C380.8 154.6 378.6 160.6 374.8 166.2C372.3 170.1 367.5 174.9 363.8 177.4C358.1 181.1 350.9 183.9 343.1 185.3C341 185.7 339 185.8 333.9 185.9C330.3 186 327.3 186 327.2 185.9ZM323.2 119C328.8 118.7 334 118 336 117.3C339.2 116.2 342.1 113.7 343.3 111.2C343.9 110.2 344.1 109.3 344.2 107.7C344.3 105.4 344 102.3 343.4 100.8C342.1 97.8 340.6 95 339.4 93.4C336.7 89.8 331.6 85.6 327.2 83.3C318.5 79 308 79 301.1 83.4C297.5 85.7 295 88.7 293.7 92.2C293.2 93.7 293.1 94.3 293.1 97.8C293.2 101.8 293.5 103.5 294.7 106.9C296.2 110.7 298.5 113.9 301.5 116.1C303.7 117.8 305.5 118.6 308.4 119C310.5 119.3 317 119.3 323.2 119ZM296 13C304 7 313 13 327 27C341 13 350 7 358 13C364 18 361 24 355 31C346 41 338 48 327 48C316 48 308 41 299 31C293 24 290 18 296 13ZM425 185.5C419.5 184.5 413.6 182.1 409.7 179.1C403.6 174.5 399.4 167.5 397.5 158.8C396.1 152.1 396.2 153.8 396 108.9C395.8 68.9 395.8 67.2 395.3 63C395 60.6 394.8 58.2 394.8 57.6C394.7 55.9 394 51.9 393.4 50.5C392.1 47.5 390.9 46.3 387.7 45.1C385.8 44.4 384.8 43.4 384.8 42.2C384.8 40.4 386.8 39.2 399.8 33.2C400.6 32.8 402.8 31.8 404.5 31C410.8 28.1 412.7 27.3 417.9 25.4C427.1 22 432.7 20.9 435.5 21.9C437 22.4 437.8 23.3 438.5 24.9C439 26.2 439 26.7 439 41.1C439 49.2 439.1 56.1 439.2 56.4C439.2 56.7 439.5 57 439.6 57C440.1 57 446 51.8 446.8 50.7C447.2 50.2 448.1 49.4 448.8 48.9C451.8 46.9 455.1 48.3 457.2 52.4C459 56 459.6 60.5 458.6 62.7C457.2 65.6 450.9 69.9 443.7 72.9C442.3 73.4 441 74.1 440.8 74.3C440 75 439.9 83.3 439.9 121.6C439.9 158.5 439.9 159 440.9 163.1C441.8 166.5 444.1 170.2 446.3 171.7C447.5 172.5 450 173.6 451.3 173.9C453.3 174.3 453.8 175.9 452.6 178.1C450.7 182 446.5 184.3 438.8 185.6C435.7 186.2 428.4 186.1 425 185.5Z"/></svg>';
+function header(current, back = 'galerie') {
   const s = store.content.site;
   const link = (h, k) => `<a href="#${h}"${current === h ? ' aria-current="page"' : ''} data-edit="${k}">${t(k)}</a>`;
   return `<header class="top${current === 'galerie' ? ' home' : ''}"><a class="brand" href="#galerie" data-edit="name">${word(s.name)}</a>
-  <nav aria-label="Hlavní">${link('vsechno', 'navGallery')}${link('k-prodeji', 'navSale')}${link('o-mne', 'navAbout')}${link('kontakt', 'navContact')}</nav></header>`;
+  <nav aria-label="Hlavní">${link('vsechno', 'navGallery')}${link('k-prodeji', 'navSale')}${link('o-mne', 'navAbout')}${link('kontakt', 'navContact')}</nav>${current === 'galerie' ? '' : `<a class="back" href="#${back}" aria-label="Zpět" title="Zpět">${ARROW}${BACK}</a>`}</header>`;
 }
 function footer() {
   const s = store.content.site, ig = instagramName(s.instagram);
@@ -80,7 +84,7 @@ function category(k, forSale) {
   const s = store.content.site, all = visible(), list = all.filter((w) => kindOf(w) === k && (!forSale || w.status === 'sale'));
   const title = (s.cats?.[k]?.title || '').trim() || k, base = forSale ? 'prodej' : 'tvorba';
   const tabs = [...new Set([...BASE_KINDS, ...kindsOf(all)])].map((x) => `<a href="${kindHref(x, base)}"${x === k ? ' aria-current="page"' : ''}>${esc((s.cats?.[x]?.title || '').trim() || x)}</a>`).join('');
-  return `${header(forSale ? 'k-prodeji' : 'vsechno')}<main class="page sale"><p><a href="#${forSale ? 'k-prodeji' : 'moje-tvorba'}">← Zpět na výběr</a></p><h1>${esc(title)}${forSale ? ' k prodeji' : ''}</h1><nav class="filters" aria-label="Složky">${tabs}</nav>
+  return `${header(forSale ? 'k-prodeji' : 'vsechno', forSale ? 'k-prodeji' : 'galerie')}<main class="page sale"><h1>${esc(title)}${forSale ? ' k prodeji' : ''}</h1><nav class="filters" aria-label="Složky">${tabs}</nav>
   ${list.length ? grid(list) : '<p class="lead">Už brzy. Zatím tu nic není.</p>'}${sampleNote()}</main>${footer()}`;
 }
 // Kontakt: návštěvník vidí jen vyplněné údaje, v úpravách jsou vidět i prázdná místa.
@@ -185,14 +189,36 @@ addEventListener('click', (e) => {
   if (SECTIONS[route] && location.hash === '#' + route) scrollToSection(route);
 });
 let last;
+// Pořadí navštívených stránek, aby šipka zpět vrátila i na místo, odkud člověk přišel.
+history.scrollRestoration = 'manual';
+let step = 0, replacing = false;
+const scrolls = [];
+function track() {
+  const known = history.state?.i;
+  if (last !== undefined) scrolls[step] = scrollY;
+  const next = known ?? (last === undefined || replacing ? step : step + 1);
+  const y = known === undefined ? 0 : scrolls[next] ?? history.state.y ?? 0;
+  replacing = false; step = next;
+  if (known === undefined) history.replaceState({ i: step }, '');
+  return y;
+}
+addEventListener('pagehide', () => history.replaceState({ ...history.state, y: scrollY }, ''));
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const back = e.target.closest?.('.top .back'), page = e.target.closest?.('.pager a[data-go]');
+  if (back && step > 0) { e.preventDefault(); history.back(); }
+  // Listování mezi obrazy se do historie nepřidává, zpět tak vede rovnou na přehled.
+  if (page) { e.preventDefault(); replacing = true; location.replace(page.getAttribute('href')); }
+});
 let watcher;
 export async function render() {
+  const y = last === (location.hash.slice(1) || 'galerie') ? 0 : track();
   applyFonts(store.content.site);
   const route = location.hash.slice(1) || 'galerie';
   if (route === 'upravit') {
     // „Texty a vzhled“ ve správě: přejde na web a zapne tužky.
     try { if (!allowed()) throw new Error(); await startEditing(); } catch { location.hash = 'sprava'; return; }
-    history.replaceState(null, '', '#galerie');
+    history.replaceState(history.state, '', '#galerie');
     return render();
   }
   if (route.startsWith('sprava')) {
@@ -235,7 +261,7 @@ export async function render() {
     }
   }
   designer(render);
-  if (last !== route) { if (last !== undefined) scrollTo(0, 0); last = route; scrollToSection(route); }
+  if (last !== route) { const first = last === undefined; last = route; if (!first || y) scrollTo(0, y); if (!y) scrollToSection(route); }
 }
 addEventListener('hashchange', render);
 addEventListener('keydown', (e) => {

@@ -22,7 +22,7 @@ const PARTS = [
   ['bgPage', 'Pozadí stránky', '.sale, .about', '#fff7ea'],
   ['bgFoot', 'Patička', 'footer', '#fbe0d2'],
   // Barva nápisu (loga): poslední údaj říká, do které části patří tlačítko.
-  ['logoTop', 'Barva loga', '.top .brand', '', '.top'],
+  ['logoTop', 'Barva loga a šipky', '.top .brand, .top .back', '', '.top'],
   ['logoHero', 'Barva velkého loga', '.intro h1', '', '.hero'],
   ['logoFooter', 'Barva loga v patičce', 'footer .brand', '', 'footer'],
 ];
