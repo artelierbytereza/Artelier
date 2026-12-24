@@ -40,23 +40,24 @@
   },
   "works": [
     {
-      "id": "vnjnhv",
-      "title": "Růžový odlesk",
-      "description": "Abstraktní práce s vrstvenými jemnými linkami mlhy, která se prolíná s tenkými zlatými jiskrami.",
+      "id": "vtcwa0",
+      "title": "Zasněžený vrchol",
+      "description": "Rozcestí na hřebeni, kde se poslední slunce už ohýbá do stínu a světlo se láme do chladného ticha.",
       "year": "2026",
       "status": "show",
       "prices": [],
-      "image": "images/k4wtunsllkbr.jpg",
-      "thumb": "images/k4wtunsllkbr-m.jpg",
+      "image": "images/5vd63h8inhb5.jpg",
+      "thumb": "images/5vd63h8inhb5-m.jpg",
       "w": 1501,
       "h": 2000,
       "palette": [
-        "#d093b1",
-        "#c23b83",
-        "#cb6e95",
-        "#e3987a",
-        "#eac1a8"
-      ]
+        "#b2b9bf",
+        "#7a8fa6",
+        "#eacab1",
+        "#d9e6ec",
+        "#546380"
+      ],
+      "bg": "#c3d0d6"
     },
     {
       "id": "nkuue8",
@@ -117,6 +118,25 @@
       ],
       "colors": {},
       "bg": "#f4b9c2"
+    },
+    {
+      "id": "vnjnhv",
+      "title": "Růžový odlesk",
+      "description": "Abstraktní práce s vrstvenými jemnými linkami mlhy, která se prolíná s tenkými zlatými jiskrami.",
+      "year": "2026",
+      "status": "show",
+      "prices": [],
+      "image": "images/k4wtunsllkbr.jpg",
+      "thumb": "images/k4wtunsllkbr-m.jpg",
+      "w": 1501,
+      "h": 2000,
+      "palette": [
+        "#d093b1",
+        "#c23b83",
+        "#cb6e95",
+        "#e3987a",
+        "#eac1a8"
+      ]
     },
     {
       "id": "jezero",
