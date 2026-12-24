@@ -260,7 +260,6 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .hero.solo .intro{justify-items:center;text-align:center;gap:28px;padding:clamp(56px,12vh,130px) var(--gutter)}
 .hero.solo .intro::after{display:none}
 .hero.solo h1{width:100%}.hero.solo h1 .logo{margin-inline:auto}
-.hero.solo .actions{justify-content:center}
 .hero.solo h1 .logo{width:min(92%,600px)}
 .hero.solo h1{font-size:clamp(56px,11vw,130px)}
 .hero.solo .lead{font-size:clamp(18px,2vw,24px);max-width:34em}
@@ -281,3 +280,12 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 @media(max-width:699px){.top.home .brand{display:none}.editing .top.home .brand{display:block}}
 @media(min-width:700px){.top.home{position:sticky;top:0;z-index:5}.top.home:not(.filled){background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}.editing .top.home{position:relative}.gallery,.contact{scroll-margin-top:80px}}
 @media(max-width:799px){.hello .blob,.about .blob{justify-self:center}}
+.hero.solo .intro{padding-block:20px 24px}
+/* Počet kusů */
+.count{display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:600}
+.count>div{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:99px;overflow:hidden}
+.count button{width:48px;height:48px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer}
+.count button:focus-visible,.count input:focus-visible{outline-offset:-4px;border-radius:99px}
+.count input{width:48px;height:48px;border:0;padding:0;background:none;text-align:center;font-size:18px;font-weight:600;appearance:textfield;-moz-appearance:textfield}
+.count input::-webkit-inner-spin-button,.count input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media(hover:hover){.count button:hover{background:rgb(35 26 32/.1)}.wall.dark .count button:hover{background:rgb(255 255 255/.18)}}

@@ -29,7 +29,7 @@ const PARTS = [
 // Výchozí barva nápisu se liší podle pozadí, proto ji čteme přímo ze stránky.
 const shown = (el) => '#' + getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
 const TEXT = {
-  name: 'Název webu', tagline: 'Věta pod nadpisem', btnSale: 'Text tlačítka', btnAbout: 'Text tlačítka',
+  name: 'Název webu', tagline: 'Věta pod nadpisem',
   navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', navContact: 'Položka v menu', contactTitle: 'Nadpis kontaktu', contactText: 'Věta u kontaktu', phone: 'Telefonní číslo', email: 'E-mail', instagram: 'Instagram (uživatelské jméno)', allTitle: 'Nadpis nad obrázky', btnAll: 'Text tlačítka', galleryTitle: 'Nadpis u nabídky', galleryText: 'Věta vedle printů a kalendářů',
   howTitle: 'Nadpis o nákupu', howToBuy: 'Kroky nákupu (každý na nový řádek)', helloTitle: 'Nadpis představení',
   helloBtn: 'Text tlačítka', about: 'O mně (nový řádek = nový odstavec)', saleLead: 'Věta pod nadpisem',

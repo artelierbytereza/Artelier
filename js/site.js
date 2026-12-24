@@ -8,7 +8,7 @@ import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, bac
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
 const label = (w) => (w.status === 'sale' ? priceFrom(w) || 'K prodeji' : w.status === 'sold' ? 'Prodáno' : '');
-const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', allTitle: 'Galerie', btnAll: 'Celá galerie', galleryTitle: 'Moje tvorba', galleryText: 'Vyber si, co chceš vidět: printy, nebo kalendáře.', navContact: 'Kontakt', contactTitle: 'Kontakt', contactText: 'Napiš nebo zavolej, ráda odpovím.', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si, co chceš: printy, nebo kalendáře.', btnSale: 'Vybrat obraz domů', btnAbout: 'Kdo to maluje' };
+const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', allTitle: 'Galerie', btnAll: 'Celá galerie', galleryTitle: 'Moje tvorba', galleryText: 'Vyber si, co chceš vidět: printy, nebo kalendáře.', navContact: 'Kontakt', contactTitle: 'Kontakt', contactText: 'Napiš nebo zavolej, ráda odpovím.', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si, co chceš: printy, nebo kalendáře.' };
 const t = (k) => esc((store.content.site[k] || '').trim() || NAV[k]);
 // Název „Arteliér“ se kreslí jako logo (css/logo.svg). Jiný název se píše běžným písmem.
 const word = (name) => (/^\s*arteli[eé]r\s*$/i.test(name || '') ? `<span class="logo" role="img" aria-label="${esc(name.trim())}"></span>` : esc(name));
@@ -21,15 +21,20 @@ function priceFrom(w) {
   const low = all.reduce((a, b) => (amount(b) < amount(a) ? b : a));
   return (all.some((x) => x !== low) ? 'od ' : '') + money(low);
 }
+// Počet kusů z formuláře (1 až 99) a cena za všechny dohromady.
+const countOf = (form) => Math.min(99, Math.max(1, Math.round(+form.elements.count?.value) || 1));
+const pieces = (n) => `${n} ${n === 1 ? 'kus' : n < 5 ? 'kusy' : 'kusů'}`;
+const isNumber = (p) => /^\d[\d\s]*$/.test(String(p).trim());
+const sum = (price, n) => (n === 1 ? money(price) : isNumber(price) ? money(amount(price) * n) : `${n} × ${money(price)}`);
 // Cena se u věcí s provedením ukáže, až když je vybraná velikost i provedení.
 function total(w, form) {
   const out = form.querySelector('[data-total]');
   if (!out) return;
   const data = new FormData(form), sizes = priced(w);
   const size = data.get('size'), variant = data.get('variant');
-  if ((sizes.length && size === null) || variant === null) { out.textContent = 'Vyber formát a provedení, pak se ukáže cena.'; return; }
-  const price = variantPrice(sizes[+size], +variant);
-  out.textContent = `Cena: ${price ? money(price) : 'dohodou'}`;
+  if (variantsOf(w).length && ((sizes.length && size === null) || variant === null)) { out.textContent = 'Vyber formát a provedení, pak se ukáže cena.'; return; }
+  const p = sizes[+(size ?? 0)], price = variantsOf(w).length ? variantPrice(p, +variant) : p?.price, n = countOf(form);
+  out.textContent = `Cena: ${price ? sum(price, n) : 'dohodou'}${price && n > 1 && isNumber(price) ? ` (${n} × ${money(price)})` : ''}`;
 }
 const priced = (w) => (w.prices || []).filter((p) => p.label || p.price || p.v?.some(Boolean));
 const picture = (w, big, eager) => `<img src="${esc(store.img(big ? w.image : w.thumb || w.image))}" width="${+w.w || 4}" height="${+w.h || 5}" alt="${esc(titleOf(w))}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
@@ -101,8 +106,7 @@ function home() {
   const s = store.content.site, works = visible(), [first] = works, intro = paragraphs(s.about);
   if (!first) return `${header('galerie')}<main class="page"><h1>${word(s.name)}</h1><p class="lead">${esc(s.tagline)}</p><p>První obrazy se tu brzy objeví.</p></main>${footer()}`;
   const forSale = works.some((w) => w.status === 'sale');
-  return `${header('galerie')}<main><section class="hero solo" style="${isHex(s.heroBg) ? `--hero:${s.heroBg}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1 data-edit="name">${word(s.name)}</h1><p class="lead" data-edit="tagline">${esc(s.tagline)}</p>
-  <p class="actions">${forSale ? `<a class="btn" href="#k-prodeji" data-edit="btnSale">${t('btnSale')}</a>` : ''}<a class="btn quiet" href="#o-mne" data-edit="btnAbout">${t('btnAbout')}</a></p></div>
+  return `${header('galerie')}<main><section class="hero solo" style="${isHex(s.heroBg) ? `--hero:${s.heroBg}` : ''}"><div class="intro${isHex(s.heroBg) && isDark(s.heroBg) ? ' dark' : ''}"><h1 data-edit="name">${word(s.name)}</h1><p class="lead" data-edit="tagline">${esc(s.tagline)}</p></div>
   </section>
   <section class="page allworks"><h2 data-edit="allTitle">${t('allTitle')}</h2>${grid(paintings(works))}${paintings(works).length > 3 ? `<p class="more"><a class="btn quiet" href="#vsechno" data-edit="btnAll">${t('btnAll')}</a></p>` : ''}</section>
   <section class="page gallery">${showcase(`<h2 data-edit="galleryTitle">${t('galleryTitle')}</h2>`, `<p class="lead" data-edit="galleryText">${t('galleryText')}</p>`, cards(works))}${sampleNote()}</section>
@@ -140,16 +144,17 @@ function detail(id) {
   ${w.status === 'sold' ? '<p class="sold">Prodáno</p>' : ''}
   ${w.status === 'sale' ? `<form id="zajem">${prices.length ? `<fieldset><legend>Vyber velikost</legend>${prices.map((p, k) => `<label><input type="radio" name="size" value="${k}" ${choose ? 'required' : k ? '' : 'checked'}><span>${esc(p.label || 'Obraz')}</span>${choose ? '' : `<b>${p.price ? esc(money(p.price)) : 'cena dohodou'}</b>`}</label>`).join('')}</fieldset>` : ''}
   ${variantsOf(w).length ? `<fieldset class="variants"><legend>Vyber provedení</legend>${variantsOf(w).map((v, k) => `<label><input type="radio" name="variant" value="${k}" required>${v.image ? `<img src="${esc(store.img(v.image))}" alt="" data-full="${esc(store.img(v.image))}">` : ''}<span>${esc(v.label || 'Provedení ' + (k + 1))}</span></label>`).join('')}</fieldset>` : ''}
-  ${choose ? '<p class="total" role="status" data-total>Vyber formát a provedení, pak se ukáže cena.</p>' : ''}
+  <div class="count"><label for="count">Počet kusů</label><div><button type="button" data-step="-1" aria-label="Ubrat kus">−</button><input id="count" name="count" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" required><button type="button" data-step="1" aria-label="Přidat kus">+</button></div></div>
+  <p class="total" role="status" data-total></p>
   <button class="btn">Mám zájem</button></form>` : ''}
   <nav class="pager" aria-label="Další obrazy">${go(i - 1, 'prev')}${go(i + 1, 'next')}</nav>${w.sample ? '<p class="note">Ukázkový obraz a ceny.</p>' : ''}</div></main></div>
   ${footer()}<dialog id="zprava" aria-labelledby="zprava-t"></dialog>`;
 }
 function inquiry(w) {
   const s = store.content.site, ig = instagramName(s.instagram), mail = isEmail(s.email) ? s.email.trim() : '';
-  const data = new FormData(document.getElementById('zajem')), p = priced(w)[+(data.get('size') ?? 0)];
+  const form = document.getElementById('zajem'), n = countOf(form), data = new FormData(form), p = priced(w)[+(data.get('size') ?? 0)];
   const k = +(data.get('variant') ?? 0), v = variantsOf(w)[k], price = v ? variantPrice(p, k) : p?.price;
-  const chosen = [p?.label, v?.label, price && money(price)].filter(Boolean).join(', ');
+  const chosen = [p?.label, v?.label, pieces(n), price && `${n > 1 ? 'celkem ' : ''}${sum(price, n)}`].filter(Boolean).join(', ');
   const text = `Ahoj, mám zájem o „${titleOf(w)}“${chosen ? ` (${chosen})` : ''}. Je ještě k mání?`;
   const d = document.getElementById('zprava');
   d.innerHTML = `<h2 id="zprava-t">Napiš mi</h2><p>${ig ? 'Zkopíruj si zprávu a vlož ji do chatu na Instagramu.' : 'Zprávu si před odesláním klidně uprav.'}</p>
@@ -202,7 +207,18 @@ export async function render() {
     const form = document.getElementById('zajem');
     if (form) form.onsubmit = (e) => { e.preventDefault(); inquiry(work); };
     // Po výběru provedení se jeho fotka ukáže velká.
+    if (form) {
+      total(work, form);
+      form.oninput = () => total(work, form);
+      form.onclick = (e) => {
+        const step = e.target.closest('[data-step]');
+        if (!step) return;
+        form.elements.count.value = Math.min(99, Math.max(1, countOf(form) + +step.dataset.step));
+        total(work, form);
+      };
+    }
     if (form) form.onchange = (e) => {
+      if (e.target.name === 'count') e.target.value = countOf(form);
       total(work, form);
       if (e.target.name !== 'variant') return;
       const big = document.querySelector('.detail figure img');

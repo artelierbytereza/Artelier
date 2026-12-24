@@ -137,7 +137,6 @@ function texts() {
   const s = store.content.site;
   shell(`<div class="form narrow"><h1>Fotka, kontakt a texty</h1><p><a class="btn" href="#upravit">Upravit přímo na webu</a></p>
   <h2>Úvodní strana (levá část)</h2>${field('name', 'Velký nadpis (název webu)', s.name)}${field('tagline', 'Věta pod nadpisem', s.tagline)}
-  ${field('btnSale', 'Text prvního tlačítka', s.btnSale, { ph: 'Vybrat obraz domů', hint: 'Ukáže se, jen když je něco k prodeji.' })}${field('btnAbout', 'Text druhého tlačítka', s.btnAbout, { ph: 'Kdo to maluje' })}
   ${colorField('heroBg', 'Barva pozadí', s.heroBg, '#ffd95e')}
   ${s.heroBg || s.heroBlob ? '<button type="button" class="plain" data-act="hero-reset">Vrátit původní barvy</button>' : ''}
   <h2>Menu nahoře</h2>${field('navGallery', 'První položka', s.navGallery, { ph: 'Galerie' })}${field('navSale', 'Druhá položka', s.navSale, { ph: 'K prodeji' })}${field('navAbout', 'Třetí položka', s.navAbout, { ph: 'O mně' })}
