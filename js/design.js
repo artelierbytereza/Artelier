@@ -3,7 +3,7 @@ import { store } from './store.js';
 import { config } from './config.js';
 import { access, fetchContent, publish } from './github.js';
 import { openWheel } from './wheel.js';
-import { prepareImage } from './images.js';
+import { paletteOf, prepareImage } from './images.js';
 import { FONTS, applyFonts, backdrop, contrast, isDark, isHex, newId, isNative, sizeOf, defaultPrices, kindOf } from './util.js';
 
 // [klíč v obsahu, název, kde na stránce, výchozí barva]
@@ -183,15 +183,20 @@ function decorate(rerender) {
   const swatches = document.querySelector('.swatches');
   if (swatches) {
     const pencil = make(`<button type="button" class="pencil" data-key="palette" aria-label="Upravit barvy obrazu" title="Upravit barvy obrazu">${PENCIL}</button>`);
-    pencil.onclick = () => editPalette(w, rerender);
+    // Upravují se barvy té fotky, která je zrovna vidět.
+    const shown = () => swatches.photo || w;
+    pencil.onclick = () => editPalette(shown(), rerender);
     swatches.append(pencil);
+    swatches.removeAttribute('role');
+    const chips = () => swatches.querySelectorAll('i').forEach((chip, i) => {
+      const photo = shown();
+      chip.tabIndex = 0; chip.setAttribute('role', 'button'); chip.setAttribute('aria-label', `Upravit barvu palety ${i + 1}`);
+      chip.onclick = () => openWheel(photo.palette[i], { title: `Paleta, barva ${i + 1}`, onPick: (c) => { photo.palette[i] = c; chip.style.background = c; save(); }, onClose: async () => { await flush(); drawBar(rerender); } });
+      chip.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); } };
+    });
+    chips();
+    swatches.addEventListener('palette', chips);
   }
-  document.querySelectorAll('.swatches i').forEach((chip, i) => {
-    chip.parentElement.removeAttribute('role');
-    chip.tabIndex = 0; chip.setAttribute('role', 'button'); chip.setAttribute('aria-label', `Upravit barvu palety ${i + 1}`);
-    chip.onclick = () => openWheel(w.palette[i], { title: `Paleta, barva ${i + 1}`, onPick: (c) => { w.palette[i] = c; chip.style.background = c; save(); }, onClose: async () => { await flush(); drawBar(rerender); } });
-    chip.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); } };
-  });
 }
 
 // Políčko s plusem ve složce: nová fotka se rovnou zařadí mezi kalendáře (nebo printy) k prodeji.
@@ -303,14 +308,15 @@ function workPhotos(w, figure, rerender) {
   let list = figure.querySelector('.shots');
   if (!list) { list = make('<ul class="shots"></ul>'); figure.append(list); }
   // Hlavní fotka je první v pořadí, ostatní jsou za ní.
-  const items = [...list.children], all = [{ image: w.image, thumb: w.thumb, w: w.w, h: w.h }, ...(w.photos || [])];
+  const items = [...list.children], all = [{ image: w.image, thumb: w.thumb, w: w.w, h: w.h, palette: w.palette }, ...(w.photos || [])];
   const reorder = async (order, focus) => {
     const [first, ...rest] = order;
     if (first.image !== w.image) {
       // Rozměry fotek nahraných dřív známe jen z náhledu.
       const img = items[all.indexOf(first)].querySelector('img');
       await img.decode().catch(() => {});
-      Object.assign(w, { image: first.image, thumb: first.thumb, w: first.w || img.naturalWidth || w.w, h: first.h || img.naturalHeight || w.h });
+      const palette = first.palette || await paletteOf(img.src).catch(() => w.palette);
+      Object.assign(w, { image: first.image, thumb: first.thumb, w: first.w || img.naturalWidth || w.w, h: first.h || img.naturalHeight || w.h, palette });
     }
     w.photos = rest;
     await commit();
@@ -342,7 +348,7 @@ function workPhotos(w, figure, rerender) {
         const img = await prepareImage(file), base = `photos/${newId()}${newId()}`;
         await store.addFile(`${base}.jpg`, img.full);
         await store.addFile(`${base}-m.jpg`, img.thumb);
-        (w.photos ||= []).push({ image: `${base}.jpg`, thumb: `${base}-m.jpg`, w: img.w, h: img.h });
+        (w.photos ||= []).push({ image: `${base}.jpg`, thumb: `${base}-m.jpg`, w: img.w, h: img.h, palette: img.palette });
       } catch (e) { failed.push(e.message); }
     }
     await commit();

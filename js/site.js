@@ -234,6 +234,23 @@ function showPhoto(src) {
   for (const b of document.querySelectorAll('[data-shot]')) {
     if (b.dataset.shot === big.getAttribute('src')) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   }
+  showPalette();
+}
+// Barvy pod názvem patří k fotce, která je zrovna vidět (u provedení zůstávají ty hlavní).
+async function showPalette() {
+  const box = document.querySelector('.swatches'), w = visible().find((x) => '#obraz-' + x.id === location.hash);
+  if (!box || !w) return;
+  const all = [...document.querySelectorAll('[data-shot]')], i = all.findIndex((b) => b.hasAttribute('aria-current'));
+  const photo = (i > 0 && w.photos?.[i - 1]) || w;
+  if (!photo.palette?.length) {
+    // Fotky přidané dřív barvy uložené nemají, spočítají se z náhledu.
+    try { photo.palette = await (await import('./images.js')).paletteOf(all[i].querySelector('img').src); } catch { return; }
+    if (all[i] !== document.querySelector('[data-shot][aria-current]')) return;
+  }
+  box.photo = photo;
+  box.querySelectorAll('i').forEach((el) => el.remove());
+  box.prepend(...photo.palette.map((c) => { const el = document.createElement('i'); el.style.background = c; return el; }));
+  box.dispatchEvent(new Event('palette'));
 }
 // Listování fotkami dokola: šipkami, klávesami nebo přejetím prstem.
 function turnPhoto(by) {

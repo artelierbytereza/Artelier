@@ -41,6 +41,13 @@ function palette(img) {
   }
   return out.map((p) => '#' + p.map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''));
 }
+// Barvy fotky, která už je na webu.
+export async function paletteOf(src) {
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  return palette(img);
+}
 export async function prepareImage(file) {
   const img = await openImage(file), big = draw(img, 2000);
   return { full: await jpeg(big, 0.86), thumb: await jpeg(draw(img, 900), 0.82), w: big.width, h: big.height, palette: palette(img) };

@@ -118,7 +118,7 @@ function openDropper(done) {
   let ready = false, wanted;
   const show = async (w) => {
     ready = false; wanted = w; status.textContent = 'Načítám obraz…';
-    d.querySelectorAll('.drop-list button').forEach((b, i) => b.setAttribute('aria-pressed', works[i] === w));
+    d.querySelectorAll('.drop-list button').forEach((b, i) => b.setAttribute('aria-pressed', works[i].id === w.id));
     try {
       const img = await picture(w.image);
       if (wanted !== w) return;
@@ -155,7 +155,9 @@ function openDropper(done) {
   d.onclose = () => d.remove();
   d.showModal();
   const id = location.hash.replace(/^#(sprava-)?obraz-/, '');
-  show(works.find((w) => w.id === id) || works[0]);
+  // Kapátko otevře fotku, která je na stránce kalendáře zrovna vidět.
+  const own = works.find((w) => w.id === id), photo = document.querySelector('.swatches')?.photo;
+  show(own && photo ? { ...own, ...photo } : own || works[0]);
 }
 
 // Každé políčko s barvou na webu i ve správě otevře kolo.
