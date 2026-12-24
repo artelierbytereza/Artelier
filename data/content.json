@@ -186,12 +186,16 @@
       "status": "sale",
       "prices": [
         {
-          "label": "Tisk 20 × 20 cm",
-          "price": "200"
+          "label": "Tisk A4",
+          "price": "199"
         },
         {
-          "label": "Tisk 30 × 30 cm",
-          "price": "300"
+          "label": "Tisk A3",
+          "price": "299"
+        },
+        {
+          "label": "Tisk A2",
+          "price": "399"
         }
       ],
       "image": "images/twyuy7lmjyeu.jpg",
@@ -199,13 +203,13 @@
       "w": 2000,
       "h": 1390,
       "palette": [
-        "#c5bba5",
-        "#6d6d31",
-        "#303409",
-        "#c3b435",
+        "#c4b9a3",
+        "#1c210b",
+        "#bcae33",
+        "#eee9cb",
         "#948e6d"
       ],
-      "bg": "#d7cdb6",
+      "bg": "#d8cdb6",
       "colors": {},
       "size": 90
     },
