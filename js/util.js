@@ -44,6 +44,8 @@ export const FONTS = {
   playfair: ['Playfair Display (elegantní)', '"Playfair Display",Georgia,serif'],
   caveat: ['Caveat (ručně psané)', 'Caveat,cursive'],
 };
+// Velikost písma v procentech, v rozumných mezích.
+export const percent = (v, from, to) => (Number.isFinite(+v) && +v > 0 ? Math.min(to, Math.max(from, +v)) : 100);
 export function applyFonts(site) {
   const root = document.documentElement.style;
   for (const [prop, key] of [['--display', site.fontTitle], ['--body', site.fontText]]) {

@@ -335,3 +335,13 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .turn svg{width:24px;height:auto}
 .turn.prev{left:calc(50cqw - var(--ph) / 2 + 10px)}.turn.next{right:calc(50cqw - var(--ph) / 2 + 10px)}.turn.next svg{transform:scaleX(-1)}
 @media(hover:hover){.turn:hover{background:#fff}}
+/* Velikost písma: tužky zůstávají pořád stejně velké */
+.pencil{zoom:calc(1/var(--z,1))}
+.text-size{display:grid;gap:4px;font-weight:600;margin-block:12px}
+dialog.edit-box .text-size input[type=range]{padding:0;border:0;min-height:36px;width:100%}
+/* Zvětšené nápisy se na úzkém telefonu zalomí, místo aby přetekly */
+[data-edit]:not(.brand){max-width:100%;overflow-wrap:anywhere;min-width:0}
+main .btn,.contact-row .value{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.work .cap strong{min-width:0;max-width:100%;overflow-wrap:anywhere}.work{overflow:clip}
+.size-tool{margin-bottom:12px}.size-pencil{position:relative;z-index:2}.size-tool{justify-self:start;align-self:start;width:max-content;max-width:100%}.editing .count .size-pencil{width:34px;height:34px;border:1.5px solid #231a20;border-radius:50%;background:#fff}
+footer .links a{max-width:100%;overflow-wrap:anywhere}

@@ -4,7 +4,7 @@ import { config } from './config.js';
 import { access, fetchContent, publish } from './github.js';
 import { openWheel } from './wheel.js';
 import { paletteOf, prepareImage } from './images.js';
-import { FONTS, applyFonts, backdrop, contrast, isDark, isHex, newId, isNative, sizeOf, defaultPrices, kindOf } from './util.js';
+import { FONTS, applyFonts, backdrop, contrast, isDark, isHex, newId, isNative, sizeOf, defaultPrices, kindOf, percent } from './util.js';
 
 // [klíč v obsahu, název, kde na stránce, výchozí barva]
 const PARTS = [
@@ -37,6 +37,29 @@ const TEXT = {
   'cat|title': 'Název karty', 'cat|text': 'Popisek karty', 'w:title': 'Název obrazu', 'w:description': 'Popis obrazu', 'w:year': 'Rok',
 };
 const LONG = ['buyPaper', 'buyShip', 'buyTime', 'buyPay', 'howToBuy', 'about', 'w:description'];
+// Texty, které píše web sám: mění se u nich jen velikost. Poslední údaj říká, kam patří tužka.
+const SIZES = [
+  ['cap', 'Popisky u obrázků', '.work .cap', 'grid'],
+  ['heading', 'Nadpis složky', '.sale > h1:not([data-edit])', 'in'],
+  ['filters', 'Přepínání složek', '.filters', 'chip'],
+  ['buyLabels', 'Názvy informací', '.buy dt', 'in'],
+  ['howBtn', 'Tlačítko', '.how .btn', 'after'],
+  ['aboutBtn', 'Tlačítka', '.about .actions', 'chip'],
+  ['contactLabels', 'Označení kontaktů', '.contact-row > span', 'in'],
+  ['sold', 'Prodáno', '.info .sold', 'in'],
+  ['sizeTitle', 'Nadpis výběru velikosti', '#zajem fieldset:not(.variants) legend', 'in'],
+  ['sizeList', 'Velikosti a ceny', '#zajem fieldset:not(.variants) label', 'in'],
+  ['trim', 'Poznámka o oříznutí', '.trim', 'in'],
+  ['variantTitle', 'Nadpis výběru provedení', '#zajem .variants legend', 'in'],
+  ['variantList', 'Provedení', '#zajem .variants label > span', 'in'],
+  ['count', 'Počet kusů', '.count > label', 'in'],
+  ['total', 'Cena', '.total', 'chip'],
+  ['order', 'Tlačítko Mám zájem', '#zajem > .btn', 'chip'],
+  ['pager', 'Předchozí a další', '.pager:has(a)', 'chip'],
+  ['footLogo', 'Logo v patičce', 'footer .brand', 'chip'],
+  ['footLinks', 'Odkazy v patičce', 'footer .links', 'chip'],
+  ['footYear', 'Rok v patičce', 'footer .small', 'in'],
+];
 const PENCIL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
 // Kam se ukládá barva nápisu. Logo má vlastní klíče, podle toho, kde stojí.
@@ -47,8 +70,22 @@ function colorSlot(el) {
   const w = work();
   return w ? [(w.colors ||= {}), key.slice(2)] : null;
 }
+// Kam se ukládá velikost nápisu. Nadpis stránky má vlastní, i když má stejný text jako položka v menu.
+function sizeSlot(el) {
+  const key = el.dataset.edit, site = store.content.site;
+  if (key.startsWith('w:')) { const w = work(); return w ? [w, key.slice(2)] : null; }
+  if (key === 'name') return [site, el.matches('.brand') ? 'logoTop' : 'logoHero'];
+  return [site, key.startsWith('nav') && el.tagName === 'H1' ? key + '|h1' : key];
+}
+const sizeOfText = (el) => { const slot = sizeSlot(el); return percent(slot?.[0].sizes?.[slot[1]], 50, 200); };
+function zoomText(el, size) {
+  el.style.zoom = size === 100 ? '' : size / 100;
+  if (size === 100) el.style.removeProperty('--z'); else el.style.setProperty('--z', size / 100);
+}
 function paintText() {
+  for (const [key, , where] of SIZES) for (const el of document.querySelectorAll(where)) zoomText(el, percent(store.content.site.sizes?.['s|' + key], 50, 200));
   for (const el of document.querySelectorAll('[data-edit]')) {
+    zoomText(el, sizeOfText(el));
     if (el.dataset.edit === 'name') continue;
     const slot = colorSlot(el), value = slot?.[0][slot[1]];
     // Vybraná položka menu má tmavý podklad, tam necháváme bílé písmo.
@@ -124,7 +161,12 @@ function decorate(rerender) {
       e.preventDefault();
       const target = own ? work() : card ? ((site.cats ||= {})[name] ||= {}) : site, field = own ? key.slice(2) : card ? part : key;
       const [bag, slot] = colorSlot(el);
-      editText(label, target[field] || (own || LONG.includes(key) || ['phone', 'email', 'instagram'].includes(key) ? '' : el.textContent.trim()), LONG.includes(key), el, bag[slot], async (value, color) => {
+      editText(label, target[field] || (own || LONG.includes(key) || ['phone', 'email', 'instagram'].includes(key) ? '' : el.textContent.trim()), LONG.includes(key), el, bag[slot], async (value, color, size) => {
+        if (size) {
+          const [owner, name] = sizeSlot(el);
+          owner.sizes ||= {};
+          if (size === 100) delete owner.sizes[name]; else owner.sizes[name] = size;
+        }
         if (color) bag[slot] = color;
         else if (color === null) delete bag[slot];
         if (value) target[field] = value;
@@ -135,6 +177,15 @@ function decorate(rerender) {
     };
     // U nadpisů a odstavců patří tužka na konec řádku, jinde hned za prvek.
     if (/^(H1|H2|H3|P)$/.test(el.tagName)) el.append(b); else el.after(b);
+  }
+  for (const [key, label, where, place] of SIZES) {
+    const all = document.querySelectorAll(where), [el] = all;
+    if (!el) continue;
+    const title = `Velikost: ${label}`;
+    const b = make(place === 'grid' || place === 'chip' ? `<button type="button" class="tool size-tool">${PENCIL}${title}</button>` : `<button type="button" class="pencil size-pencil" aria-label="${title}" title="${title}">${PENCIL}</button>`);
+    b.dataset.size = key;
+    b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); editSize(label, 's|' + key, all, rerender); };
+    if (place === 'grid') document.querySelector('.grid').before(b); else if (place === 'in') el.append(b); else el.after(b);
   }
   // Barvy: tlačítko v rohu každé části.
   const tools = new Map();
@@ -381,9 +432,28 @@ function dialog(html) {
   return d;
 }
 
+// Okno jen s velikostí; posouvání je hned vidět na stránce.
+function editSize(label, key, all, rerender) {
+  const site = store.content.site, before = percent(site.sizes?.[key], 50, 200);
+  const d = dialog(`<form method="dialog"><strong>${label}</strong>
+    <label class="text-size"><span>Velikost písma: <output>${before} %</output></span><input type="range" min="50" max="200" step="5" value="${before}" data-size></label>
+    <div class="actions"><button class="btn">Uložit</button><button type="button" class="btn quiet" data-cancel>Zrušit</button></div></form>`);
+  const range = d.querySelector('[data-size]'), show = (size) => all.forEach((el) => zoomText(el, size));
+  let saved = false;
+  range.oninput = () => { d.querySelector('output').textContent = range.value + ' %'; show(+range.value); };
+  d.addEventListener('close', () => { if (!saved) show(before); });
+  d.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault(); saved = true; d.close();
+    site.sizes ||= {};
+    if (+range.value === 100) delete site.sizes[key]; else site.sizes[key] = +range.value;
+    save(); await flush(); drawBar(rerender);
+  };
+}
+
 function editText(title, value, long, el, color, done) {
   const d = dialog(`<form method="dialog"><label for="edit-text"></label>${long ? '<textarea id="edit-text" rows="7"></textarea>' : '<input id="edit-text" type="text">'}
     <div class="text-color"><label><input type="color">Barva písma</label><button type="button" class="plain" data-original>Původní barva</button></div>
+    <label class="text-size"><span>Velikost písma: <output></output></span><input type="range" min="50" max="200" step="5" data-size></label>
     <div class="actions"><button class="btn">Uložit</button><button type="button" class="btn quiet" data-cancel>Zrušit</button></div></form>`);
   d.querySelector('label').textContent = title;
   const input = d.querySelector('#edit-text');
@@ -395,15 +465,19 @@ function editText(title, value, long, el, color, done) {
   picker.value = isHex(color) ? color : shown(el);
   picker.oninput = () => { chosen = picker.value; el.style.color = chosen; };
   d.querySelector('[data-original]').onclick = () => { chosen = null; el.style.color = ''; picker.value = shown(el); };
-  d.addEventListener('close', () => { if (!saved) el.style.color = before; });
-  d.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = input.value.trim(); saved = true; d.close(); done(v, chosen); };
+  const range = d.querySelector('[data-size]'), out = d.querySelector('output'), sizeBefore = sizeOfText(el);
+  let size;
+  range.value = sizeBefore; out.textContent = sizeBefore + ' %';
+  range.oninput = () => { size = +range.value; out.textContent = size + ' %'; zoomText(el, size); };
+  d.addEventListener('close', () => { if (!saved) { el.style.color = before; zoomText(el, sizeBefore); } });
+  d.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = input.value.trim(); saved = true; d.close(); done(v, chosen, size); };
 }
 
 function fonts(rerender) {
   const site = store.content.site;
   const select = (key, label, fallback, skip) => `<label>${label}<select data-font="${key}">${Object.entries(FONTS).filter(([k]) => k !== skip)
     .map(([k, [name]]) => `<option value="${k}" ${k === (site[key] || fallback) ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`;
-  const d = dialog(`<strong>Písmo</strong>${select('fontTitle', 'Nadpisy', 'gabarito')}${select('fontText', 'Ostatní text', 'figtree', 'caveat')}
+  const d = dialog(`<strong>Písmo</strong>${select('fontTitle', 'Nadpisy', 'gabarito')}${select('fontText', 'Ostatní text', 'figtree', 'caveat')}<p>Velikost změníte u každého textu zvlášť, jeho tužkou.</p>
     <div class="actions"><button type="button" class="btn" data-cancel>Hotovo</button></div>`);
   d.oninput = (e) => { site[e.target.dataset.font] = e.target.value; applyFonts(site); save(); };
   d.addEventListener('close', async () => { await flush(); drawBar(rerender); });
