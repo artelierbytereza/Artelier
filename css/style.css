@@ -351,3 +351,13 @@ footer .links a{max-width:100%;overflow-wrap:anywhere}
 .tools{pointer-events:none}.tools>*{pointer-events:auto}
 .editing main .pencil{position:relative;z-index:4}
 @media(max-width:760px){.editing .page>h1,.editing .page>h2,.editing .band h2{padding-top:52px}.editing .contact>h2{padding-top:140px}}
+/* Informace pro kupující: číslo v nepravidelném tvaru a víc místa pod čarou */
+.buy{counter-reset:b;padding-top:44px;gap:28px}
+.buy>div,.editing .buy .only-edit{counter-increment:b;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;align-content:start}
+.buy>div.only-edit{display:none}.editing .buy>div.only-edit{display:grid}
+.buy>div::before{content:counter(b);grid-row:1/3;display:grid;place-items:center;width:56px;height:52px;background:var(--bg);color:#231a20;font:600 24px/1 var(--display);border-radius:47% 53% 58% 42%/61% 39% 52% 48%}
+.buy>div:nth-child(even)::before{border-radius:60% 40% 44% 56%/44% 56% 42% 58%}
+.buy>div:nth-child(3)::before{border-radius:42% 58% 53% 47%/52% 48% 61% 39%}
+.buy dt{align-self:end}.buy dd{align-self:start}
+.buy>div::before{align-self:start}.buy+p{margin-top:32px}
+@media(min-width:700px) and (max-width:1099px){.buy{grid-template-columns:1fr 1fr}}
