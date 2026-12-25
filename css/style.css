@@ -345,3 +345,9 @@ main .btn,.contact-row .value{max-width:100%;overflow-wrap:anywhere;white-space:
 .work .cap strong{min-width:0;max-width:100%;overflow-wrap:anywhere}.work{overflow:clip}
 .size-tool{margin-bottom:12px}.size-pencil{position:relative;z-index:2}.size-tool{justify-self:start;align-self:start;width:max-content;max-width:100%}.editing .count .size-pencil{width:34px;height:34px;border:1.5px solid #231a20;border-radius:50%;background:#fff}
 footer .links a{max-width:100%;overflow-wrap:anywhere}
+/* V úpravách leží texty karet nad odkazem na složku, aby šla kliknout i tužka u popisku */
+.editing .cat-text{position:relative;z-index:3}
+/* Tužky jsou vždy nad štítky s barvami a prázdné místo mezi štítky nic nezakrývá */
+.tools{pointer-events:none}.tools>*{pointer-events:auto}
+.editing main .pencil{position:relative;z-index:4}
+@media(max-width:760px){.editing .page>h1,.editing .page>h2,.editing .band h2{padding-top:52px}.editing .contact>h2{padding-top:140px}}
