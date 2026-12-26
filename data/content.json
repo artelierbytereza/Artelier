@@ -43,21 +43,38 @@
       "howToBuy": 90,
       "about": 85,
       "contactText": 85,
-      "email": 85,
-      "phone": 85,
-      "instagram": 85,
+      "email": 70,
+      "phone": 70,
+      "instagram": 70,
       "buyPaper": 85,
       "buyShip": 85,
       "buyPay": 85,
-      "buyTime": 85,
-      "s|buyLabels": 90
+      "s|buyLabels": 90,
+      "n|all": 85
     },
     "contactText": "Napiš nebo zavolej, ráda odpovím.",
     "buyPaper": "Fotopapír s gramáží 250 g/m²",
     "buyShip": "Odesílám do 14 dnů poštou nebo osobní odběr dle domluvy",
-    "buyTime": "Do 14 dnů",
     "buyPay": "Převodem",
-    "bgTop": "#fff7ea"
+    "bgTop": "#fff7ea",
+    "buyShipName": "Doba dodání a doprava",
+    "how_0": "Vyber si obraz a velikost a klikni na \"Mám zájem\".",
+    "how_1": "Pošli mi připravenou zprávu.",
+    "how_2": "Domluvíme se na platbě a dopravě.",
+    "howList": [
+      "how_0",
+      "how_1",
+      "how_2"
+    ],
+    "buyList": [
+      "buyPaper",
+      "buyShip",
+      "buyPay"
+    ],
+    "photos": [
+      "photos/ek3d8cu2ydxf.jpg",
+      "photos/pdxhaci62qhz.jpg"
+    ]
   },
   "works": [
     {
