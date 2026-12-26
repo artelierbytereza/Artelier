@@ -76,7 +76,9 @@ function sizeSlot(el) {
   if (key === 'name') return [site, el.matches('.brand') ? 'logoTop' : 'logoHero'];
   return [site, key.startsWith('nav') && el.tagName === 'H1' ? key + '|h1' : key];
 }
-const sizeOfText = (el) => { const slot = sizeSlot(el); return percent(slot?.[0].sizes?.[slot[1]], 50, 200); };
+// Názvy políček a kontaktů měly dřív jednu společnou velikost; platí, dokud nedostanou vlastní.
+const sharedSize = (key) => store.content.site.sizes?.[/^buy\w+Name$/.test(key) ? 's|buyLabels' : /^(email|phone|instagram)Name$/.test(key) ? 's|contactLabels' : ''];
+const sizeOfText = (el) => { const slot = sizeSlot(el); return percent(slot?.[0].sizes?.[slot[1]] ?? sharedSize(el.dataset.edit), 50, 200); };
 function zoomText(el, size) {
   el.style.zoom = size === 100 ? '' : size / 100;
   if (size === 100) el.style.removeProperty('--z'); else el.style.setProperty('--z', size / 100);
@@ -164,7 +166,7 @@ function decorate(rerender) {
         if (size) {
           const [owner, name] = sizeSlot(el);
           owner.sizes ||= {};
-          if (size === 100) delete owner.sizes[name]; else owner.sizes[name] = size;
+          if (size === 100 && !sharedSize(key)) delete owner.sizes[name]; else owner.sizes[name] = size;
         }
         if (color) bag[slot] = color;
         else if (color === null) delete bag[slot];

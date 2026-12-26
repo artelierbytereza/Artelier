@@ -368,3 +368,8 @@ footer .links a{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:699px){.top nav{margin:0 -8px 0 auto;justify-content:flex-end;gap:2px}.top nav a{padding-inline:8px}}
 @media(max-width:420px){.top nav{width:calc(100% + 8px)}}
 @media(max-width:350px){.top nav{gap:0}.top nav a{padding-inline:7px}}
+/* Menší čísla v nepravidelných tvarech, stejně velká v obou řadách bez ohledu na velikost písma */
+.steps li::before,.buy>div::before{width:42px;height:39px;font-size:18px}
+.steps li::before{zoom:calc(1/var(--z,1))}
+.steps li,.buy>div{column-gap:12px}
+@media(max-width:699px){.steps li::before,.buy>div::before{width:32px;height:30px;font-size:15px}.steps{gap:16px}.buy{gap:20px;padding-top:32px}}
