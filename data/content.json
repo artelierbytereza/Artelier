@@ -1,8 +1,8 @@
 {
   "site": {
     "name": "Arteliér",
-    "tagline": "Barevné obrázky, které by radši visely u tebe doma.",
-    "about": "Maluji grafické malby, specializuji se na impresionismus, hlavně květiny, krajinu a věci které mě inspirují.\nKaždý obraz vzniká tah po tahu, stejně jako na plátně. Jen si u toho neušpiním stůl.",
+    "tagline": "Grafické umění, které by radši viselo u tebe doma.",
+    "about": "Maluji grafické malby, specializuji se na impresionismus, hlavně květiny a krajinu.\n\nKaždý obraz vzniká tah po tahu, stejně jako na plátně. Jen si u toho neušpiním stůl.",
     "portrait": "photos/zgdwmwcercah.jpg",
     "instagram": "artelier.by.tereza",
     "email": "terezaktlk@gmail.com",
@@ -17,7 +17,7 @@
     "cats": {
       "Kalendáře": {
         "text": "Celý rok s mými malbami na jednom místě.",
-        "image": "photos/k62cqyve3ejx.jpg"
+        "image": "photos/osq6lb8qj9sd.jpg"
       },
       "Printy": {
         "text": "Tisky mých obrázků k tobě domů.",
@@ -36,7 +36,28 @@
     "ico_email": "#ffd1c6",
     "ico_instagram": "#f0cca1",
     "bgHow": "#f9b8a6",
-    "helloTitle": "Ahoj! Jmenuji se Tereza."
+    "helloTitle": "Ahoj! Jmenuji se Tereza.",
+    "sizes": {
+      "tagline": 80,
+      "galleryText": 80,
+      "howToBuy": 90,
+      "about": 85,
+      "contactText": 85,
+      "email": 85,
+      "phone": 85,
+      "instagram": 85,
+      "buyPaper": 85,
+      "buyShip": 85,
+      "buyPay": 85,
+      "buyTime": 85,
+      "s|buyLabels": 90
+    },
+    "contactText": "Napiš nebo zavolej, ráda odpovím.",
+    "buyPaper": "Fotopapír s gramáží 250 g/m²",
+    "buyShip": "Odesílám do 14 dnů poštou nebo osobní odběr dle domluvy",
+    "buyTime": "Do 14 dnů",
+    "buyPay": "Převodem",
+    "bgTop": "#fff7ea"
   },
   "works": [
     {
@@ -387,7 +408,7 @@
       "id": "r58hsn",
       "title": "Kalendář 2027",
       "description": "",
-      "year": "2026",
+      "year": "Kalendář je zaměřen na detailní malby přírody a práci se světlem a stíny.",
       "category": "Kalendáře",
       "status": "sale",
       "prices": [
@@ -408,19 +429,90 @@
           ]
         }
       ],
-      "image": "images/ku4bqsoeq4u5.jpg",
-      "thumb": "images/ku4bqsoeq4u5-m.jpg",
-      "w": 1344,
-      "h": 756,
+      "image": "images/reh4yyp3qr10.jpg",
+      "thumb": "images/reh4yyp3qr10-m.jpg",
+      "w": 864,
+      "h": 1152,
       "palette": [
-        "#ececea",
-        "#95afac",
-        "#567b80",
-        "#b8c9cb",
-        "#cdb6a5"
+        "#d5d5d0",
+        "#928972",
+        "#54502e",
+        "#b6a995",
+        "#756d53"
       ],
       "colors": {},
-      "size": 90
+      "size": 90,
+      "photos": [
+        {
+          "image": "photos/m1ml0mvshxt6.jpg",
+          "thumb": "photos/m1ml0mvshxt6-m.jpg",
+          "palette": [
+            "#d6d3cd",
+            "#979187",
+            "#324d54",
+            "#b6b1a9",
+            "#55686a"
+          ]
+        },
+        {
+          "image": "photos/r5lcmi8c7nyg.jpg",
+          "thumb": "photos/r5lcmi8c7nyg-m.jpg",
+          "w": 864,
+          "h": 1152,
+          "palette": [
+            "#d7d6d2",
+            "#cd776b",
+            "#70658a",
+            "#665230",
+            "#0e0d0c"
+          ]
+        },
+        {
+          "image": "photos/wff8wlad10r8.jpg",
+          "thumb": "photos/wff8wlad10r8-m.jpg",
+          "palette": [
+            "#d76868",
+            "#d2d0ca",
+            "#321a27",
+            "#8f3a40",
+            "#ebebe7"
+          ]
+        },
+        {
+          "image": "photos/gpfhicrmuv9b.jpg",
+          "thumb": "photos/gpfhicrmuv9b-m.jpg",
+          "w": 864,
+          "h": 1152,
+          "palette": [
+            "#d7d7d2",
+            "#8e8577",
+            "#394555",
+            "#afb2b4",
+            "#5b6573"
+          ]
+        },
+        {
+          "image": "photos/ztzgkmse0omq.jpg",
+          "thumb": "photos/ztzgkmse0omq-m.jpg",
+          "palette": [
+            "#d6d7d0",
+            "#b36d55",
+            "#e78954",
+            "#d86f2f",
+            "#a7918b"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "label": "Kroužková vazba",
+          "image": "photos/z0r4cgr1qa3f.jpg"
+        },
+        {
+          "label": "Kancelářské spony a provázek",
+          "image": "photos/hc157wx2hihn.jpg"
+        }
+      ]
     }
   ]
 }
