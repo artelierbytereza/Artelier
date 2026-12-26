@@ -73,7 +73,8 @@
     ],
     "photos": [
       "photos/ek3d8cu2ydxf.jpg",
-      "photos/pdxhaci62qhz.jpg"
+      "photos/pdxhaci62qhz.jpg",
+      "photos/9yucqs9nlh5r.jpg"
     ]
   },
   "works": [
@@ -530,6 +531,44 @@
           "image": "photos/hc157wx2hihn.jpg"
         }
       ]
+    },
+    {
+      "id": "gp9vvx",
+      "title": "Kalendář",
+      "description": "",
+      "year": "2026",
+      "category": "Kalendáře",
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Kalendář A4",
+          "price": "",
+          "v": [
+            "400",
+            "250"
+          ]
+        },
+        {
+          "label": "Kalendář A3",
+          "price": "",
+          "v": [
+            "500",
+            "350"
+          ]
+        }
+      ],
+      "image": "images/0wpwejlytn7a.jpg",
+      "thumb": "images/0wpwejlytn7a-m.jpg",
+      "w": 864,
+      "h": 1152,
+      "palette": [
+        "#75c8e8",
+        "#eaeaea",
+        "#cf5412",
+        "#714a2b",
+        "#f0ac6a"
+      ],
+      "bg": "#cecece"
     }
   ]
 }
