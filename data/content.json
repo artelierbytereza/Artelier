@@ -536,7 +536,7 @@
       "id": "gp9vvx",
       "title": "Kalendář 2024",
       "description": "",
-      "year": "2026",
+      "year": "Kalendář s krajinou v různých ročních obdobích.",
       "category": "Kalendáře",
       "status": "sale",
       "prices": [
@@ -629,7 +629,7 @@
       "id": "8hgg1m",
       "title": "Kalendář 2025",
       "description": "",
-      "year": "2026",
+      "year": "Kalendář zachycující proměny krajin, nálad a denního světla.",
       "category": "Kalendáře",
       "status": "sale",
       "prices": [
@@ -660,6 +660,98 @@
         "#4d1317",
         "#6f5254",
         "#3b4d2b"
+      ],
+      "colors": {},
+      "photos": [
+        {
+          "image": "photos/j3zvha4md9h1.jpg",
+          "thumb": "photos/j3zvha4md9h1-m.jpg",
+          "w": 864,
+          "h": 1152,
+          "palette": [
+            "#d1d1ce",
+            "#1553a6",
+            "#0d0e0f",
+            "#4c4334",
+            "#96938e"
+          ]
+        },
+        {
+          "image": "photos/ls6v64m9qe46.jpg",
+          "thumb": "photos/ls6v64m9qe46-m.jpg",
+          "w": 864,
+          "h": 1152,
+          "palette": [
+            "#d5d2ca",
+            "#538fb1",
+            "#38734d",
+            "#a18b6e",
+            "#8db5c4"
+          ]
+        },
+        {
+          "image": "photos/j60i1lwjlc8y.jpg",
+          "thumb": "photos/j60i1lwjlc8y-m.jpg",
+          "w": 864,
+          "h": 1152,
+          "palette": [
+            "#ce4c17",
+            "#d4d4cf",
+            "#526d12",
+            "#879aa6",
+            "#8da145"
+          ]
+        },
+        {
+          "image": "photos/8s0rf7nojkyk.jpg",
+          "thumb": "photos/8s0rf7nojkyk-m.jpg",
+          "w": 864,
+          "h": 1152,
+          "palette": [
+            "#d2d1cc",
+            "#2b2f32",
+            "#75716a",
+            "#b8b6af",
+            "#484d51"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "za14w9",
+      "title": "Kalendář 2026",
+      "description": "Kalendář zobrazující proměny světa v čase abstraktními malbami",
+      "year": "2026",
+      "category": "Kalendáře",
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Kalendář A4",
+          "price": "",
+          "v": [
+            "400",
+            "250"
+          ]
+        },
+        {
+          "label": "Kalendář A3",
+          "price": "",
+          "v": [
+            "500",
+            "350"
+          ]
+        }
+      ],
+      "image": "images/swbcsmgrued1.jpg",
+      "thumb": "images/swbcsmgrued1-m.jpg",
+      "w": 1500,
+      "h": 2000,
+      "palette": [
+        "#d8d6d0",
+        "#8898a8",
+        "#314b71",
+        "#c6baad",
+        "#566a86"
       ]
     }
   ]
