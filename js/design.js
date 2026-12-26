@@ -4,7 +4,7 @@ import { config } from './config.js';
 import { access, fetchContent, publish } from './github.js';
 import { openWheel } from './wheel.js';
 import { paletteOf, prepareImage } from './images.js';
-import { FONTS, applyFonts, backdrop, contrast, isDark, isHex, newId, isNative, sizeOf, defaultPrices, kindOf, percent, pointsOf, POINTS } from './util.js';
+import { FONTS, applyFonts, backdrop, contrast, isDark, isHex, newId, isNative, sizeOf, defaultPrices, kindOf, percent, pointsOf, POINTS, askTexts } from './util.js';
 
 // [klíč v obsahu, název, kde na stránce, výchozí barva]
 const PARTS = [
@@ -193,6 +193,12 @@ function decorate(rerender) {
     b.dataset.size = key;
     b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); editSize(label, 's|' + key, all, rerender); };
     if (place === 'grid') document.querySelector('.grid').before(b); else if (place === 'in') el.append(b); else el.after(b);
+  }
+  const order = document.querySelector('#zajem > .btn');
+  if (order) {
+    const b = make(`<button type="button" class="tool" data-ask>${PENCIL}Zpráva po kliknutí</button>`);
+    b.onclick = () => editAsk(rerender);
+    order.after(b);
   }
   for (const list of document.querySelectorAll('[data-points]')) points(list, rerender);
   // Barvy: tlačítko v rohu každé části.
@@ -523,6 +529,27 @@ function editSize(label, key, all, rerender) {
   };
 }
 
+// Okno, které se kupujícímu otevře po kliknutí na Mám zájem.
+function editAsk(rerender) {
+  const site = store.content.site, now = askTexts(site);
+  const d = dialog(`<form method="dialog"><h2>Zpráva po kliknutí na Mám zájem</h2>
+    <label>Nadpis okna<input type="text" name="askTitle"></label><label>Věta pod nadpisem<input type="text" name="askHint"></label>
+    <label>Předepsaná zpráva<textarea name="askText" rows="4"></textarea></label>
+    <p class="small">Místo [obraz] se samo doplní, co si člověk vybral: název, velikost, počet kusů a cena. Platí pro všechny obrazy i kalendáře.</p>
+    <div class="actions"><button class="btn">Uložit</button><button type="button" class="btn quiet" data-cancel>Zrušit</button></div>
+    <button type="button" class="plain" data-usual>Vrátit původní texty</button></form>`);
+  const form = d.querySelector('form'), keys = Object.keys(now), fill = (texts) => { for (const k of keys) form.elements[k].value = texts[k]; };
+  fill(now);
+  form.elements.askText.focus();
+  d.querySelector('[data-usual]').onclick = () => fill(askTexts({ instagram: site.instagram }));
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const usual = askTexts({ instagram: site.instagram });
+    for (const k of keys) { const v = form.elements[k].value.trim(); if (v && v !== usual[k]) site[k] = v; else delete site[k]; }
+    d.close(); save(); await flush(); await rerender();
+    document.querySelector('[data-ask]')?.focus({ preventScroll: true });
+  };
+}
 function editText(title, value, long, el, color, done) {
   const d = dialog(`<form method="dialog"><label for="edit-text"></label>${long ? '<textarea id="edit-text" rows="7"></textarea>' : '<input id="edit-text" type="text">'}
     <div class="text-color"><label><input type="color">Barva písma</label><button type="button" class="plain" data-original>Původní barva</button></div>

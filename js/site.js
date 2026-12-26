@@ -3,7 +3,7 @@ import { config } from './config.js';
 import { access } from './github.js';
 import { designer, paint, allowed, startEditing } from './design.js';
 import './wheel.js';
-import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, variantsOf, variantPrice, isNative, sizeOf, blobStyle, pointsOf, BUY_NAMES } from './util.js';
+import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, variantsOf, variantPrice, isNative, sizeOf, blobStyle, pointsOf, BUY_NAMES, askTexts } from './util.js';
 
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
@@ -177,9 +177,11 @@ function inquiry(w) {
   const form = document.getElementById('zajem'), n = countOf(form), data = new FormData(form), p = priced(w)[+(data.get('size') ?? 0)];
   const k = +(data.get('variant') ?? 0), v = variantsOf(w)[k], price = v ? variantPrice(p, k) : p?.price;
   const chosen = [p?.label, v?.label, pieces(n), price && `${n > 1 ? 'celkem ' : ''}${sum(price, n)}`].filter(Boolean).join(', ');
-  const text = `Ahoj, mám zájem o „${titleOf(w)}“${chosen ? ` (${chosen})` : ''}. Je ještě k mání?`;
+  // [obraz] ve zprávě se nahradí názvem a výběrem; když chybí, doplní se na konec, ať je jasné, o co jde.
+  const item = `„${titleOf(w)}“${chosen ? ` (${chosen})` : ''}`, words = askTexts(s);
+  const text = words.askText.includes('[obraz]') ? words.askText.split('[obraz]').join(item) : `${words.askText}\n${item}`;
   const d = document.getElementById('zprava');
-  d.innerHTML = `<h2 id="zprava-t">Napiš mi</h2><p>${ig ? 'Zkopíruj si zprávu a vlož ji do chatu na Instagramu.' : 'Zprávu si před odesláním klidně uprav.'}</p>
+  d.innerHTML = `<h2 id="zprava-t">${esc(words.askTitle)}</h2><p>${esc(words.askHint)}</p>
   <label for="zprava-text" class="sr">Zpráva</label><textarea id="zprava-text" rows="4">${esc(text)}</textarea>
   <div class="actions"><button class="btn ${ig ? '' : 'quiet'}" data-copy>Zkopírovat zprávu</button>
   ${ig ? `<a class="btn quiet" href="https://ig.me/m/${ig}" rel="noopener">Otevřít Instagram</a>` : ''}
@@ -206,6 +208,38 @@ addEventListener('click', (e) => {
   const link = e.target.closest?.('a[href^="#"]'), route = link?.getAttribute('href').slice(1);
   if (SECTIONS[route] && location.hash === '#' + route) scrollToSection(route);
 });
+// „K prodeji“ v horní liště rozbalí nabídku: Printy, Kalendáře a případné další složky.
+let menu;
+function closeMenu(focus) {
+  if (!menu) return;
+  const { box, link } = menu;
+  menu = null; box.remove(); link.setAttribute('aria-expanded', 'false');
+  if (focus) link.focus();
+}
+function openMenu(link) {
+  const s = store.content.site, all = visible().filter((w) => w.status === 'sale'), box = document.createElement('nav');
+  box.className = 'sale-menu'; box.setAttribute('aria-label', 'K prodeji');
+  box.innerHTML = [...new Set([...BASE_KINDS, ...kindsOf(all)])].map((x) => `<a href="${kindHref(x, 'prodej')}">${esc((s.cats?.[x]?.title || '').trim() || x)}</a>`).join('');
+  document.body.append(box);
+  const r = link.getBoundingClientRect(), wide = document.documentElement.clientWidth;
+  box.style.top = `${r.bottom + 6}px`;
+  box.style.left = `${Math.max(12, Math.min(r.left, wide - box.offsetWidth - 12))}px`;
+  link.setAttribute('aria-expanded', 'true');
+  menu = { box, link };
+  box.querySelector('a').focus({ preventScroll: true });
+}
+addEventListener('click', (e) => {
+  const link = e.target.closest?.('.top nav a[href="#k-prodeji"]'), open = menu?.link;
+  // Při úpravách odkaz vede rovnou na stránku, aby šla upravit.
+  if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && !document.body.classList.contains('editing')) {
+    e.preventDefault(); closeMenu();
+    if (open !== link) openMenu(link);
+  } else closeMenu();
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(true); });
+addEventListener('hashchange', () => closeMenu());
+addEventListener('scroll', () => closeMenu(), { passive: true });
+addEventListener('resize', () => closeMenu());
 let last;
 // Pořadí navštívených stránek, aby šipka zpět vrátila i na místo, odkud člověk přišel.
 history.scrollRestoration = 'manual';
