@@ -8,7 +8,7 @@ import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, bac
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
 const label = (w) => (w.status === 'sale' ? priceFrom(w) || 'K prodeji' : w.status === 'sold' ? 'Prodáno' : '');
-const NAV = { navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', allTitle: 'Galerie', btnAll: 'Celá galerie', galleryTitle: 'Moje tvorba', galleryText: 'Vyber si, co chceš vidět: printy, nebo kalendáře.', navContact: 'Kontakt', contactTitle: 'Kontakt', contactText: 'Napiš nebo zavolej, ráda odpovím.', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si, co chceš: printy, nebo kalendáře.' };
+const NAV = { aboutIg: 'Napsat na Instagramu', aboutMail: 'Napsat e-mail', navGallery: 'Galerie', navSale: 'K prodeji', navAbout: 'O mně', allTitle: 'Galerie', btnAll: 'Celá galerie', galleryTitle: 'Moje tvorba', galleryText: 'Vyber si, co chceš vidět: printy, nebo kalendáře.', navContact: 'Kontakt', contactTitle: 'Kontakt', contactText: 'Napiš nebo zavolej, ráda odpovím.', helloTitle: 'Ahoj!', helloBtn: 'Víc o mně', saleLead: 'Vyber si, co chceš: printy, nebo kalendáře.' };
 const t = (k) => esc((store.content.site[k] || '').trim() || NAV[k]);
 // Název „Arteliér“ se kreslí jako logo (css/logo.svg). Jiný název se píše běžným písmem.
 const word = (name) => (/^\s*arteli[eé]r\s*$/i.test(name || '') ? `<span class="logo" role="img" aria-label="${esc(name.trim())}"></span>` : esc(name));
@@ -145,7 +145,7 @@ function about() {
   const s = store.content.site, ig = instagramName(s.instagram), mail = isEmail(s.email) ? esc(s.email.trim()) : '';
   return `${header('o-mne')}<main><div class="page about${s.portrait ? ' has-photo' : ''}">${s.portrait ? `<span class="blob b1"><img src="${esc(store.img(s.portrait))}" alt="${esc(s.name)}"></span>` : ''}
   <div><h1 data-edit="navAbout">${t('navAbout')}</h1><div data-edit="about">${paragraphs(s.about).map((p) => `<p class="lead">${esc(p)}</p>`).join('')}</div>
-  ${ig || mail ? `<p class="actions">${ig ? `<a class="btn" href="https://ig.me/m/${ig}" rel="noopener">Napsat na Instagramu</a>` : ''}${mail ? `<a class="btn ${ig ? 'quiet' : ''}" href="mailto:${mail}">${mail}</a>` : ''}</p>` : ''}</div>${(s.photos || []).length ? `<ul class="photos${s.photos.length < 3 ? ' few' : ''}">${s.photos.map((src) => `<li><img src="${esc(store.img(src))}" alt="Fotka: ${esc(s.name)}" loading="lazy"></li>`).join('')}</ul>` : ''}</div>${steps(s)}</main>${footer()}`;
+  ${ig || mail ? `<p class="actions">${ig ? `<a class="btn" href="https://ig.me/m/${ig}" rel="noopener" data-edit="aboutIg">${t('aboutIg')}</a>` : ''}${mail ? `<a class="btn ${ig ? 'quiet' : ''}" href="mailto:${mail}" data-edit="aboutMail">${t('aboutMail')}</a>` : ''}</p>` : ''}</div>${(s.photos || []).length ? `<ul class="photos${s.photos.length < 3 ? ' few' : ''}">${s.photos.map((src) => `<li><img src="${esc(store.img(src))}" alt="Fotka: ${esc(s.name)}" loading="lazy"></li>`).join('')}</ul>` : ''}</div>${steps(s)}</main>${footer()}`;
 }
 // Papír A4, A3 i A2 má poměr stran 1 : 1,41. Obraz s jiným poměrem se při tisku trochu ořízne.
 const trimmed = (w) => {

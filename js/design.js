@@ -34,7 +34,7 @@ const TEXT = {
   howTitle: 'Nadpis o nákupu', helloTitle: 'Nadpis představení',
   buyPaper: 'Papír (jaký je a jeho gramáž)', buyShip: 'Doprava (způsob a cena)', buyTime: 'Doba dodání', buyPay: 'Platba',
   emailName: 'Označení e-mailu', phoneName: 'Označení telefonu', instagramName: 'Označení Instagramu',
-  helloBtn: 'Text tlačítka', about: 'O mně (nový řádek = nový odstavec)', saleLead: 'Věta pod nadpisem',
+  helloBtn: 'Text tlačítka', aboutIg: 'Text tlačítka na Instagram', aboutMail: 'Text tlačítka na e-mail', about: 'O mně (nový řádek = nový odstavec)', saleLead: 'Věta pod nadpisem',
   'cat|title': 'Název karty', 'cat|text': 'Popisek karty', 'w:title': 'Název obrazu', 'w:description': 'Popis obrazu', 'w:year': 'Rok',
 };
 const LONG = ['buyPaper', 'buyShip', 'buyTime', 'buyPay', 'about', 'w:description'];
