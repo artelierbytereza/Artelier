@@ -1,0 +1,370 @@
+/* Rozvržení: krémový papír, pruhy plné barvy a obrazy v oblázcích; detail na stěně v barvě obrazu. */
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito-latin-wght-normal.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:Figtree;src:url(../fonts/figtree-latin-ext-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Figtree;src:url(../fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:Lora;src:url(../fonts/lora-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Lora;src:url(../fonts/lora-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:"Playfair Display";src:url(../fonts/playfair-display-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Playfair Display";src:url(../fonts/playfair-display-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:Caveat;src:url(../fonts/caveat-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Caveat;src:url(../fonts/caveat-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+:root{color-scheme:light;--bg:#fff7ea;--ink:#231a20;--soft:#655a5e;--line:#e6dac8;--tint:#fbe9cf;--sun:#ffd95e;--pink:#f9b4c6;--sky:#a8d3ee;--red:#d43d2c;--plum:#6d1f3c;--danger:#b3261e;--display:Gabarito,"Avenir Next",sans-serif;--body:Figtree,system-ui,sans-serif;--gutter:clamp(16px,4vw,48px)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+h1,h2{font-family:var(--display);font-weight:600;line-height:1.05;margin:0;text-wrap:balance;overflow-wrap:break-word}
+h1{font-size:clamp(34px,5.2vw,60px);letter-spacing:-.02em}h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.015em}
+p{margin:0}a{color:inherit;text-underline-offset:3px}img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:2px}
+button,input,textarea,select{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.loading{padding:64px var(--gutter)}
+.wall{background:var(--wall)}.wall.full{min-height:calc(100vh - 80px)}
+.top,.page,.detail,.band>div,footer>div{width:100%;max-width:1280px;margin-inline:auto;padding-inline:var(--gutter)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:24px;padding-block:14px}
+.brand{font:700 26px/.95 var(--display);letter-spacing:-.02em;text-decoration:none;padding-block:10px;color:var(--red);max-width:9em}
+.wall .brand{color:var(--ink)}
+.top nav{display:flex;gap:4px;margin-left:-6px}.top nav a{padding:10px 14px;border-radius:99px;text-decoration:none;font-weight:600}
+.top nav a:hover{background:rgb(35 26 32/.08)}.top nav a[aria-current]{background:var(--ink);color:#fff}
+.hero{display:grid;background:var(--hero,var(--sun))}
+.intro.dark{color:#fff;--ink:#fff}.intro.dark .btn{background:#fff;color:#231a20}.intro.dark .btn.quiet{background:none;color:#fff}
+.intro{display:grid;gap:18px;align-content:center;padding:36px var(--gutter) 44px;position:relative;overflow:hidden;isolation:isolate}
+.intro::after{content:"";position:absolute;z-index:-1;width:min(70%,420px);aspect-ratio:1.15;right:-12%;bottom:-34%;background:var(--blob,var(--pink));border-radius:58% 42% 47% 53%/52% 61% 39% 48%}
+.intro h1{font-size:clamp(44px,6.4vw,84px);line-height:.95}
+.lead{font-size:clamp(17px,1.5vw,20px);max-width:44ch;text-wrap:pretty}
+.lead-work{position:relative;text-decoration:none;order:-1}
+.lead-work img{width:100%;height:100%;aspect-ratio:6/5;object-fit:cover}
+.tag{position:absolute;left:16px;bottom:16px;display:flex;gap:4px 14px;flex-wrap:wrap;background:var(--bg);border-radius:22px;padding:9px 18px;max-width:calc(100% - 32px)}
+.page{padding-block:clamp(40px,6vw,80px);display:grid;gap:24px}
+.page h2+.grid{margin-top:4px}
+.blob{display:block;overflow:hidden;aspect-ratio:4/5;background:var(--tint)}
+.blob img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.work:hover img{transform:scale(1.05)}
+.blob{transition:border-radius .5s}
+.b0{border-radius:56% 44% 38% 62%/42% 46% 54% 58%}.b1{border-radius:38% 62% 46% 54%/46% 38% 62% 54%}.b2{border-radius:62% 38% 56% 44%/40% 56% 44% 60%}
+.b3{border-radius:46% 54% 64% 36%/56% 42% 58% 44%}.b4{border-radius:52% 48% 36% 64%/36% 58% 42% 64%}.b5{border-radius:40% 60% 58% 42%/58% 44% 56% 42%}
+.band>div{display:grid;gap:28px;padding-block:clamp(40px,5vw,64px)}.how{background:var(--pink)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:k;display:grid;gap:24px}
+.steps li{counter-increment:k;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;font-size:18px;line-height:1.35}
+.steps li::before{content:counter(k);display:grid;place-items:center;width:56px;height:52px;background:var(--bg);font:600 24px/1 var(--display);border-radius:58% 42% 47% 53%/52% 61% 39% 48%}
+.steps li:nth-child(even)::before{border-radius:42% 58% 60% 40%/56% 44% 56% 44%}
+.hello,.about{align-items:center}.hello>div,.about>div{display:grid;gap:18px;justify-items:start}.hello .blob,.about .blob{width:min(320px,80%)}
+.note,.small{font-size:14px;color:var(--soft)}.wall .note{color:var(--ink)}
+.detail{display:grid;gap:28px;padding-block:8px 56px}
+.detail figure{margin:0;display:flex;justify-content:center;align-items:center}
+.detail figure img{width:auto;max-width:calc(100% * var(--k,1));max-height:calc(84vh * var(--k,1));border-radius:18px;box-shadow:0 14px 34px rgb(35 26 32/.18)}
+.info{display:grid;gap:16px;align-content:center;max-width:520px}.info h1{font-size:clamp(30px,3.6vw,46px)}
+.year{margin-top:-8px}.swatches{display:flex;align-items:center;min-height:46px}.swatches i{width:38px;height:36px;margin-right:-6px;border-radius:58% 42% 47% 53%/52% 61% 39% 48%}.swatches i:nth-child(even){border-radius:42% 58% 60% 40%/56% 44% 56% 44%}
+.sold{font-weight:700}
+form#zajem{display:grid;gap:18px}fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
+fieldset label{display:flex;align-items:center;gap:12px;min-height:48px;border-top:1px solid rgb(35 26 32/.28);cursor:pointer}
+fieldset label:last-child{border-bottom:1px solid rgb(35 26 32/.28)}fieldset label b{margin-left:auto}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink);flex:none;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 26px;border:1.5px solid var(--ink);border-radius:99px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none;cursor:pointer;text-align:center}
+.btn:hover{background:#4a3a43}.btn.quiet{background:none;color:var(--ink)}.btn.quiet:hover{background:rgb(35 26 32/.08)}.btn:disabled{opacity:.55;cursor:default}
+.plain{border:0;background:none;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.pager{display:flex;justify-content:space-between;gap:16px}.pager a{padding-block:10px;font-weight:600;text-decoration:none}.pager a:hover{text-decoration:underline}
+footer{background:#fbe0d2}footer>div{display:grid;gap:10px;padding-block:36px}footer .brand{color:var(--ink);font-size:32px;justify-self:start}
+.links{display:flex;flex-wrap:wrap;gap:0 20px}.links a{padding-block:10px;font-weight:600}footer .small{color:var(--ink)}
+dialog{border:0;border-radius:24px;padding:24px;width:min(520px,calc(100vw - 32px));color:var(--ink);background:var(--bg)}
+dialog[open]{display:grid;gap:14px}dialog::backdrop{background:rgb(35 26 32/.6)}
+textarea,input:not([type=radio],[type=checkbox],[type=file]),select{width:100%;border:1px solid #8b7d80;border-radius:14px;padding:11px 14px;background:#fff;min-height:46px}
+textarea{resize:vertical;line-height:1.5}
+@media(min-width:800px){.hero{grid-template-columns:repeat(2,minmax(0,1fr));min-height:min(600px,74vh)}.lead-work{order:1}.lead-work img{position:absolute;inset:0;aspect-ratio:auto}
+.intro{padding-left:max(var(--gutter),calc((100vw - 1280px)/2 + var(--gutter)))}
+.steps{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.hello:has(.blob),.has-photo{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:64px}}
+@media(min-width:900px){.detail{grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.work:hover img{transform:none}}
+/* Tmavé vlastní pozadí u obrazu: světlé písmo */
+.wall.dark{color:#fff;--ink:#fff}
+.wall.dark .btn,.wall.dark .top nav a[aria-current]{background:#fff;color:#231a20}
+.wall.dark .top nav a:hover:not([aria-current]){background:rgb(255 255 255/.15)}
+.wall.dark fieldset label{border-color:rgb(255 255 255/.45)}
+.wall.dark .note{color:#fff}
+
+/* Filtr podle druhu */
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{min-height:44px;padding:8px 20px;border:1.5px solid var(--ink);border-radius:99px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* Mřížka: čtverce se stejnou mezerou vodorovně i svisle */
+.grid{--gap:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.work{position:relative;display:block;aspect-ratio:1;text-decoration:none;transition:transform .25s}
+.work .blob{position:absolute;inset:0;aspect-ratio:auto;border-radius:8px}
+.cap{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);display:flex;flex-wrap:wrap;gap:0 10px;padding:5px 12px;border-radius:14px;background:#fff7ea;color:#231a20;font-size:14px;line-height:1.3}
+.badge{position:absolute;top:8px;left:8px;background:var(--plum);color:#fff;border-radius:99px;padding:5px 12px;font-style:normal;font-weight:600;font-size:14px}
+.work:focus-visible{transform:scale(1.04);z-index:1}
+@media(hover:hover){.work:hover{transform:scale(1.04);z-index:1}.work:hover img{transform:none}}
+@media(min-width:800px){.grid{--gap:24px;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.work:hover{transform:none}}
+/* Vlastní barvy sekcí */
+.filled{background:var(--fill)}
+.top.filled,.page.filled{box-shadow:0 0 0 100vmax var(--fill);clip-path:inset(0 -100vmax)}
+.top.dark,.page.dark,.band.dark,footer.dark{color:#fff;--ink:#fff}
+.dark .brand{color:#fff}
+.top.dark nav a[aria-current],.page.dark .btn,.page.dark .filters button[aria-pressed=true]{background:#fff;color:#231a20}
+.top.dark nav a:hover:not([aria-current]){background:rgb(255 255 255/.15)}
+.page.dark .btn.quiet{background:none;color:#fff}
+.dark .note,.dark .small{color:#fff}
+.dark .steps li::before{color:#231a20}
+/* Lišta pro úpravy */
+.designer{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:5}
+.designer.open{left:0;right:0;bottom:0;background:#fff;color:#231a20;--ink:#231a20;padding:10px var(--gutter) max(12px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgb(35 26 32/.2);display:grid;gap:8px}
+.designer.open .btn:not(.quiet){background:#231a20;color:#fff}
+/* Barevné kolo */
+dialog.wheel{margin:auto 16px 16px auto;width:min(280px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:20px;padding:16px;background:#fff;color:#231a20;--ink:#231a20;box-shadow:0 12px 40px rgb(35 26 32/.35)}
+dialog.wheel[open]{display:grid;gap:12px;justify-items:stretch}
+dialog.wheel::backdrop{background:transparent}
+.wheel-disc{position:relative;width:220px;height:220px;justify-self:center}
+.wheel-disc canvas{width:100%;height:100%;border-radius:50%;touch-action:none;cursor:crosshair;display:block}
+.wheel-disc i{position:absolute;width:22px;height:22px;margin:-11px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #231a20;pointer-events:none}
+.wheel label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.wheel input[type=range]{width:100%;min-height:32px}
+.wheel label.wheel-code{grid-template-columns:36px auto 1fr;align-items:center;gap:8px}
+.wheel-code i{width:36px;height:36px;border-radius:10px;border:1px solid #8d8896}
+.wheel input[type=text]{min-width:0;width:100%;min-height:40px;padding:6px 10px;border:1px solid #8d8896;border-radius:10px;font:inherit;font-size:16px}
+.wheel-actions{display:flex;justify-content:space-between;align-items:center}
+/* Úpravy přímo na webu */
+.pencil{display:inline-grid;place-items:center;width:34px;height:34px;margin:2px 6px;padding:0;border:1.5px solid #231a20;border-radius:50%;background:#fff;color:#231a20;cursor:pointer;vertical-align:middle;flex:none;box-shadow:0 2px 8px rgb(35 26 32/.25)}
+.editing .top,.editing .page,.editing .band,.editing footer,.editing .intro{position:relative}
+.tools{display:flex;flex-wrap:wrap;gap:6px;position:absolute;top:8px;right:8px;z-index:2;justify-content:flex-end;max-width:calc(100% - 16px)}
+.editing .top>.tools{position:static}
+.tool{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border:1.5px solid #231a20;border-radius:99px;background:#fff;color:#231a20;font:inherit;font-size:14px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgb(35 26 32/.25)}
+.tool i{width:16px;height:16px;border-radius:50%;border:1px solid #8d8896}
+.editing .swatches i{cursor:pointer;outline:2px solid #fff}
+.designer.open p{margin:0;font-size:14px}
+.designer.open>div{display:flex;flex-wrap:wrap;gap:8px}
+.designer.open .btn{min-height:40px;padding:6px 16px}
+.designer .btn{display:inline-flex;align-items:center;gap:8px}
+dialog.edit-box{width:min(520px,calc(100vw - 32px));border:0;border-radius:20px;padding:20px;background:#fff;color:#231a20;--ink:#231a20}
+dialog.edit-box::backdrop{background:rgb(35 26 32/.45)}
+dialog.edit-box form,dialog.edit-box[open]{display:grid;gap:12px}
+dialog.edit-box label{display:grid;gap:6px;font-weight:600}
+dialog.edit-box input,dialog.edit-box textarea,dialog.edit-box select{width:100%;min-height:44px;padding:8px 12px;border:1px solid #8d8896;border-radius:12px;font:inherit;font-size:16px;font-weight:400}
+.year:empty{display:none}
+.editing h1 .pencil,.editing h2 .pencil,.editing p .pencil{font-size:16px;margin:0 0 0 8px}
+.editing .top{flex-wrap:wrap}
+.editing .top .brand+.pencil{margin-right:auto}
+.editing .top nav{flex-wrap:wrap;align-items:center;row-gap:6px}
+.editing .top nav a{white-space:nowrap}
+.editing .top .pencil{width:28px;height:28px;margin:0 4px 0 0}
+.editing .top nav a{padding-inline:10px;gap:0}.editing .top nav{gap:4px}
+/* Kapátko */
+.wheel [data-drop]{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:6px 14px}
+dialog.dropper{border-radius:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0!important;border-radius:0!important;padding:12px;background:#181216;color:#fff;--ink:#fff;overflow:hidden}
+dialog.dropper[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+.drop-head{display:flex;align-items:center;gap:12px}
+.drop-head i{width:44px;height:44px;border-radius:50%;border:2px solid #fff;flex:none}
+.drop-head span{flex:1;font-weight:600}
+.drop-head .btn{background:#fff;color:#231a20}
+.drop-stage{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;min-height:0}
+.drop-image{max-width:100%;max-height:100%;cursor:crosshair;touch-action:none}
+.drop-list{display:flex;gap:8px;overflow-x:auto;padding:3px}
+.drop-list button{flex:none;width:60px;height:60px;padding:0;border:2px solid transparent;border-radius:10px;background:none;overflow:hidden;cursor:pointer}
+.drop-list button[aria-pressed=true]{border-color:#fff}
+.drop-list img{width:100%;height:100%;object-fit:cover;display:block}
+.drop-loupe{position:fixed;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 16px rgb(0 0 0/.5);pointer-events:none}
+.drop-loupe[hidden]{display:none}
+.swatches .pencil{margin-left:14px;align-self:center}
+.palette-edit{display:flex;flex-wrap:wrap;gap:10px}
+dialog.edit-box .palette-edit input{width:64px;height:56px;padding:4px;cursor:pointer}
+dialog.edit-box p{margin:0}
+/* Logo: písmena obkreslená z loga, barvu přebírají z okolního textu */
+.logo{display:inline-block;height:1.05em;aspect-ratio:803/188;background:currentColor;vertical-align:-.2em;-webkit-mask:url(logo.svg) center/contain no-repeat;mask:url(logo.svg) center/contain no-repeat}
+h1 .logo{display:block;width:min(80%,340px);height:auto;margin:0 0 .12em}
+.editing h1 .logo{display:inline-block;width:min(80%,340px);vertical-align:middle}
+/* Fotky u části O mně */
+.photos{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0;width:100%}
+.photos li{position:relative;aspect-ratio:1}
+.photos img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+@media(min-width:800px){.photos{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;min-height:140px;border:2px dashed currentColor;border-radius:12px;cursor:pointer;font-weight:600;text-align:center;position:relative}
+.slot b{font-size:40px;line-height:1}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.slot:focus-within{outline:3px solid currentColor;outline-offset:3px}
+.portrait-slot{display:grid;gap:12px;justify-items:center;align-content:start}
+.portrait-slot>.slot{aspect-ratio:1;height:auto;max-width:340px;border-radius:50%}
+.portrait-slot>.blob{width:100%}
+.photos .remove{position:absolute;top:8px;right:8px}
+/* Karty Printy a Kalendáře */
+nav.filters a{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border:1.5px solid var(--ink);border-radius:99px;font-weight:600;text-decoration:none}
+nav.filters a[aria-current]{background:var(--ink);color:#fff}
+.dark nav.filters a[aria-current]{background:#fff;color:#231a20}
+.text-color{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+dialog.edit-box .text-color label{display:flex;align-items:center;gap:10px;cursor:pointer}
+dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:pointer}
+/* Kontakt */
+.contact-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0;font-size:20px;font-weight:600;overflow-wrap:anywhere}
+.contact-row span{min-width:100px;font-size:14px;font-weight:600;opacity:.7}
+.only-edit{display:none}
+.editing .only-edit{display:flex}
+.gallery,.contact{scroll-margin-top:8px}
+.top nav{flex-wrap:wrap}
+.top nav a{white-space:nowrap}
+@media(max-width:420px){.top nav{width:100%;justify-content:space-between;gap:0}.top nav a{padding-inline:8px;font-size:15px}}
+/* Karty jako velké čtverce přes celou šířku obrazovky */
+/* Volba provedení kalendáře */
+.detail fieldset.variants{margin-top:12px}
+.detail fieldset.variants label{display:flex;align-items:center;gap:12px}
+.variants img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.grid>.slot{aspect-ratio:1;height:auto}
+.grid{align-items:start}
+.total{margin:0;font-size:22px;font-weight:600;min-height:1.4em}
+.photo-tools{display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:#fff;color:#231a20;font-weight:600;font-size:14px}
+.photo-tools label{display:flex;align-items:center;gap:10px;min-height:32px;cursor:pointer}
+.photo-tools input[type=range]{flex:1;min-width:0}
+.photo-tools input[type=checkbox]{width:20px;height:20px;flex:none}
+/* Kontakt po řádcích: barevná tečka nepravidelného tvaru a označení */
+.contact-list{display:grid;gap:18px;width:100%;margin-top:14px}
+.contact-list .contact-row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px 14px;align-items:center}
+.contact-list .only-edit{display:none}.editing .contact-list .only-edit{display:grid}
+.contact-row .ico{width:22px;height:22px}
+.contact-list .contact-row span{min-width:0;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.contact-row>div{grid-column:2;min-width:0}
+.contact-row p{margin:0}.contact-row .value{font-size:21px;font-weight:600}
+.ico-email{background:#ffd95e}.ico-phone{background:#f9b4c6}.ico-instagram{background:#c9b8f0}
+@media(min-width:700px){.contact-list .contact-row{grid-template-columns:22px 160px minmax(0,1fr)}.contact-row>div{grid-column:3}}
+/* Printy a Kalendáře: barevný panel vlevo, vpravo dvě fotky v nepravidelných tvarech */
+.page:has(>.show){max-width:none}
+.show{display:grid;margin-inline:calc(-1 * var(--gutter));width:calc(100% + 2 * var(--gutter))}
+.show-panel{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;justify-items:start;gap:14px;padding:36px var(--gutter) 56px;background:#ffc56e;color:#231a20;--ink:#231a20}
+.show-panel.filled{background:var(--fill)}.show-panel.dark{color:#fff;--ink:#fff}
+.show-panel h1,.show-panel h2,.show-panel p{margin:0}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px;align-content:center;list-style:none;margin:0;padding:28px var(--gutter)}
+.cat{position:relative;display:grid;gap:12px;align-content:start;justify-items:center;text-align:center;transition:transform .25s}
+/* Tvar je zapsaný přímo tady: samostatný soubor s maskou se na telefonu nemusel načíst a fotka zmizela. */
+.cat-photo{width:100%;max-width:440px;aspect-ratio:4/5;overflow:hidden;background:rgb(35 26 32/.06);-webkit-clip-path:polygon(30% 2%,32.9% 1.5%,36% 1.2%,39.2% 1.1%,42.5% 1.1%,45.9% 1.2%,49.4% 1.6%,52.9% 2.1%,56.4% 2.8%,59.9% 3.6%,63.3% 4.6%,66.8% 5.7%,70.1% 7.1%,73.3% 8.6%,76.4% 10.2%,79.3% 12%,82% 14%,84.3% 16.1%,86.5% 18.4%,88.4% 20.8%,90.2% 23.3%,91.7% 26%,93.1% 28.7%,94.4% 31.6%,95.5% 34.6%,96.5% 37.7%,97.3% 40.9%,98% 44.2%,98.6% 47.6%,99.1% 51.1%,99.5% 54.6%,99.8% 58.3%,100% 62%,100% 65.6%,99.9% 69%,99.8% 72.2%,99.7% 75.2%,99.4% 78%,99.1% 80.5%,98.7% 82.9%,98.1% 85.1%,97.4% 87.1%,96.6% 89%,95.7% 90.7%,94.5% 92.2%,93.2% 93.6%,91.7% 94.9%,89.9% 96%,88% 97%,85.6% 97.7%,82.9% 98.3%,79.9% 98.8%,76.8% 99.3%,73.4% 99.6%,69.9% 99.9%,66.2% 100%,62.5% 100%,58.7% 100%,55% 100%,51.2% 99.9%,47.5% 99.7%,43.9% 99.4%,40.4% 99%,37.1% 98.5%,34% 98%,30.5% 97.2%,27.1% 96.2%,23.9% 95.1%,20.8% 93.9%,17.9% 92.5%,15.2% 91%,12.6% 89.3%,10.2% 87.5%,8.1% 85.6%,6.2% 83.5%,4.5% 81.2%,3.1% 78.9%,1.9% 76.4%,1% 73.7%,0.3% 70.9%,0% 68%,0.1% 65.8%,0.3% 63.6%,0.6% 61.4%,1% 59.3%,1.5% 57.2%,2.1% 55%,2.7% 52.9%,3.4% 50.8%,4.1% 48.6%,4.8% 46.4%,5.6% 44.1%,6.3% 41.8%,7.1% 39.5%,7.8% 37.1%,8.4% 34.6%,9% 32%,9.6% 28.7%,10.2% 25.7%,10.9% 22.8%,11.7% 20.1%,12.6% 17.7%,13.5% 15.4%,14.6% 13.3%,15.8% 11.4%,17% 9.6%,18.4% 8.1%,20% 6.7%,21.7% 5.4%,23.5% 4.3%,25.5% 3.4%,27.7% 2.6%);clip-path:polygon(30% 2%,32.9% 1.5%,36% 1.2%,39.2% 1.1%,42.5% 1.1%,45.9% 1.2%,49.4% 1.6%,52.9% 2.1%,56.4% 2.8%,59.9% 3.6%,63.3% 4.6%,66.8% 5.7%,70.1% 7.1%,73.3% 8.6%,76.4% 10.2%,79.3% 12%,82% 14%,84.3% 16.1%,86.5% 18.4%,88.4% 20.8%,90.2% 23.3%,91.7% 26%,93.1% 28.7%,94.4% 31.6%,95.5% 34.6%,96.5% 37.7%,97.3% 40.9%,98% 44.2%,98.6% 47.6%,99.1% 51.1%,99.5% 54.6%,99.8% 58.3%,100% 62%,100% 65.6%,99.9% 69%,99.8% 72.2%,99.7% 75.2%,99.4% 78%,99.1% 80.5%,98.7% 82.9%,98.1% 85.1%,97.4% 87.1%,96.6% 89%,95.7% 90.7%,94.5% 92.2%,93.2% 93.6%,91.7% 94.9%,89.9% 96%,88% 97%,85.6% 97.7%,82.9% 98.3%,79.9% 98.8%,76.8% 99.3%,73.4% 99.6%,69.9% 99.9%,66.2% 100%,62.5% 100%,58.7% 100%,55% 100%,51.2% 99.9%,47.5% 99.7%,43.9% 99.4%,40.4% 99%,37.1% 98.5%,34% 98%,30.5% 97.2%,27.1% 96.2%,23.9% 95.1%,20.8% 93.9%,17.9% 92.5%,15.2% 91%,12.6% 89.3%,10.2% 87.5%,8.1% 85.6%,6.2% 83.5%,4.5% 81.2%,3.1% 78.9%,1.9% 76.4%,1% 73.7%,0.3% 70.9%,0% 68%,0.1% 65.8%,0.3% 63.6%,0.6% 61.4%,1% 59.3%,1.5% 57.2%,2.1% 55%,2.7% 52.9%,3.4% 50.8%,4.1% 48.6%,4.8% 46.4%,5.6% 44.1%,6.3% 41.8%,7.1% 39.5%,7.8% 37.1%,8.4% 34.6%,9% 32%,9.6% 28.7%,10.2% 25.7%,10.9% 22.8%,11.7% 20.1%,12.6% 17.7%,13.5% 15.4%,14.6% 13.3%,15.8% 11.4%,17% 9.6%,18.4% 8.1%,20% 6.7%,21.7% 5.4%,23.5% 4.3%,25.5% 3.4%,27.7% 2.6%)}
+.cat:nth-child(even) .cat-photo{-webkit-clip-path:polygon(22% 1%,24.6% 0.6%,27.1% 0.5%,29.5% 0.6%,31.9% 0.9%,34.3% 1.5%,36.6% 2.2%,38.9% 3.1%,41.2% 4.1%,43.6% 5.3%,46% 6.5%,48.5% 7.7%,51% 9%,53.6% 10.3%,56.3% 11.6%,59.1% 12.8%,62% 14%,65.3% 15.1%,68.5% 16.2%,71.5% 17.3%,74.3% 18.4%,77.1% 19.6%,79.6% 21%,82% 22.4%,84.2% 24%,86.3% 25.8%,88.2% 27.8%,90% 30%,91.5% 32.6%,92.9% 35.4%,94.1% 38.6%,95.2% 42.1%,96% 46%,96.7% 49.7%,97.4% 53.2%,98% 56.6%,98.5% 59.9%,98.9% 63.1%,99.2% 66.1%,99.3% 69%,99.4% 71.8%,99.2% 74.4%,99% 77%,98.5% 79.4%,97.8% 81.7%,97% 83.9%,95.9% 86.1%,94.6% 88.1%,93% 90%,91.3% 91.8%,89.5% 93.4%,87.6% 94.8%,85.7% 96%,83.8% 97.1%,81.8% 97.9%,79.7% 98.6%,77.6% 99.1%,75.5% 99.5%,73.3% 99.6%,71.2% 99.6%,69% 99.4%,66.7% 99.1%,64.5% 98.5%,62.2% 97.9%,60% 97%,57.4% 95.9%,54.9% 94.7%,52.5% 93.5%,50.1% 92.4%,47.8% 91.2%,45.5% 90%,43.3% 88.9%,41% 87.8%,38.7% 86.6%,36.5% 85.6%,34.2% 84.5%,31.9% 83.5%,29.5% 82.5%,27.1% 81.6%,24.6% 80.8%,22% 80%,19.5% 78.8%,17.1% 77.5%,14.9% 76%,12.8% 74.4%,10.9% 72.6%,9.2% 70.7%,7.6% 68.7%,6.1% 66.5%,4.8% 64.2%,3.7% 61.7%,2.7% 59.1%,1.9% 56.4%,1.2% 53.5%,0.7% 50.5%,0.3% 47.3%,0% 44%,0% 40.3%,0% 36.5%,0.3% 32.9%,0.8% 29.3%,1.4% 25.8%,2.3% 22.4%,3.4% 19.2%,4.6% 16.1%,6.1% 13.3%,7.7% 10.7%,9.6% 8.3%,11.7% 6.2%,13.9% 4.4%,16.4% 2.9%,19.1% 1.8%);clip-path:polygon(22% 1%,24.6% 0.6%,27.1% 0.5%,29.5% 0.6%,31.9% 0.9%,34.3% 1.5%,36.6% 2.2%,38.9% 3.1%,41.2% 4.1%,43.6% 5.3%,46% 6.5%,48.5% 7.7%,51% 9%,53.6% 10.3%,56.3% 11.6%,59.1% 12.8%,62% 14%,65.3% 15.1%,68.5% 16.2%,71.5% 17.3%,74.3% 18.4%,77.1% 19.6%,79.6% 21%,82% 22.4%,84.2% 24%,86.3% 25.8%,88.2% 27.8%,90% 30%,91.5% 32.6%,92.9% 35.4%,94.1% 38.6%,95.2% 42.1%,96% 46%,96.7% 49.7%,97.4% 53.2%,98% 56.6%,98.5% 59.9%,98.9% 63.1%,99.2% 66.1%,99.3% 69%,99.4% 71.8%,99.2% 74.4%,99% 77%,98.5% 79.4%,97.8% 81.7%,97% 83.9%,95.9% 86.1%,94.6% 88.1%,93% 90%,91.3% 91.8%,89.5% 93.4%,87.6% 94.8%,85.7% 96%,83.8% 97.1%,81.8% 97.9%,79.7% 98.6%,77.6% 99.1%,75.5% 99.5%,73.3% 99.6%,71.2% 99.6%,69% 99.4%,66.7% 99.1%,64.5% 98.5%,62.2% 97.9%,60% 97%,57.4% 95.9%,54.9% 94.7%,52.5% 93.5%,50.1% 92.4%,47.8% 91.2%,45.5% 90%,43.3% 88.9%,41% 87.8%,38.7% 86.6%,36.5% 85.6%,34.2% 84.5%,31.9% 83.5%,29.5% 82.5%,27.1% 81.6%,24.6% 80.8%,22% 80%,19.5% 78.8%,17.1% 77.5%,14.9% 76%,12.8% 74.4%,10.9% 72.6%,9.2% 70.7%,7.6% 68.7%,6.1% 66.5%,4.8% 64.2%,3.7% 61.7%,2.7% 59.1%,1.9% 56.4%,1.2% 53.5%,0.7% 50.5%,0.3% 47.3%,0% 44%,0% 40.3%,0% 36.5%,0.3% 32.9%,0.8% 29.3%,1.4% 25.8%,2.3% 22.4%,3.4% 19.2%,4.6% 16.1%,6.1% 13.3%,7.7% 10.7%,9.6% 8.3%,11.7% 6.2%,13.9% 4.4%,16.4% 2.9%,19.1% 1.8%)}
+.cat-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.cat h3{margin:0;font-family:var(--display);font-size:clamp(20px,2.4vw,30px);line-height:1.2}
+.cat p{margin:4px 0 0;font-size:15px;line-height:1.4;opacity:.75}
+.cat .cover{position:absolute;inset:0;z-index:2}
+.cat .cover:focus-visible{outline:4px solid var(--ink);outline-offset:4px;border-radius:24px}
+@media(hover:hover){.cat:hover{transform:scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.cat:hover{transform:none}}
+.cat .pencil{position:relative;z-index:3}
+.cat-tools{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px}
+.cat-tools label{position:relative}
+.cat-tools input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+@media(min-width:860px){.show{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.show-panel{padding:48px clamp(24px,4vw,64px);min-height:min(600px,calc(100vh - 120px))}.cats{gap:24px;padding:28px clamp(16px,3vw,48px)}.cat-photo{width:min(100%,calc((100vh - 260px) * .8),440px);min-width:200px}}
+/* Galerie na úvodní straně v menším provedení; názvy se ukážou po najetí myší */
+.allworks .grid{--gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.allworks .work .cap{opacity:0;transition:opacity .2s;font-size:12px}
+.allworks .work:hover .cap,.allworks .work:focus-visible .cap{opacity:1}
+@media(min-width:700px){.allworks .grid{--gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Úvod jen s názvem a tlačítky */
+.hero.solo{grid-template-columns:minmax(0,1fr);min-height:0}
+.hero.solo .intro{justify-items:center;text-align:center;gap:28px;padding:clamp(56px,12vh,130px) var(--gutter)}
+.hero.solo .intro::after{display:none}
+.hero.solo h1{width:100%}.hero.solo h1 .logo{margin-inline:auto}
+.hero.solo h1 .logo{width:min(92%,600px)}
+.hero.solo h1{font-size:clamp(56px,11vw,130px)}
+.hero.solo .lead{font-size:clamp(18px,2vw,24px);max-width:34em}
+/* Méně místa pod názvem, ať je galerie výš */
+.hero.solo .intro{gap:16px;padding-block:28px 32px}
+.page.allworks{padding-top:24px}
+.page.allworks h2{margin-top:0}
+/* Text u nabídky začíná ve stejné linii jako ostatní nadpisy */
+@media(min-width:860px){.show-panel{padding-left:max(var(--gutter),calc((100vw - 1280px)/2 + var(--gutter)))}.cats{padding-right:max(var(--gutter),calc((100vw - 1280px)/2 + var(--gutter)))}}
+/* Galerie na úvodní straně ukazuje jen plné řádky, zbytek je v celé galerii */
+.page.allworks{padding-bottom:32px}.page.gallery{padding-top:16px}
+.more{justify-self:center}
+/* Na telefonu jen dvě řady, zbytek je pod tlačítkem Celá galerie */
+@media(max-width:699px){.allworks .work:nth-child(n+7){display:none}}
+@media(max-width:699px){.allworks .work:nth-child(3n+1):nth-last-child(-n+2):not(:first-child),.allworks .work:nth-child(3n+1):nth-last-child(2):not(:first-child)~.work{display:none}}
+@media(min-width:700px){.allworks .work:nth-child(4n+1):nth-last-child(-n+3):not(:first-child),.allworks .work:nth-child(4n+1):nth-last-child(-n+3):not(:first-child)~.work{display:none}}
+/* Lišta na úvodní straně: logo až po odrolování velkého názvu */
+.top.home .brand{visibility:hidden;opacity:0;transition:opacity .2s}
+.top.home.scrolled .brand,.editing .top.home .brand{visibility:visible;opacity:1}
+@media(max-width:699px){.top.home .brand{display:none}.editing .top.home .brand{display:block}}
+@media(min-width:700px){.top.home{position:sticky;top:0;z-index:5}.top.home:not(.filled){background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}.editing .top.home{position:relative}.gallery,.contact{scroll-margin-top:80px}}
+@media(max-width:799px){.hello .blob,.about .blob{justify-self:center}}
+.hero.solo .intro{padding-block:20px 24px}
+/* Počet kusů */
+.count{display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:600}
+.count>div{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:99px;overflow:hidden}
+.count button{width:48px;height:48px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer}
+.count button:focus-visible,.count input:focus-visible{outline-offset:-4px;border-radius:99px}
+.count input{width:48px;height:48px;border:0;padding:0;background:none;text-align:center;font-size:18px;font-weight:600;appearance:textfield;-moz-appearance:textfield}
+.count input::-webkit-inner-spin-button,.count input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media(hover:hover){.count button:hover{background:rgb(35 26 32/.1)}.wall.dark .count button:hover{background:rgb(255 255 255/.18)}}
+/* Šipka a slovo Zpět pod logem */
+.top{row-gap:4px}
+.top .back{order:9;display:flex;align-items:center;gap:8px;min-height:44px;margin:12px calc(100% - 120px) 0 0;color:var(--red);transition:transform .2s}
+.top .back svg{display:block;flex:none}.top .back svg{width:27px;height:auto}.top .back svg+svg{height:21px;width:auto;margin-top:4px}
+.top:has(.back)+.page,.top:has(.back)+main>.page{padding-top:16px}
+.wall .back{color:var(--ink)}.dark .back{color:#fff}
+@media(hover:hover){.top .back:hover{transform:translateX(-4px)}}
+@media(prefers-reduced-motion:reduce){.top .back{transition:none}}
+/* Kalendář se do tvaru vejde celý */
+.cat[data-cat="Kalendáře"] .cat-photo{-webkit-clip-path:polygon(46% 1%,50.1% 0.5%,54.3% 0.2%,58.4% 0%,62.4% 0%,66.4% 0.2%,70.2% 0.5%,73.9% 1.1%,77.5% 1.9%,80.9% 2.9%,84% 4.1%,86.9% 5.6%,89.6% 7.3%,92% 9.3%,94% 11.6%,95.7% 14.2%,97% 17%,97.8% 20%,98.4% 23%,98.9% 26.1%,99.1% 29.2%,99.3% 32.3%,99.3% 35.4%,99.2% 38.6%,99.1% 41.8%,99% 44.9%,98.8% 48.2%,98.7% 51.4%,98.5% 54.7%,98.5% 58%,98.5% 61.3%,98.7% 64.6%,99% 68%,99.2% 71.3%,99.1% 74.4%,98.8% 77.4%,98.1% 80.1%,97.2% 82.7%,96% 85.1%,94.5% 87.4%,92.8% 89.4%,90.7% 91.2%,88.5% 92.8%,86% 94.2%,83.2% 95.4%,80.3% 96.4%,77.1% 97.2%,73.6% 97.7%,70% 98%,65.8% 98.5%,61.3% 99%,56.7% 99.3%,52% 99.5%,47.2% 99.6%,42.4% 99.5%,37.7% 99.3%,33% 98.9%,28.5% 98.3%,24.2% 97.4%,20.1% 96.4%,16.3% 95%,12.8% 93.5%,9.8% 91.6%,7.1% 89.5%,5% 87%,3.8% 84.5%,2.9% 82%,2.2% 79.4%,1.7% 76.7%,1.4% 74%,1.2% 71.2%,1.1% 68.3%,1.1% 65.4%,1.2% 62.4%,1.3% 59.4%,1.4% 56.3%,1.5% 53.1%,1.5% 49.9%,1.5% 46.7%,1.3% 43.4%,1% 40%,0.8% 36.3%,0.8% 32.7%,1.2% 29.2%,1.8% 25.9%,2.9% 22.7%,4.3% 19.7%,6.2% 16.8%,8.5% 14.1%,11.3% 11.6%,14.5% 9.4%,18.3% 7.3%,22.7% 5.5%,27.6% 4%,33.1% 2.7%,39.2% 1.7%);clip-path:polygon(46% 1%,50.1% 0.5%,54.3% 0.2%,58.4% 0%,62.4% 0%,66.4% 0.2%,70.2% 0.5%,73.9% 1.1%,77.5% 1.9%,80.9% 2.9%,84% 4.1%,86.9% 5.6%,89.6% 7.3%,92% 9.3%,94% 11.6%,95.7% 14.2%,97% 17%,97.8% 20%,98.4% 23%,98.9% 26.1%,99.1% 29.2%,99.3% 32.3%,99.3% 35.4%,99.2% 38.6%,99.1% 41.8%,99% 44.9%,98.8% 48.2%,98.7% 51.4%,98.5% 54.7%,98.5% 58%,98.5% 61.3%,98.7% 64.6%,99% 68%,99.2% 71.3%,99.1% 74.4%,98.8% 77.4%,98.1% 80.1%,97.2% 82.7%,96% 85.1%,94.5% 87.4%,92.8% 89.4%,90.7% 91.2%,88.5% 92.8%,86% 94.2%,83.2% 95.4%,80.3% 96.4%,77.1% 97.2%,73.6% 97.7%,70% 98%,65.8% 98.5%,61.3% 99%,56.7% 99.3%,52% 99.5%,47.2% 99.6%,42.4% 99.5%,37.7% 99.3%,33% 98.9%,28.5% 98.3%,24.2% 97.4%,20.1% 96.4%,16.3% 95%,12.8% 93.5%,9.8% 91.6%,7.1% 89.5%,5% 87%,3.8% 84.5%,2.9% 82%,2.2% 79.4%,1.7% 76.7%,1.4% 74%,1.2% 71.2%,1.1% 68.3%,1.1% 65.4%,1.2% 62.4%,1.3% 59.4%,1.4% 56.3%,1.5% 53.1%,1.5% 49.9%,1.5% 46.7%,1.3% 43.4%,1% 40%,0.8% 36.3%,0.8% 32.7%,1.2% 29.2%,1.8% 25.9%,2.9% 22.7%,4.3% 19.7%,6.2% 16.8%,8.5% 14.1%,11.3% 11.6%,14.5% 9.4%,18.3% 7.3%,22.7% 5.5%,27.6% 4%,33.1% 2.7%,39.2% 1.7%)}
+/* Menší mezery mezi částmi stránky */
+.page.gallery,.page.sale:has(>.show){padding-block:0 32px}
+.show-panel{padding-block:24px 12px}
+.page.hello{padding-block:clamp(36px,4vw,56px)}
+.page.contact{padding-block:clamp(16px,2vw,24px) clamp(40px,5vw,64px)}
+@media(min-width:860px){.show-panel{padding-block:32px;min-height:0}}
+/* Jediný kalendář ve složce je větší */
+.grid.one{grid-template-columns:minmax(0,480px)}.grid.one:has(.native){grid-template-columns:minmax(0,820px)}
+.editing .grid.one>.slot{max-width:300px}
+/* Další fotky kalendáře */
+.detail figure:has(.shots){flex-direction:column;justify-content:flex-start;gap:16px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px;width:100%;margin:0;padding:0;list-style:none}
+.shots li{position:relative}
+.shots button[data-shot]{display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:none;cursor:pointer}
+.shots button[aria-current]{outline:3px solid var(--ink);outline-offset:2px}
+.detail figure .shots img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0;box-shadow:none}
+.editing .shots{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.shots .slot{aspect-ratio:1;height:auto;min-height:0;font-size:14px}
+/* Pořadí fotek v úpravách */
+.shot-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.shot-tools .tool{justify-content:center;min-height:40px;padding:4px 6px;font-size:14px}.shot-tools .left,.shot-tools .right{font-size:20px;line-height:1}
+.shot-tools .remove{grid-column:1/-1}.shot-tools .tool:disabled{opacity:.35;cursor:default}
+.trim{margin:-8px 0 0;color:var(--ink)}
+/* Informace pro kupující */
+.buy{display:grid;gap:18px 28px;margin:0;padding-top:24px;border-top:1px solid rgb(35 26 32/.28)}
+.buy.only-edit,.buy .only-edit{display:none}.editing .buy.only-edit{display:grid}.editing .buy .only-edit{display:block}
+.buy dt{font-weight:700}.buy dd{margin:2px 0 0}.buy p{margin:0;white-space:pre-line}
+.band.dark .buy{border-color:rgb(255 255 255/.45)}
+@media(min-width:700px){.buy{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+/* Fotka kalendáře je hned na výšku, stejně jako fotky provedení */
+.detail.calendar figure>img{aspect-ratio:3/4;object-fit:cover;width:min(calc(100% * var(--k,1)),calc(63vh * var(--k,1)));height:auto;max-width:none;max-height:none}
+.work.tall{aspect-ratio:3/4}
+/* Šipky na velké fotce kalendáře */
+.detail.calendar figure{position:relative;container-type:inline-size}
+.turn{--ph:min(calc(100cqw * var(--k,1)),calc(63vh * var(--k,1)));position:absolute;z-index:1;top:calc(var(--ph) * 2 / 3 - 24px);display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgb(255 247 234/.92);color:#231a20;cursor:pointer;box-shadow:0 2px 10px rgb(35 26 32/.2)}
+.turn svg{width:24px;height:auto}
+.turn.prev{left:calc(50cqw - var(--ph) / 2 + 10px)}.turn.next{right:calc(50cqw - var(--ph) / 2 + 10px)}.turn.next svg{transform:scaleX(-1)}
+@media(hover:hover){.turn:hover{background:#fff}}
+/* Velikost písma: tužky zůstávají pořád stejně velké */
+.pencil{zoom:calc(1/var(--z,1))}
+.text-size{display:grid;gap:4px;font-weight:600;margin-block:12px}
+dialog.edit-box .text-size input[type=range]{padding:0;border:0;min-height:36px;width:100%}
+/* Zvětšené nápisy se na úzkém telefonu zalomí, místo aby přetekly */
+[data-edit]:not(.brand){max-width:100%;overflow-wrap:anywhere;min-width:0}
+main .btn,.contact-row .value{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.work .cap strong{min-width:0;max-width:100%;overflow-wrap:anywhere}.work{overflow:clip}
+.size-tool{margin-bottom:12px}.size-pencil{position:relative;z-index:2}.size-tool{justify-self:start;align-self:start;width:max-content;max-width:100%}.editing .count .size-pencil{width:34px;height:34px;border:1.5px solid #231a20;border-radius:50%;background:#fff}
+footer .links a{max-width:100%;overflow-wrap:anywhere}
+/* V úpravách leží texty karet nad odkazem na složku, aby šla kliknout i tužka u popisku */
+.editing .cat-text{position:relative;z-index:3}
+/* Tužky jsou vždy nad štítky s barvami a prázdné místo mezi štítky nic nezakrývá */
+.tools{pointer-events:none}.tools>*{pointer-events:auto}
+.editing main .pencil{position:relative;z-index:4}
+@media(max-width:760px){.editing .page>h1,.editing .page>h2,.editing .band h2{padding-top:52px}.editing .contact>h2{padding-top:140px}}
+/* Informace pro kupující: číslo v nepravidelném tvaru a víc místa pod čarou */
+.buy{counter-reset:b;padding-top:44px;gap:28px}
+.buy>div,.editing .buy .only-edit{counter-increment:b;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;align-content:start}
+.buy>div.only-edit{display:none}.editing .buy>div.only-edit{display:grid}
+.buy>div::before{content:counter(b);grid-row:1/3;display:grid;place-items:center;width:56px;height:52px;background:var(--bg);color:#231a20;font:600 24px/1 var(--display);border-radius:47% 53% 58% 42%/61% 39% 52% 48%}
+.buy>div:nth-child(even)::before{border-radius:60% 40% 44% 56%/44% 56% 42% 58%}
+.buy>div:nth-child(3)::before{border-radius:42% 58% 53% 47%/52% 48% 61% 39%}
+.buy dt{align-self:end}.buy dd{align-self:start}
+.buy>div::before{align-self:start}.buy+p{margin-top:32px}
+@media(min-width:700px) and (max-width:1099px){.buy{grid-template-columns:1fr 1fr}}
+/* Na telefonu je menu pohromadě u pravého kraje, konec textu lícuje s obrázky */
+@media(max-width:699px){.top nav{margin:0 -8px 0 auto;justify-content:flex-end;gap:2px}.top nav a{padding-inline:8px}}
+@media(max-width:420px){.top nav{width:calc(100% + 8px)}}
+@media(max-width:350px){.top nav{gap:0}.top nav a{padding-inline:7px}}
