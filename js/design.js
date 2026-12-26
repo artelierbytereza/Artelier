@@ -245,7 +245,7 @@ function decorate(rerender) {
   if (native) native.onchange = async () => { w.native = native.checked; save(); await flush(); drawBar(rerender); };
   document.querySelector('.info').insertBefore(photoBox, box.nextSibling);
   if (kindOf(w) === 'Kalendáře') workPhotos(w, figure, rerender);
-  if (w.photos?.length) variantPhotos(w, rerender);
+  if (kindOf(w) === 'Kalendáře') variantPhotos(w, rerender);
   const swatches = document.querySelector('.swatches');
   if (swatches) {
     const pencil = make(`<button type="button" class="pencil" data-key="palette" aria-label="Upravit barvy obrazu" title="Upravit barvy obrazu">${PENCIL}</button>`);
@@ -372,7 +372,7 @@ function photoSlots(about, rerender) {
 function variantPhotos(w, rerender) {
   const box = document.querySelector('#zajem .variants');
   if (!box) return;
-  box.querySelector('legend').after(make('<p class="small">Fotky provedení se mění podle toho, která fotka kalendáře je zrovna velká. Přepni na ni šipkou a tady k ní vyber fotky.</p>'));
+  box.querySelector('legend').after(make('<p class="small">Fotky provedení se mění samy podle velké fotky. Chceš-li u některé jinou, přepni na ni šipkou a nahraj ji tady.</p>'));
   const tools = [...box.querySelectorAll('label:has([type=radio])')].map((label, k) => {
     const name = label.querySelector('span').textContent.trim().replace(/"/g, '');
     const row = make(`<div class="variant-tools"><button type="button" class="tool" data-use aria-label="${esc(name)}: použít velkou fotku">Použít velkou fotku</button><label class="tool"><span>Nahrát jinou</span><input type="file" accept="image/*" aria-label="${esc(name)}: nahrát jinou fotku"></label><button type="button" class="tool" data-off aria-label="${esc(name)}: odebrat fotku">Odebrat</button></div>`);

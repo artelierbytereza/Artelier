@@ -3,6 +3,7 @@ import { config } from './config.js';
 import { access } from './github.js';
 import { designer, paint, allowed, startEditing } from './design.js';
 import './wheel.js';
+import { variantPhoto } from './provedeni.js';
 import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, variantsOf, variantPrice, isNative, sizeOf, blobStyle, pointsOf, BUY_NAMES, askTexts } from './util.js';
 
 const app = document.getElementById('app');
@@ -165,7 +166,7 @@ function detail(id) {
   ${w.status === 'sold' ? '<p class="sold">Prodáno</p>' : ''}
   ${w.status === 'sale' ? `<form id="zajem">${prices.length ? `<fieldset><legend>Vyber velikost</legend>${prices.map((p, k) => `<label><input type="radio" name="size" value="${k}" ${choose ? 'required' : k ? '' : 'checked'}><span>${esc(p.label || 'Obraz')}</span>${choose ? '' : `<b>${p.price ? esc(money(p.price)) : 'cena dohodou'}</b>`}</label>`).join('')}</fieldset>` : ''}
   ${trimmed(w) ? '<p class="small trim">Obraz se kvůli formátu papíru na okrajích trochu ořízne.</p>' : ''}
-  ${variantsOf(w).length ? `<fieldset class="variants"><legend>Vyber provedení</legend>${variantsOf(w).map((v, k) => `<label><input type="radio" name="variant" value="${k}" required>${v.image ? `<img src="${esc(store.img(v.image))}" alt="" data-full="${esc(store.img(v.image))}">` : ''}<span>${esc(v.label || 'Provedení ' + (k + 1))}</span></label>`).join('')}</fieldset>` : ''}
+  ${variantsOf(w).length ? `<fieldset class="variants"><legend>Vyber provedení</legend>${variantsOf(w).map((v, k) => `<label><input type="radio" name="variant" value="${k}" required><span>${esc(v.label || 'Provedení ' + (k + 1))}</span></label>`).join('')}</fieldset>` : ''}
   <div class="count"><label for="count">Počet kusů</label><div><button type="button" data-step="-1" aria-label="Ubrat kus">−</button><input id="count" name="count" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" required><button type="button" data-step="1" aria-label="Přidat kus">+</button></div></div>
   <p class="total" role="status" data-total></p>
   <button class="btn">Mám zájem</button></form>` : ''}
@@ -278,14 +279,14 @@ function showPhoto(src) {
 // Barvy pod názvem patří k fotce, která je zrovna vidět (u provedení zůstávají barvy posledního měsíce).
 // Která fotka v pořadí je vybraná. Když je velká zrovna fotka provedení, platí ta předchozí.
 let month = 0;
-// Fotky u výběru provedení patří k právě vybrané fotce kalendáře; kde vlastní chybí, zůstane společná.
+// Fotky u výběru provedení patří k právě vybrané fotce kalendáře; samy se mění s ní.
 function showVariants() {
   const box = document.querySelector('#zajem .variants'), w = visible().find((x) => '#obraz-' + x.id === location.hash);
   if (!box || !w) return;
   const photo = (month > 0 && w.photos?.[month - 1]) || w;
   box.photo = photo;
   variantsOf(w).forEach((v, k) => {
-    const label = box.querySelectorAll('label:has([type=radio])')[k], path = photo.v?.[k] || v.image;
+    const label = box.querySelectorAll('label:has([type=radio])')[k], path = variantPhoto(w, photo, v, k);
     let img = label.querySelector('img');
     if (!path) return img?.remove();
     if (!img) { img = document.createElement('img'); img.alt = ''; label.querySelector('input').after(img); }
