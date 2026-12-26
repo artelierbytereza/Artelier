@@ -209,7 +209,7 @@ const actions = {
   wall(b) { const w = current(); w.bg = wall(w.palette[+b.dataset.i]); changed({ redraw: true }); root.querySelector(`[data-act=wall][data-i="${b.dataset.i}"]`)?.focus(); },
   'wall-auto'() { delete current().bg; changed({ redraw: true }); root.querySelector('[data-bg]')?.focus(); },
   'variant-add'() { ownVariants(current()).push({ label: '', image: '' }); changed({ redraw: true }); [...root.querySelectorAll('[data-v]')].pop()?.focus(); },
-  'variant-del'(b) { current().prices?.forEach((p) => p.v?.splice(+b.dataset.i, 1)); ownVariants(current()).splice(+b.dataset.i, 1); changed({ redraw: true }); },
+  'variant-del'(b) { [...(current().prices || []), current(), ...(current().photos || [])].forEach((p) => p.v?.splice(+b.dataset.i, 1)); ownVariants(current()).splice(+b.dataset.i, 1); changed({ redraw: true }); },
   'price-add'() { const w = current(); (w.prices ||= []).push({ label: '', price: '' }); changed({ redraw: true }); [...root.querySelectorAll('[data-p=label]')].pop()?.focus(); },
   'price-del'(b) { current().prices.splice(+b.dataset.i, 1); changed({ redraw: true }); },
   delete(b) {

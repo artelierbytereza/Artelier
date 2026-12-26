@@ -4,7 +4,7 @@ import { config } from './config.js';
 import { access, fetchContent, publish } from './github.js';
 import { openWheel } from './wheel.js';
 import { paletteOf, prepareImage } from './images.js';
-import { FONTS, applyFonts, backdrop, contrast, isDark, isHex, newId, isNative, sizeOf, defaultPrices, kindOf, percent, pointsOf, POINTS, askTexts } from './util.js';
+import { FONTS, applyFonts, backdrop, contrast, isDark, isHex, newId, isNative, sizeOf, defaultPrices, kindOf, percent, pointsOf, POINTS, askTexts, esc } from './util.js';
 
 // [klíč v obsahu, název, kde na stránce, výchozí barva]
 const PARTS = [
@@ -245,6 +245,7 @@ function decorate(rerender) {
   if (native) native.onchange = async () => { w.native = native.checked; save(); await flush(); drawBar(rerender); };
   document.querySelector('.info').insertBefore(photoBox, box.nextSibling);
   if (kindOf(w) === 'Kalendáře') workPhotos(w, figure, rerender);
+  if (w.photos?.length) variantPhotos(w, rerender);
   const swatches = document.querySelector('.swatches');
   if (swatches) {
     const pencil = make(`<button type="button" class="pencil" data-key="palette" aria-label="Upravit barvy obrazu" title="Upravit barvy obrazu">${PENCIL}</button>`);
@@ -367,13 +368,54 @@ function photoSlots(about, rerender) {
   }
 }
 
+// Fotky provedení (vazba, spony) zvlášť pro každou fotku kalendáře.
+function variantPhotos(w, rerender) {
+  const box = document.querySelector('#zajem .variants');
+  if (!box) return;
+  box.querySelector('legend').after(make('<p class="small">Fotky provedení se mění podle toho, která fotka kalendáře je zrovna velká. Přepni na ni šipkou a tady k ní vyber fotky.</p>'));
+  const tools = [...box.querySelectorAll('label:has([type=radio])')].map((label, k) => {
+    const name = label.querySelector('span').textContent.trim().replace(/"/g, '');
+    const row = make(`<div class="variant-tools"><button type="button" class="tool" data-use aria-label="${esc(name)}: použít velkou fotku">Použít velkou fotku</button><label class="tool"><span>Nahrát jinou</span><input type="file" accept="image/*" aria-label="${esc(name)}: nahrát jinou fotku"></label><button type="button" class="tool" data-off aria-label="${esc(name)}: odebrat fotku">Odebrat</button></div>`);
+    const [use, off] = row.querySelectorAll('button'), input = row.querySelector('input'), text = row.querySelector('span');
+    const put = async (photo, path) => {
+      const v = [...(photo.v || [])];
+      v[k] = path;
+      photo.v = Array.from(v, (x) => x || '');
+      if (!photo.v.some(Boolean)) delete photo.v;
+      save(); await flush(); drawBar(rerender);
+      box.dispatchEvent(new Event('change-photo'));
+    };
+    use.onclick = () => put(box.photo, box.photo.image);
+    off.onclick = () => put(box.photo, '');
+    input.onchange = async () => {
+      const photo = box.photo, [file] = input.files;
+      if (!file) return;
+      input.disabled = true; text.textContent = 'Nahrávám…';
+      try {
+        const img = await prepareImage(file), path = `photos/${newId()}${newId()}.jpg`;
+        await store.addFile(path, img.full);
+        await put(photo, path);
+      } catch (e) { note = e.message; drawBar(rerender); }
+      input.disabled = false; input.value = ''; text.textContent = 'Nahrát jinou';
+    };
+    label.after(row);
+    return { use, off, k };
+  });
+  const refresh = () => tools.forEach(({ use, off, k }) => {
+    const own = box.photo.v?.[k];
+    use.disabled = own === box.photo.image; off.hidden = !own;
+  });
+  box.addEventListener('month', refresh);
+  box.dispatchEvent(new Event('change-photo'));
+}
+
 // Další fotky kalendáře (jednotlivé měsíce) pod velkou fotkou.
 function workPhotos(w, figure, rerender) {
   const commit = async () => { save(); await flush(); await rerender(); };
   let list = figure.querySelector('.shots');
   if (!list) { list = make('<ul class="shots"></ul>'); figure.append(list); }
   // Hlavní fotka je první v pořadí, ostatní jsou za ní.
-  const items = [...list.children], all = [{ image: w.image, thumb: w.thumb, w: w.w, h: w.h, palette: w.palette }, ...(w.photos || [])];
+  const items = [...list.children], all = [{ image: w.image, thumb: w.thumb, w: w.w, h: w.h, palette: w.palette, v: w.v }, ...(w.photos || [])];
   const reorder = async (order, focus) => {
     const [first, ...rest] = order;
     if (first.image !== w.image) {
@@ -381,7 +423,7 @@ function workPhotos(w, figure, rerender) {
       const img = items[all.indexOf(first)].querySelector('img');
       await img.decode().catch(() => {});
       const palette = first.palette || await paletteOf(img.src).catch(() => w.palette);
-      Object.assign(w, { image: first.image, thumb: first.thumb, w: first.w || img.naturalWidth || w.w, h: first.h || img.naturalHeight || w.h, palette });
+      Object.assign(w, { image: first.image, thumb: first.thumb, w: first.w || img.naturalWidth || w.w, h: first.h || img.naturalHeight || w.h, palette, v: first.v });
     }
     w.photos = rest;
     await commit();

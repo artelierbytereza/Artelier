@@ -270,18 +270,40 @@ function showPhoto(src) {
   for (const b of document.querySelectorAll('[data-shot]')) {
     if (b.dataset.shot === big.getAttribute('src')) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   }
+  const at = [...document.querySelectorAll('[data-shot]')].findIndex((b) => b.hasAttribute('aria-current'));
+  if (at >= 0) month = at;
   showPalette();
+  showVariants();
 }
-// Barvy pod názvem patří k fotce, která je zrovna vidět (u provedení zůstávají ty hlavní).
+// Barvy pod názvem patří k fotce, která je zrovna vidět (u provedení zůstávají barvy posledního měsíce).
+// Která fotka v pořadí je vybraná. Když je velká zrovna fotka provedení, platí ta předchozí.
+let month = 0;
+// Fotky u výběru provedení patří k právě vybrané fotce kalendáře; kde vlastní chybí, zůstane společná.
+function showVariants() {
+  const box = document.querySelector('#zajem .variants'), w = visible().find((x) => '#obraz-' + x.id === location.hash);
+  if (!box || !w) return;
+  const photo = (month > 0 && w.photos?.[month - 1]) || w;
+  box.photo = photo;
+  variantsOf(w).forEach((v, k) => {
+    const label = box.querySelectorAll('label:has([type=radio])')[k], path = photo.v?.[k] || v.image;
+    let img = label.querySelector('img');
+    if (!path) return img?.remove();
+    if (!img) { img = document.createElement('img'); img.alt = ''; label.querySelector('input').after(img); }
+    const small = store.img(path === photo.image ? photo.thumb || path : path);
+    img.dataset.full = store.img(path);
+    if (img.getAttribute('src') !== small) img.src = small;
+  });
+  box.dispatchEvent(new Event('month'));
+}
 async function showPalette() {
   const box = document.querySelector('.swatches'), w = visible().find((x) => '#obraz-' + x.id === location.hash);
   if (!box || !w) return;
-  const all = [...document.querySelectorAll('[data-shot]')], i = all.findIndex((b) => b.hasAttribute('aria-current'));
+  const all = [...document.querySelectorAll('[data-shot]')], i = month;
   const photo = (i > 0 && w.photos?.[i - 1]) || w;
   if (!photo.palette?.length) {
     // Fotky přidané dřív barvy uložené nemají, spočítají se z náhledu.
     try { photo.palette = await (await import('./images.js')).paletteOf(all[i].querySelector('img').src); } catch { return; }
-    if (all[i] !== document.querySelector('[data-shot][aria-current]')) return;
+    if (month !== i) return;
   }
   box.photo = photo;
   box.querySelectorAll('i').forEach((el) => el.remove());
@@ -290,8 +312,8 @@ async function showPalette() {
 }
 // Listování fotkami dokola: šipkami, klávesami nebo přejetím prstem.
 function turnPhoto(by) {
-  const all = [...document.querySelectorAll('[data-shot]')], i = all.findIndex((b) => b.hasAttribute('aria-current'));
-  if (all.length) showPhoto(all[i < 0 ? (by > 0 ? 0 : all.length - 1) : (i + by + all.length) % all.length].dataset.shot);
+  const all = [...document.querySelectorAll('[data-shot]')], i = month;
+  if (all.length) showPhoto(all[(i + by + all.length) % all.length].dataset.shot);
 }
 function photoTurning() {
   const big = document.querySelector('.detail figure > img');
@@ -347,6 +369,9 @@ export async function render() {
     };
     document.querySelectorAll('[data-shot]').forEach((b) => { b.onclick = () => showPhoto(b.dataset.shot); });
     photoTurning();
+    month = 0;
+    showVariants();
+    document.querySelector('#zajem .variants')?.addEventListener('change-photo', showVariants);
     paint();
     // Na úvodní straně se malé logo v liště ukáže, až když velký název odroluje.
     watcher?.disconnect();
