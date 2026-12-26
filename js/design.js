@@ -33,6 +33,7 @@ const TEXT = {
   navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', navContact: 'Položka v menu', contactTitle: 'Nadpis kontaktu', contactText: 'Věta u kontaktu', phone: 'Telefonní číslo', email: 'E-mail', instagram: 'Instagram (uživatelské jméno)', allTitle: 'Nadpis nad obrázky', btnAll: 'Text tlačítka', galleryTitle: 'Nadpis u nabídky', galleryText: 'Věta vedle printů a kalendářů',
   howTitle: 'Nadpis o nákupu', howToBuy: 'Kroky nákupu (každý na nový řádek)', helloTitle: 'Nadpis představení',
   buyPaper: 'Papír (jaký je a jeho gramáž)', buyShip: 'Doprava (způsob a cena)', buyTime: 'Doba dodání', buyPay: 'Platba',
+  buyPaperName: 'Název políčka', buyShipName: 'Název políčka', buyTimeName: 'Název políčka', buyPayName: 'Název políčka', emailName: 'Označení e-mailu', phoneName: 'Označení telefonu', instagramName: 'Označení Instagramu',
   helloBtn: 'Text tlačítka', about: 'O mně (nový řádek = nový odstavec)', saleLead: 'Věta pod nadpisem',
   'cat|title': 'Název karty', 'cat|text': 'Popisek karty', 'w:title': 'Název obrazu', 'w:description': 'Popis obrazu', 'w:year': 'Rok',
 };
@@ -42,10 +43,8 @@ const SIZES = [
   ['cap', 'Popisky u obrázků', '.work .cap', 'grid'],
   ['heading', 'Nadpis složky', '.sale > h1:not([data-edit])', 'in'],
   ['filters', 'Přepínání složek', '.filters', 'chip'],
-  ['buyLabels', 'Názvy informací', '.buy dt', 'in'],
   ['howBtn', 'Tlačítko', '.how .btn', 'after'],
   ['aboutBtn', 'Tlačítka', '.about .actions', 'chip'],
-  ['contactLabels', 'Označení kontaktů', '.contact-row > span', 'in'],
   ['sold', 'Prodáno', '.info .sold', 'in'],
   ['sizeTitle', 'Nadpis výběru velikosti', '#zajem fieldset:not(.variants) legend', 'in'],
   ['sizeList', 'Velikosti a ceny', '#zajem fieldset:not(.variants) label', 'in'],
@@ -176,7 +175,7 @@ function decorate(rerender) {
       });
     };
     // U nadpisů a odstavců patří tužka na konec řádku, jinde hned za prvek.
-    if (/^(H1|H2|H3|P)$/.test(el.tagName)) el.append(b); else el.after(b);
+    if (/^(H1|H2|H3|P|DT|SPAN)$/.test(el.tagName)) el.append(b); else el.after(b);
   }
   for (const [key, label, where, place] of SIZES) {
     const all = document.querySelectorAll(where), [el] = all;

@@ -98,7 +98,7 @@ function contact(s) {
     const c = s[`ico_${key}`];
     return `<i class="ico ico-${key} ${SHAPES[key]}"${isHex(c) ? ` style="background:${c}"` : ''} aria-hidden="true"></i>`;
   };
-  const row = (key, label, value, html) => `<div class="contact-row${value ? '' : ' only-edit'}">${shape(key)}<span>${label}</span><div><p class="value" data-edit="${key}">${value ? html : 'zatím nevyplněno'}</p></div></div>`;
+  const row = (key, label, value, html) => `<div class="contact-row${value ? '' : ' only-edit'}">${shape(key)}<span data-edit="${key}Name">${esc((s[key + 'Name'] || '').trim()) || label}</span><div><p class="value" data-edit="${key}">${value ? html : 'zatím nevyplněno'}</p></div></div>`;
   return `<section class="page contact"><h2 data-edit="contactTitle">${t('contactTitle')}</h2><p class="lead" data-edit="contactText">${t('contactText')}</p><div class="contact-list">
   ${row('email', 'E-mail', mail, `<a href="mailto:${mail}">${mail}</a>`)}
   ${row('phone', 'Telefon', tel, `<a href="tel:${esc(tel.replace(/[^+\d]/g, ''))}">${esc(tel)}</a>`)}
@@ -108,7 +108,7 @@ function contact(s) {
 const BUY = [['buyPaper', 'Papír'], ['buyShip', 'Doprava'], ['buyTime', 'Doba dodání'], ['buyPay', 'Platba']];
 function buyInfo(s) {
   const text = (k) => (s[k] || '').trim();
-  return `<dl class="buy${BUY.some(([k]) => text(k)) ? '' : ' only-edit'}">${BUY.map(([k, name]) => `<div class="${text(k) ? '' : 'only-edit'}"><dt>${name}</dt><dd>${`<p data-edit="${k}">${esc(text(k)) || 'zatím nevyplněno'}</p>`}</dd></div>`).join('')}</dl>`;
+  return `<dl class="buy${BUY.some(([k]) => text(k)) ? '' : ' only-edit'}">${BUY.map(([k, name]) => `<div class="${text(k) ? '' : 'only-edit'}"><dt data-edit="${k}Name">${esc(text(k + 'Name')) || name}</dt><dd>${`<p data-edit="${k}">${esc(text(k)) || 'zatím nevyplněno'}</p>`}</dd></div>`).join('')}</dl>`;
 }
 // Rovné uvozovky změní na české.
 const quotes = (x) => x.replace(/"([^"]*)"/g, '„$1“');
