@@ -364,3 +364,7 @@ footer .links a{max-width:100%;overflow-wrap:anywhere}
 .buy dt{align-self:end}.buy dd{align-self:start}
 .buy>div::before{align-self:start}.buy+p{margin-top:32px}
 @media(min-width:700px) and (max-width:1099px){.buy{grid-template-columns:1fr 1fr}}
+/* Na telefonu je menu pohromadě u pravého kraje, konec textu lícuje s obrázky */
+@media(max-width:699px){.top nav{margin:0 -8px 0 auto;justify-content:flex-end;gap:2px}.top nav a{padding-inline:8px}}
+@media(max-width:420px){.top nav{width:calc(100% + 8px)}}
+@media(max-width:350px){.top nav{gap:0}.top nav a{padding-inline:7px}}
