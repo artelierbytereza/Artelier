@@ -272,6 +272,8 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 /* Galerie na úvodní straně ukazuje jen plné řádky, zbytek je v celé galerii */
 .page.allworks{padding-bottom:32px}.page.gallery{padding-top:16px}
 .more{justify-self:center}
+/* Na telefonu jen dvě řady, zbytek je pod tlačítkem Celá galerie */
+@media(max-width:699px){.allworks .work:nth-child(n+7){display:none}}
 @media(max-width:699px){.allworks .work:nth-child(3n+1):nth-last-child(-n+2):not(:first-child),.allworks .work:nth-child(3n+1):nth-last-child(2):not(:first-child)~.work{display:none}}
 @media(min-width:700px){.allworks .work:nth-child(4n+1):nth-last-child(-n+3):not(:first-child),.allworks .work:nth-child(4n+1):nth-last-child(-n+3):not(:first-child)~.work{display:none}}
 /* Lišta na úvodní straně: logo až po odrolování velkého názvu */
