@@ -373,3 +373,12 @@ footer .links a{max-width:100%;overflow-wrap:anywhere}
 .steps li::before{zoom:calc(1/var(--z,1))}
 .steps li,.buy>div{column-gap:12px}
 @media(max-width:699px){.steps li::before,.buy>div::before{width:32px;height:30px;font-size:15px}.steps{gap:16px}.buy{gap:20px;padding-top:32px}}
+/* Body v části Jak nakoupit: kolečko má nastavitelnou velikost, v úpravách jsou pod bodem tlačítka */
+.steps li::before,.buy>div::before{width:calc(42px*var(--num,1));height:calc(39px*var(--num,1));font-size:calc(18px*var(--num,1))}
+@media(max-width:699px){.steps li::before,.buy>div::before{width:calc(32px*var(--num,1));height:calc(30px*var(--num,1));font-size:calc(15px*var(--num,1))}}
+.steps li.only-edit{display:none}.editing .steps li.only-edit{display:grid}
+.how.blank{display:none}.editing .how.blank{display:block}
+.steps:empty,.buy:empty{display:none}
+.point-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.point-tools .tool{min-height:36px;padding:4px 10px}.point-tools .tool:disabled{opacity:.35;cursor:default}
+.how [data-add]{margin:18px 0 24px}
+dialog.edit-box .check-all{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}dialog.edit-box .check-all input{width:22px;height:22px;min-height:0;flex:none}

@@ -3,7 +3,7 @@ import { config } from './config.js';
 import { access } from './github.js';
 import { designer, paint, allowed, startEditing } from './design.js';
 import './wheel.js';
-import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, variantsOf, variantPrice, isNative, sizeOf, blobStyle } from './util.js';
+import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, variantsOf, variantPrice, isNative, sizeOf, blobStyle, pointsOf, BUY_NAMES } from './util.js';
 
 const app = document.getElementById('app');
 const visible = () => store.content.works.filter((w) => !w.hidden && w.image);
@@ -105,16 +105,18 @@ function contact(s) {
   ${row('instagram', 'Instagram', ig, `<a href="https://www.instagram.com/${ig}/" rel="me noopener">@${ig}</a>`)}</div></section>`;
 }
 // Informace pro kupující: návštěvník vidí jen vyplněné, v úpravách jsou vidět i prázdná místa.
-const BUY = [['buyPaper', 'Papír'], ['buyShip', 'Doprava'], ['buyTime', 'Doba dodání'], ['buyPay', 'Platba']];
+const pointText = (s, k) => String(s[k] || '').trim();
 function buyInfo(s) {
-  const text = (k) => (s[k] || '').trim();
-  return `<dl class="buy${BUY.some(([k]) => text(k)) ? '' : ' only-edit'}">${BUY.map(([k, name]) => `<div class="${text(k) ? '' : 'only-edit'}"><dt data-edit="${k}Name">${esc(text(k + 'Name')) || name}</dt><dd>${`<p data-edit="${k}">${esc(text(k)) || 'zatím nevyplněno'}</p>`}</dd></div>`).join('')}</dl>`;
+  const list = pointsOf(s, 'buy');
+  const item = (k) => `<div class="${pointText(s, k) ? '' : 'only-edit'}" data-point="${k}"><dt data-edit="${k}Name">${esc(pointText(s, k + 'Name') || BUY_NAMES[k] || 'Nový bod')}</dt><dd><p data-edit="${k}">${esc(pointText(s, k)) || 'zatím nevyplněno'}</p></dd></div>`;
+  return `<dl class="buy${list.some((k) => pointText(s, k)) ? '' : ' only-edit'}" data-points="buy">${list.map(item).join('')}</dl>`;
 }
 // Rovné uvozovky změní na české.
 const quotes = (x) => x.replace(/"([^"]*)"/g, '„$1“');
 function steps(s) {
-  const list = paragraphs(s.howToBuy);
-  return list.length ? `<section class="band how"><div><h2 data-edit="howTitle">${esc((s.howTitle || '').trim() || (kindsOf(visible()).length > 1 ? 'Jak nakoupit' : 'Jak si obraz koupit'))}</h2><ol class="steps" data-edit="howToBuy">${list.map((p) => `<li>${esc(quotes(p))}</li>`).join('')}</ol>${buyInfo(s)}<p><a class="btn" href="#k-prodeji">${t('navSale')}</a></p></div></section>` : '';
+  const list = pointsOf(s, 'how'), filled = (kind) => pointsOf(s, kind).some((k) => pointText(s, k));
+  const item = (k) => `<li class="${pointText(s, k) ? '' : 'only-edit'}" data-point="${k}"><span data-edit="${k}">${esc(quotes(pointText(s, k))) || 'zatím nevyplněno'}</span></li>`;
+  return `<section class="band how${filled('how') || filled('buy') ? '' : ' blank'}"><div><h2 data-edit="howTitle">${esc((s.howTitle || '').trim() || (kindsOf(visible()).length > 1 ? 'Jak nakoupit' : 'Jak si obraz koupit'))}</h2><ol class="steps" data-points="how">${list.map(item).join('')}</ol>${buyInfo(s)}<p><a class="btn" href="#k-prodeji">${t('navSale')}</a></p></div></section>`;
 }
 function home() {
   const s = store.content.site, works = visible(), [first] = works, intro = paragraphs(s.about);

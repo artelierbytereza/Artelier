@@ -4,7 +4,7 @@ import { config } from './config.js';
 import { access, fetchContent, publish } from './github.js';
 import { openWheel } from './wheel.js';
 import { paletteOf, prepareImage } from './images.js';
-import { FONTS, applyFonts, backdrop, contrast, isDark, isHex, newId, isNative, sizeOf, defaultPrices, kindOf, percent } from './util.js';
+import { FONTS, applyFonts, backdrop, contrast, isDark, isHex, newId, isNative, sizeOf, defaultPrices, kindOf, percent, pointsOf, POINTS } from './util.js';
 
 // [klíč v obsahu, název, kde na stránce, výchozí barva]
 const PARTS = [
@@ -31,13 +31,13 @@ const shown = (el) => '#' + getComputedStyle(el).color.match(/\d+/g).slice(0, 3)
 const TEXT = {
   name: 'Název webu', tagline: 'Věta pod nadpisem',
   navGallery: 'Položka v menu', navSale: 'Položka v menu', navAbout: 'Položka v menu', navContact: 'Položka v menu', contactTitle: 'Nadpis kontaktu', contactText: 'Věta u kontaktu', phone: 'Telefonní číslo', email: 'E-mail', instagram: 'Instagram (uživatelské jméno)', allTitle: 'Nadpis nad obrázky', btnAll: 'Text tlačítka', galleryTitle: 'Nadpis u nabídky', galleryText: 'Věta vedle printů a kalendářů',
-  howTitle: 'Nadpis o nákupu', howToBuy: 'Kroky nákupu (každý na nový řádek)', helloTitle: 'Nadpis představení',
+  howTitle: 'Nadpis o nákupu', helloTitle: 'Nadpis představení',
   buyPaper: 'Papír (jaký je a jeho gramáž)', buyShip: 'Doprava (způsob a cena)', buyTime: 'Doba dodání', buyPay: 'Platba',
-  buyPaperName: 'Název políčka', buyShipName: 'Název políčka', buyTimeName: 'Název políčka', buyPayName: 'Název políčka', emailName: 'Označení e-mailu', phoneName: 'Označení telefonu', instagramName: 'Označení Instagramu',
+  emailName: 'Označení e-mailu', phoneName: 'Označení telefonu', instagramName: 'Označení Instagramu',
   helloBtn: 'Text tlačítka', about: 'O mně (nový řádek = nový odstavec)', saleLead: 'Věta pod nadpisem',
   'cat|title': 'Název karty', 'cat|text': 'Popisek karty', 'w:title': 'Název obrazu', 'w:description': 'Popis obrazu', 'w:year': 'Rok',
 };
-const LONG = ['buyPaper', 'buyShip', 'buyTime', 'buyPay', 'howToBuy', 'about', 'w:description'];
+const LONG = ['buyPaper', 'buyShip', 'buyTime', 'buyPay', 'about', 'w:description'];
 // Texty, které píše web sám: mění se u nich jen velikost. Poslední údaj říká, kam patří tužka.
 const SIZES = [
   ['cap', 'Popisky u obrázků', '.work .cap', 'grid'],
@@ -59,6 +59,8 @@ const SIZES = [
   ['footLinks', 'Odkazy v patičce', 'footer .links', 'chip'],
   ['footYear', 'Rok v patičce', 'footer .small', 'in'],
 ];
+const titleFor = (key) => TEXT[key] || (key.startsWith('how_') ? 'Krok nákupu' : key.endsWith('Name') ? 'Název bodu' : 'Text bodu');
+const isLong = (key) => LONG.includes(key) || /^(how|buy)_\w+$/.test(key) && !key.endsWith('Name');
 const PENCIL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
 // Kam se ukládá barva nápisu. Logo má vlastní klíče, podle toho, kde stojí.
@@ -77,18 +79,22 @@ function sizeSlot(el) {
   return [site, key.startsWith('nav') && el.tagName === 'H1' ? key + '|h1' : key];
 }
 // Názvy políček a kontaktů měly dřív jednu společnou velikost; platí, dokud nedostanou vlastní.
-const sharedSize = (key) => store.content.site.sizes?.[/^buy\w+Name$/.test(key) ? 's|buyLabels' : /^(email|phone|instagram)Name$/.test(key) ? 's|contactLabels' : ''];
+const sharedSize = (key) => store.content.site.sizes?.[key.startsWith('how_') ? 'howToBuy' : /^buy\w+Name$/.test(key) ? 's|buyLabels' : /^(email|phone|instagram)Name$/.test(key) ? 's|contactLabels' : ''];
 const sizeOfText = (el) => { const slot = sizeSlot(el); return percent(slot?.[0].sizes?.[slot[1]] ?? sharedSize(el.dataset.edit), 50, 200); };
 function zoomText(el, size) {
   el.style.zoom = size === 100 ? '' : size / 100;
   if (size === 100) el.style.removeProperty('--z'); else el.style.setProperty('--z', size / 100);
 }
+// Velikost kolečka s číslem: vlastní, nebo společná pro všechna.
+const circleOf = (key) => { const sizes = store.content.site.sizes; return percent(sizes?.['n|' + key] ?? sizes?.['n|all'], 50, 200); };
+const setCircle = (el, size) => (size === 100 ? el.style.removeProperty('--num') : el.style.setProperty('--num', size / 100));
 function paintText() {
+  for (const el of document.querySelectorAll('[data-point]')) setCircle(el, circleOf(el.dataset.point));
   for (const [key, , where] of SIZES) for (const el of document.querySelectorAll(where)) zoomText(el, percent(store.content.site.sizes?.['s|' + key], 50, 200));
   for (const el of document.querySelectorAll('[data-edit]')) {
     zoomText(el, sizeOfText(el));
     if (el.dataset.edit === 'name') continue;
-    const slot = colorSlot(el), value = slot?.[0][slot[1]];
+    const slot = colorSlot(el), value = slot?.[0][slot[1]] || (el.dataset.edit.startsWith('how_') ? store.content.site.colors?.howToBuy : '');
     // Vybraná položka menu má tmavý podklad, tam necháváme bílé písmo.
     el.style.color = isHex(value) && !el.matches('nav a[aria-current]') ? value : '';
   }
@@ -155,14 +161,14 @@ function decorate(rerender) {
   const site = store.content.site;
   for (const el of document.querySelectorAll('[data-edit]')) {
     const key = el.dataset.edit, own = key.startsWith('w:'), [group, part, name] = key.split('|');
-    const card = group === 'cat', label = TEXT[card ? `cat|${part}` : key];
+    const card = group === 'cat', label = card ? TEXT[`cat|${part}`] : titleFor(key);
     const b = make(`<button type="button" class="pencil" aria-label="Upravit: ${label}" title="${label}">${PENCIL}</button>`);
     b.dataset.key = key;
     b.onclick = (e) => {
       e.preventDefault();
       const target = own ? work() : card ? ((site.cats ||= {})[name] ||= {}) : site, field = own ? key.slice(2) : card ? part : key;
       const [bag, slot] = colorSlot(el);
-      editText(label, target[field] || (own || LONG.includes(key) || ['phone', 'email', 'instagram'].includes(key) ? '' : el.textContent.trim()), LONG.includes(key), el, bag[slot], async (value, color, size) => {
+      editText(label, target[field] || (own || isLong(key) || ['phone', 'email', 'instagram'].includes(key) ? '' : el.textContent.trim()), isLong(key), el, bag[slot], async (value, color, size) => {
         if (size) {
           const [owner, name] = sizeSlot(el);
           owner.sizes ||= {};
@@ -188,6 +194,7 @@ function decorate(rerender) {
     b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); editSize(label, 's|' + key, all, rerender); };
     if (place === 'grid') document.querySelector('.grid').before(b); else if (place === 'in') el.append(b); else el.after(b);
   }
+  for (const list of document.querySelectorAll('[data-points]')) points(list, rerender);
   // Barvy: tlačítko v rohu každé části.
   const tools = new Map();
   for (const [key, label, where, usual, section = where] of PARTS) {
@@ -431,6 +438,71 @@ function dialog(html) {
   d.querySelector('[data-cancel]').onclick = () => d.close();
   d.showModal();
   return d;
+}
+
+// Body v části Jak nakoupit: přidat, odebrat, posunout a velikost kolečka.
+function points(list, rerender) {
+  const site = store.content.site, kind = list.dataset.points, [slot] = POINTS[kind], keys = pointsOf(site, kind);
+  const apply = async (order, focus) => {
+    site[slot] = order;
+    save(); await flush(); await rerender();
+    document.querySelector(focus)?.focus({ preventScroll: true });
+  };
+  list.querySelectorAll('[data-point]').forEach((item) => {
+    const key = item.dataset.point, i = keys.indexOf(key), text = item.querySelector(`[data-edit="${key}${kind === 'buy' ? 'Name' : ''}"]`).textContent.trim();
+    const box = make('<div class="point-tools"></div>');
+    const button = (cls, label, html, off, run) => {
+      const b = make(`<button type="button" class="tool ${cls}" title="${label}" ${off ? 'disabled' : ''}>${html}</button>`);
+      b.setAttribute('aria-label', `${label}: ${text}`);
+      b.onclick = run; box.append(b);
+    };
+    const move = (to, side) => () => { const order = [...keys]; order.splice(to, 0, ...order.splice(i, 1)); apply(order, `[data-point="${key}"] .${side}:enabled, [data-point="${key}"] .tool:enabled`); };
+    button('left', 'Posunout dopředu', '←', i === 0, move(i - 1, 'left'));
+    button('right', 'Posunout dozadu', '→', i === keys.length - 1, move(i + 1, 'right'));
+    button('circle', 'Velikost kolečka', 'Kolečko', false, () => editCircle(key, item, rerender));
+    button('remove', 'Odebrat', 'Odebrat', false, () => {
+      const remove = () => {
+        for (const k of [key, key + 'Name']) { delete site[k]; delete site.sizes?.[k]; delete site.colors?.[k]; }
+        delete site.sizes?.['n|' + key];
+        apply(keys.filter((k) => k !== key), `[data-add="${kind}"]`);
+      };
+      if (!String(site[key] || '').trim()) return remove();
+      const d = dialog(`<form method="dialog"><strong>Odebrat tento bod?</strong><p class="point-name"></p><div class="actions"><button class="btn">Odebrat</button><button type="button" class="btn quiet" data-cancel>Nechat</button></div></form>`);
+      d.querySelector('.point-name').textContent = text;
+      d.querySelector('form').onsubmit = (e) => { e.preventDefault(); d.close(); remove(); };
+    });
+    item.append(box);
+  });
+  const add = make(`<button type="button" class="tool size-tool" data-add="${kind}">+ ${kind === 'how' ? 'Přidat krok' : 'Přidat bod'}</button>`);
+  add.onclick = () => {
+    const key = `${kind}_${newId()}`, last = keys.at(-1);
+    // Nový bod vypadá stejně jako ten poslední.
+    if (last) for (const bag of [site.sizes, site.colors]) for (const end of ['', 'Name']) if (bag?.[last + end]) bag[key + end] = bag[last + end];
+    if (last && site.sizes?.['n|' + last]) site.sizes['n|' + key] = site.sizes['n|' + last];
+    apply([...keys, key], `[data-key="${key}${kind === 'buy' ? 'Name' : ''}"]`);
+  };
+  list.after(add);
+}
+function editCircle(key, item, rerender) {
+  const site = store.content.site, before = circleOf(key), all = document.querySelectorAll('[data-point]');
+  const d = dialog(`<form method="dialog"><strong>Kolečko s číslem</strong>
+    <label class="text-size"><span>Velikost: <output>${before} %</output></span><input type="range" min="50" max="200" step="5" value="${before}" data-size></label>
+    <label class="check-all"><input type="checkbox" checked> Použít u všech koleček</label>
+    <div class="actions"><button class="btn">Uložit</button><button type="button" class="btn quiet" data-cancel>Zrušit</button></div></form>`);
+  const range = d.querySelector('[data-size]'), every = d.querySelector('[type=checkbox]');
+  let saved = false;
+  const show = () => all.forEach((el) => setCircle(el, el === item || every.checked ? +range.value : circleOf(el.dataset.point)));
+  d.oninput = () => { d.querySelector('output').textContent = range.value + ' %'; show(); };
+  d.addEventListener('close', () => { if (!saved) all.forEach((el) => setCircle(el, circleOf(el.dataset.point))); });
+  d.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault(); saved = true; d.close();
+    const sizes = (site.sizes ||= {});
+    if (every.checked) {
+      for (const k of Object.keys(sizes)) if (k.startsWith('n|')) delete sizes[k];
+      sizes['n|all'] = +range.value;
+    } else sizes['n|' + key] = +range.value;
+    paint(); save(); await flush(); drawBar(rerender);
+  };
 }
 
 // Okno jen s velikostí; posouvání je hned vidět na stránce.

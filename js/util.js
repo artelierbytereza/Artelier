@@ -78,6 +78,7 @@ export function fillPrices(content) {
     const empty = (w.prices || []).every((p) => !String(p.price ?? '').trim() && !p.v?.some((x) => String(x ?? '').trim()) && /^(Kalendář A[34])?$/.test((p.label || '').trim()));
     if (kindOf(w) === 'Kalendáře' && w.status === 'sale' && !w.variants && empty) w.prices = defaultPrices('Kalendáře');
   }
+  if (content?.site) fillPoints(content.site);
   return content;
 }
 /* Kontrast dvou barev (1 až 21). */
@@ -96,4 +97,20 @@ export function blobStyle(seed, i) {
   };
   const [a, b, c, d] = [0, 0, 0, 0].map(() => next(26, 74));
   return `width:${next(32, 46)}px;height:${next(31, 43)}px;border-radius:${a}% ${100 - a}% ${b}% ${100 - b}%/${c}% ${d}% ${100 - d}% ${100 - c}%;transform:rotate(${next(-35, 35)}deg)`;
+}
+
+/* Body v části Jak nakoupit: seznamy určují pořadí, text je v site[klíč], název v site[klíč + 'Name']. */
+export const BUY_NAMES = { buyPaper: 'Papír', buyShip: 'Doprava', buyTime: 'Doba dodání', buyPay: 'Platba' };
+export const POINTS = { how: ['howList', /^how_\w+$/], buy: ['buyList', /^buy(Paper|Ship|Time|Pay|_\w+)$/] };
+export const pointsOf = (site, kind) => {
+  const [list, valid] = POINTS[kind];
+  return [...new Set(Array.isArray(site[list]) ? site[list] : [])].filter((k) => valid.test(k) && !k.endsWith('Name'));
+};
+// Starší obsah měl kroky v jednom textu a čtyři pevná políčka.
+function fillPoints(site) {
+  if (!Array.isArray(site.howList)) {
+    const lines = paragraphs(site.howToBuy);
+    site.howList = lines.map((text, i) => { site['how_' + i] = text; return 'how_' + i; });
+  }
+  if (!Array.isArray(site.buyList)) site.buyList = Object.keys(BUY_NAMES);
 }
