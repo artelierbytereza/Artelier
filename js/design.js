@@ -220,6 +220,7 @@ function decorate(rerender) {
     tools.get(host).append(b);
   }
   for (const el of document.querySelectorAll('.cat')) cardPhoto(el, rerender);
+  for (const list of document.querySelectorAll('.grid')) cardOrder([...list.querySelectorAll('.work')], rerender);
   const folder = /^#(tvorba|prodej)-(.+)$/.exec(location.hash);
   if (folder) addSlot(decodeURIComponent(folder[2]), rerender);
   const about = document.querySelector('.about');
@@ -263,6 +264,29 @@ function decorate(rerender) {
     chips();
     swatches.addEventListener('palette', chips);
   }
+}
+
+// Šipky na kartách mění pořadí kalendářů a obrazů přímo v přehledu.
+function cardOrder(cards, rerender) {
+  if (cards.length < 2) return;
+  const idOf = (card) => card.getAttribute('href').slice('#obraz-'.length);
+  cards.forEach((card, i) => {
+    const box = make('<span class="order-tools"></span>'), name = card.querySelector('strong').textContent;
+    for (const [by, sign, text] of [[-1, '←', 'dopředu'], [1, '→', 'dozadu']]) {
+      const b = make(`<button type="button" class="tool" data-order="${by}" aria-label="Posunout ${text}: ${esc(name)}" title="Posunout ${text}" ${cards[i + by] ? '' : 'disabled'}>${sign}</button>`);
+      b.onclick = async () => {
+        const all = store.content.works, id = idOf(card), [moved] = all.splice(all.findIndex((w) => w.id === id), 1);
+        all.splice(all.findIndex((w) => w.id === idOf(cards[i + by])) + (by > 0 ? 1 : 0), 0, moved);
+        save(); await flush(); await rerender();
+        const again = document.querySelector(`.work[href="#obraz-${CSS.escape(id)}"]`);
+        (again?.querySelector(`[data-order="${by}"]:enabled`) || again?.querySelector('[data-order]:enabled'))?.focus({ preventScroll: true });
+      };
+      box.append(b);
+    }
+    // Klepnutí vedle šipek (i na vypnutou) nesmí otevřít obraz.
+    box.onclick = (e) => { e.preventDefault(); e.stopPropagation(); };
+    card.append(box);
+  });
 }
 
 // Políčko s plusem ve složce: nová fotka se rovnou zařadí mezi kalendáře (nebo printy) k prodeji.

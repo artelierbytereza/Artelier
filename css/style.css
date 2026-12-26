@@ -416,3 +416,7 @@ dialog.edit-box h2{font-size:22px;margin:0}
 /* Fotky provedení ke každé fotce kalendáře */
 .variant-tools{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 14px}.variant-tools .tool{position:relative;min-height:40px}.variant-tools .tool:disabled{opacity:.45;cursor:default}.variant-tools .tool[hidden]{display:none}
 .detail fieldset.variants .variant-tools label{display:inline-flex;border:1px solid #231a20;padding:6px 12px}.variant-tools input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.variant-tools label:focus-within{outline:3px solid currentColor;outline-offset:3px}
+/* Šipky pro pořadí na kartách v přehledu */
+.order-tools{position:absolute;top:0;right:0;z-index:2;display:flex;gap:6px;padding:8px;cursor:default}.order-tools .tool{justify-content:center;min-width:40px;min-height:40px;padding:0;font-size:20px;line-height:1}.order-tools .tool:disabled{opacity:.45;cursor:default}
+.editing .work:hover,.editing .work:focus-visible{transform:none}
+@media(max-width:699px){.allworks .order-tools{gap:4px;padding:4px}.allworks .order-tools .tool{min-width:36px;min-height:36px}}
