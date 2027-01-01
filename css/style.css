@@ -429,10 +429,15 @@ form#zajem{gap:10px}legend{padding-bottom:4px}
 .detail fieldset label{min-height:40px}.detail fieldset.variants{margin-top:4px}.variants img{width:44px;height:44px;margin-block:2px}
 .count button,.count input{height:40px}
 .pager a{padding-block:6px}
-body:not(.editing) #zajem{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:20px}
+body:not(.editing) #zajem{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px}
 body:not(.editing) #zajem>*{grid-column:1/-1}
-body:not(.editing) #zajem>.total{grid-column:1;min-height:0;font-size:20px;line-height:1.3}body:not(.editing) #zajem>.btn{grid-column:2}
+body:not(.editing) #zajem>.total{grid-column:1;min-height:0;font-size:18px;line-height:1.3;text-wrap:balance}body:not(.editing) #zajem>.btn{grid-column:2}
 }
 @media(min-width:900px){.editing .detail{margin-top:0;padding-block:8px 32px}.editing .detail figure{padding-top:0}
 /* Jen pro majitelku: na stránce obrazu je z tlačítka Upravit web kolečko s tužkou, aby nezakrývalo Další */
 body:has(.detail) .designer:not(.open) .btn{width:48px;min-height:48px;padding:0;justify-content:center;gap:0;font-size:0}body:has(.detail) .designer:not(.open) svg{width:20px;height:20px}}
+/* Počet kusů a Mám zájem jsou na počítači stejně velké */
+@media(min-width:900px){
+.count>div{box-sizing:border-box;width:152px;height:48px;justify-content:space-between}.count button,.count input{height:45px}
+body:not(.editing) #zajem>.btn{box-sizing:border-box;min-width:152px;min-height:48px;padding:0 16px;white-space:nowrap}
+}
