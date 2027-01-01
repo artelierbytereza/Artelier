@@ -48,7 +48,6 @@ const SIZES = [
   ['sold', 'Prodáno', '.info .sold', 'in'],
   ['sizeTitle', 'Nadpis výběru velikosti', '#zajem fieldset:not(.variants) legend', 'in'],
   ['sizeList', 'Velikosti a ceny', '#zajem fieldset:not(.variants) label', 'in'],
-  ['trim', 'Poznámka o oříznutí', '.trim', 'in'],
   ['variantTitle', 'Nadpis výběru provedení', '#zajem .variants legend', 'in'],
   ['variantList', 'Provedení', '#zajem .variants label > span', 'in'],
   ['count', 'Počet kusů', '.count > label', 'in'],

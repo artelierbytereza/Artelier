@@ -148,11 +148,6 @@ function about() {
   <div><h1 data-edit="navAbout">${t('navAbout')}</h1><div data-edit="about">${paragraphs(s.about).map((p) => `<p class="lead">${esc(p)}</p>`).join('')}</div>
   ${ig || mail ? `<p class="actions">${ig ? `<a class="btn" href="https://ig.me/m/${ig}" rel="noopener" data-edit="aboutIg">${t('aboutIg')}</a>` : ''}${mail ? `<a class="btn ${ig ? 'quiet' : ''}" href="mailto:${mail}" data-edit="aboutMail">${t('aboutMail')}</a>` : ''}</p>` : ''}</div>${(s.photos || []).length ? `<ul class="photos${s.photos.length < 3 ? ' few' : ''}">${s.photos.map((src) => `<li><img src="${esc(store.img(src))}" alt="Fotka: ${esc(s.name)}" loading="lazy"></li>`).join('')}</ul>` : ''}</div>${steps(s)}</main>${footer()}`;
 }
-// Papír A4, A3 i A2 má poměr stran 1 : 1,41. Obraz s jiným poměrem se při tisku trochu ořízne.
-const trimmed = (w) => {
-  const ratio = Math.max(w.w, w.h) / Math.min(w.w, w.h);
-  return kindOf(w) !== 'Kalendáře' && priced(w).some((p) => /\bA\d\b/.test(p.label || '')) && Math.abs(ratio / Math.SQRT2 - 1) > 0.04;
-};
 function detail(id) {
   const w = visible().find((x) => x.id === id), list = w ? visible().filter((x) => kindOf(x) === kindOf(w)) : [], i = list.indexOf(w);
   if (!w) return `${header()}<main class="page"><h1>Obraz tu už není</h1><p><a href="#galerie">Zpět do galerie</a></p></main>${footer()}`;
@@ -165,7 +160,6 @@ function detail(id) {
   ${w.palette?.length ? `<div class="swatches" role="img" aria-label="Paleta barev obrazu">${w.palette.map((c, k) => `<i style="background:${esc(c)};${blobStyle(w.image, k)}"></i>`).join('')}</div>` : ''}
   ${w.status === 'sold' ? '<p class="sold">Prodáno</p>' : ''}
   ${w.status === 'sale' ? `<form id="zajem">${prices.length ? `<fieldset><legend>Vyber velikost</legend>${prices.map((p, k) => `<label><input type="radio" name="size" value="${k}" ${choose ? 'required' : k ? '' : 'checked'}><span>${esc(p.label || 'Obraz')}</span>${choose ? '' : `<b>${p.price ? esc(money(p.price)) : 'cena dohodou'}</b>`}</label>`).join('')}</fieldset>` : ''}
-  ${trimmed(w) ? '<p class="small trim">Obraz se kvůli formátu papíru na okrajích trochu ořízne.</p>' : ''}
   ${variantsOf(w).length ? `<fieldset class="variants"><legend>Vyber provedení</legend>${variantsOf(w).map((v, k) => `<label><input type="radio" name="variant" value="${k}" required><span>${esc(v.label || 'Provedení ' + (k + 1))}</span></label>`).join('')}</fieldset>` : ''}
   <div class="count"><label for="count">Počet kusů</label><div><button type="button" data-step="-1" aria-label="Ubrat kus">−</button><input id="count" name="count" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" required><button type="button" data-step="1" aria-label="Přidat kus">+</button></div></div>
   <p class="total" role="status" data-total></p>

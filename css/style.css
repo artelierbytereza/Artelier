@@ -322,7 +322,6 @@ dialog.edit-box .text-color input{width:56px;height:44px;padding:3px;cursor:poin
 .shot-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .shot-tools .tool{justify-content:center;min-height:40px;padding:4px 6px;font-size:14px}.shot-tools .left,.shot-tools .right{font-size:20px;line-height:1}
 .shot-tools .remove{grid-column:1/-1}.shot-tools .tool:disabled{opacity:.35;cursor:default}
-.trim{margin:-8px 0 0;color:var(--ink)}
 /* Informace pro kupující */
 .buy{display:grid;gap:18px 28px;margin:0;padding-top:24px;border-top:1px solid rgb(35 26 32/.28)}
 .buy.only-edit,.buy .only-edit{display:none}.editing .buy.only-edit{display:grid}.editing .buy .only-edit{display:block}
@@ -428,7 +427,7 @@ dialog.edit-box h2{font-size:22px;margin:0}
 .info{gap:10px;align-content:start}.info h1{font-size:clamp(30px,3vw,42px)}.year{margin-top:-4px}
 form#zajem{gap:10px}legend{padding-bottom:4px}
 .detail fieldset label{min-height:40px}.detail fieldset.variants{margin-top:4px}.variants img{width:44px;height:44px;margin-block:2px}
-.count button,.count input{height:40px}.trim{margin-top:-2px}
+.count button,.count input{height:40px}
 .pager a{padding-block:6px}
 body:not(.editing) #zajem{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:20px}
 body:not(.editing) #zajem>*{grid-column:1/-1}
