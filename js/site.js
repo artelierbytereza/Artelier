@@ -4,6 +4,7 @@ import { access } from './github.js';
 import { designer, paint, allowed, startEditing } from './design.js';
 import './wheel.js';
 import { variantPhoto } from './provedeni.js';
+import { countInterest, countVisit, statsCode } from './navstevy.js';
 import { esc, instagramName, isEmail, paragraphs, titleOf, wall, applyFonts, backdrop, isDark, isHex, kindOf, kindsOf, BASE_KINDS, CAT_TEXT, variantsOf, variantPrice, isNative, sizeOf, blobStyle, pointsOf, BUY_NAMES, askTexts } from './util.js';
 
 const app = document.getElementById('app');
@@ -56,7 +57,7 @@ function footer() {
   ${ig ? `<a href="https://www.instagram.com/${ig}/" rel="me noopener">Instagram</a>` : ''}
   ${isEmail(s.email) ? `<a href="mailto:${esc(s.email.trim())}">${esc(s.email.trim())}</a>` : ''}
   <a href="#vsechno">${t('navGallery')}</a><a href="#k-prodeji">${t('navSale')}</a><a href="#o-mne">${t('navAbout')}</a><a href="#kontakt">${t('navContact')}</a><a href="#sprava" rel="nofollow">Správa webu</a></p>
-  <p class="small">© ${new Date().getFullYear()}</p></div></footer>`;
+  <p class="small">© ${new Date().getFullYear()}${statsCode(s.stats) ? '. Návštěvy se počítají anonymně a bez cookies.' : ''}</p></div></footer>`;
 }
 // Stejně velké čtverce se stejnými mezerami, popisek leží v obraze.
 function grid(works) {
@@ -342,9 +343,10 @@ export async function render() {
     document.body.className = '';
     const work = route.startsWith('obraz-') && visible().find((w) => w.id === route.slice(6));
     app.innerHTML = route.startsWith('obraz-') ? detail(route.slice(6)) : route.startsWith('tvorba-') ? category(decodeURIComponent(route.slice(7))) : route.startsWith('prodej-') ? category(decodeURIComponent(route.slice(7)), true) : route === 'vsechno' ? gallery() : route === 'k-prodeji' ? sale() : route === 'o-mne' ? about() : home();
+    countVisit(work);
     document.title = work ? `${titleOf(work)} – ${store.content.site.name}` : store.content.site.name;
     const form = document.getElementById('zajem');
-    if (form) form.onsubmit = (e) => { e.preventDefault(); inquiry(work); };
+    if (form) form.onsubmit = (e) => { e.preventDefault(); countInterest(work); inquiry(work); };
     // Po výběru provedení se jeho fotka ukáže velká.
     if (form) {
       total(work, form);

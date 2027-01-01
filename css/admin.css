@@ -33,3 +33,10 @@
 .combo label{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center;gap:8px}
 .combo>button{justify-self:start}
 .combo input,.field input[type=range]{min-width:0;width:100%}
+
+/* Návštěvnost */
+.guide{margin:0;padding-left:22px;display:grid;gap:10px;max-width:640px}.guide a{font-weight:600}.stats-form{display:grid;gap:12px;max-width:480px}.stats-form .btn{justify-self:start}
+.periods{display:flex;flex-wrap:wrap;gap:8px}.periods .btn{min-height:44px;padding:6px 18px}[data-stats]{display:grid;gap:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0}.tiles div{display:flex;flex-direction:column;padding:16px 18px;border-radius:18px;background:var(--tint)}.tiles dd{margin:0;font-size:34px;font-weight:700;line-height:1.2}.tiles dt{font-size:15px}
+.seen{list-style:none;margin:0;padding:0}.seen li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.seen img{width:56px;height:56px;object-fit:cover;border-radius:8px;display:block}.seen strong{display:block;overflow-wrap:anywhere}.seen i{display:block;height:8px;min-width:2px;margin-top:6px;border-radius:99px;background:var(--red)}.seen p{margin:0;text-align:right;font-size:14px;line-height:1.5}.seen b{font-size:17px}
+.admin details{display:grid;gap:12px}.admin summary{cursor:pointer;font-weight:600;min-height:44px;display:list-item;padding-block:10px}.admin details>*+*{margin-top:10px}

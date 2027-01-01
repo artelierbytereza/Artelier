@@ -3,6 +3,7 @@ import { store } from './store.js';
 import { config } from './config.js';
 import { access, ApiError, fetchContent, guessRepo, publish } from './github.js';
 import { prepareImage } from './images.js';
+import { statsPage, statsReady } from './navstevy.js';
 import { esc, instagramName, isEmail, newId, titleOf, wall, applyFonts, backdrop, isHex, FONTS, kindOf, kindsOf, variantsOf, isNative, sizeOf, defaultPrices } from './util.js';
 
 const STATUS = { show: 'Jen na ukázku', sale: 'K prodeji', sold: 'Prodáno' };
@@ -68,7 +69,7 @@ function login(error = '') {
 
 function shell(inner) {
   const tab = (h, t) => `<a href="#${h}"${route === h ? ' aria-current="page"' : ''}>${t}</a>`;
-  root.innerHTML = `<header class="top"><strong class="brand">Správa webu</strong><nav aria-label="Správa">${tab('sprava', 'Obrazy')}<a href="#upravit">Texty a vzhled</a><a href="#galerie">Zobrazit web</a></nav></header>
+  root.innerHTML = `<header class="top"><strong class="brand">Správa webu</strong><nav aria-label="Správa">${tab('sprava', 'Obrazy')}${tab('sprava-navstevy', 'Návštěvnost')}<a href="#upravit">Texty a vzhled</a><a href="#galerie">Zobrazit web</a></nav></header>
   ${config.demo ? '<p class="demo">Tohle je ukázka. Vyzkoušejte si cokoli, změny uvidíte jen vy v tomto prohlížeči. <button class="plain" data-act="reset">Vrátit do původního stavu</button></p>' : ''}
   <main class="admin">${inner}</main>
   <div class="bar ${store.isDraft ? 'dirty' : ''}"><p role="status" data-msg class="${messageBad ? 'bad' : ''}">${esc(message)}</p><span class="when-dirty">Máte nezveřejněné změny.</span>
@@ -79,7 +80,7 @@ function draw() {
   applyFonts(store.content.site);
   const id = route.startsWith('sprava-obraz-') && route.slice(13);
   const work = id && store.content.works.find((w) => w.id === id);
-  if (work) edit(work); else if (route === 'sprava-texty') texts(); else list();
+  if (work) edit(work); else if (route === 'sprava-navstevy') { shell(statsPage()); statsReady(root, () => changed({ redraw: true }), draw); } else if (route === 'sprava-texty') texts(); else list();
 }
 
 function list() {
