@@ -83,8 +83,21 @@
       "title": "Za sklem",
       "description": "Večerní cesta autem za deště, kdy se pouliční světla rozpadají do měkkých kruhů.",
       "year": "2025",
-      "status": "show",
-      "prices": [],
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Tisk A4",
+          "price": "199"
+        },
+        {
+          "label": "Tisk A3",
+          "price": "299"
+        },
+        {
+          "label": "Tisk A2",
+          "price": "399"
+        }
+      ],
       "image": "images/d84vv4nn9pi9.jpg",
       "thumb": "images/d84vv4nn9pi9-m.jpg",
       "w": 1500,
