@@ -79,39 +79,6 @@
   },
   "works": [
     {
-      "id": "iuqu8e",
-      "title": "Za sklem",
-      "description": "Večerní cesta autem za deště, kdy se pouliční světla rozpadají do měkkých kruhů.",
-      "year": "2025",
-      "status": "sale",
-      "prices": [
-        {
-          "label": "Tisk A4",
-          "price": "199"
-        },
-        {
-          "label": "Tisk A3",
-          "price": "299"
-        },
-        {
-          "label": "Tisk A2",
-          "price": "399"
-        }
-      ],
-      "image": "images/d84vv4nn9pi9.jpg",
-      "thumb": "images/d84vv4nn9pi9-m.jpg",
-      "w": 1500,
-      "h": 2000,
-      "palette": [
-        "#494f35",
-        "#344b6a",
-        "#bf8533",
-        "#e7e7e5",
-        "#281e1d"
-      ],
-      "bg": "#cececc"
-    },
-    {
       "id": "2gdd38",
       "title": "Podzimní krajina",
       "description": "Barvy, kterými hraje park, když listí ze stromů začne padat k zemi.",
@@ -143,6 +110,41 @@
         "#aa6c4a"
       ],
       "colors": {},
+      "size": 90
+    },
+    {
+      "id": "kytice",
+      "title": "Slunce v listech",
+      "description": "Malba oleandru, který není v hlavní roli.",
+      "year": "2026",
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Tisk A4",
+          "price": "199"
+        },
+        {
+          "label": "Tisk A3",
+          "price": "299"
+        },
+        {
+          "label": "Tisk A2",
+          "price": "399"
+        }
+      ],
+      "image": "images/dnqih81l8f3w.jpg",
+      "thumb": "images/dnqih81l8f3w-m.jpg",
+      "w": 2000,
+      "h": 1389,
+      "palette": [
+        "#e18a79",
+        "#7c7aa2",
+        "#6a6b4c",
+        "#e39d84",
+        "#af8892"
+      ],
+      "colors": {},
+      "bg": "#f4b9c2",
       "size": 90
     },
     {
@@ -181,10 +183,10 @@
       "size": 90
     },
     {
-      "id": "kytice",
-      "title": "Slunce v listech",
-      "description": "Malba oleandru, který není v hlavní roli.",
-      "year": "2026",
+      "id": "vtcwa0",
+      "title": "Zasněžený vrchol",
+      "description": "Rozcestí na hřebeni, kde se poslední slunce už ohýbá do stínu a světlo se láme do chladného ticha.",
+      "year": "2025",
       "status": "sale",
       "prices": [
         {
@@ -200,19 +202,18 @@
           "price": "399"
         }
       ],
-      "image": "images/dnqih81l8f3w.jpg",
-      "thumb": "images/dnqih81l8f3w-m.jpg",
-      "w": 2000,
-      "h": 1389,
+      "image": "images/5vd63h8inhb5.jpg",
+      "thumb": "images/5vd63h8inhb5-m.jpg",
+      "w": 1501,
+      "h": 2000,
       "palette": [
-        "#e18a79",
-        "#7c7aa2",
-        "#6a6b4c",
-        "#e39d84",
-        "#af8892"
+        "#b2b9bf",
+        "#7a8fa6",
+        "#eacab1",
+        "#d9e6ec",
+        "#546380"
       ],
-      "colors": {},
-      "bg": "#f4b9c2",
+      "bg": "#c3d0d6",
       "size": 90
     },
     {
@@ -283,40 +284,6 @@
       ],
       "bg": "#d8cdb6",
       "colors": {},
-      "size": 90
-    },
-    {
-      "id": "vtcwa0",
-      "title": "Zasněžený vrchol",
-      "description": "Rozcestí na hřebeni, kde se poslední slunce už ohýbá do stínu a světlo se láme do chladného ticha.",
-      "year": "2026",
-      "status": "sale",
-      "prices": [
-        {
-          "label": "Tisk A4",
-          "price": "199"
-        },
-        {
-          "label": "Tisk A3",
-          "price": "299"
-        },
-        {
-          "label": "Tisk A2",
-          "price": "399"
-        }
-      ],
-      "image": "images/5vd63h8inhb5.jpg",
-      "thumb": "images/5vd63h8inhb5-m.jpg",
-      "w": 1501,
-      "h": 2000,
-      "palette": [
-        "#b2b9bf",
-        "#7a8fa6",
-        "#eacab1",
-        "#d9e6ec",
-        "#546380"
-      ],
-      "bg": "#c3d0d6",
       "size": 90
     },
     {
@@ -454,6 +421,39 @@
       "bg": "#c4cfda",
       "colors": {},
       "size": 90
+    },
+    {
+      "id": "iuqu8e",
+      "title": "Za sklem",
+      "description": "Večerní cesta autem za deště, kdy se pouliční světla rozpadají do měkkých kruhů.",
+      "year": "2025",
+      "status": "sale",
+      "prices": [
+        {
+          "label": "Tisk A4",
+          "price": "199"
+        },
+        {
+          "label": "Tisk A3",
+          "price": "299"
+        },
+        {
+          "label": "Tisk A2",
+          "price": "399"
+        }
+      ],
+      "image": "images/d84vv4nn9pi9.jpg",
+      "thumb": "images/d84vv4nn9pi9-m.jpg",
+      "w": 1500,
+      "h": 2000,
+      "palette": [
+        "#494f35",
+        "#344b6a",
+        "#bf8533",
+        "#e7e7e5",
+        "#281e1d"
+      ],
+      "bg": "#cececc"
     },
     {
       "id": "r58hsn",
