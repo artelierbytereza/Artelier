@@ -121,6 +121,6 @@ export function askTexts(s) {
   return {
     askTitle: own('askTitle', 'Napiš mi'),
     askHint: own('askHint', instagramName(s.instagram) ? 'Zkopíruj si zprávu a vlož ji do chatu na Instagramu.' : 'Zprávu si před odesláním klidně uprav.'),
-    askText: own('askText', 'Ahoj, mám zájem o [obraz]. Je ještě k mání?'),
+    askText: own('askText', 'Ahoj, mám zájem o [obraz].'),
   };
 }
